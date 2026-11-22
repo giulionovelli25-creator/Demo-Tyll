@@ -4,7 +4,6 @@
 // and invoice records fill in, stock and the weighted average cost follow, and a "Credit request" goes for each
 // difference worth money, on the supplier's channel, chased on a schedule until credited or written off.
 import { ingredientById, propertyById, supplierById, userById } from "../data/catalog";
-import { getDataset } from "../data/generate";
 import { allowedProperties, can } from "../domain/access";
 import { DIFFERENCE_LABEL, LOW_CONFIDENCE, findDifferences, type Difference, type NoteLine } from "../domain/delivery-note";
 import type { CreditRequest, PurchaseRequest, SendChannel, TyllInvoice, User } from "../types";
@@ -96,6 +95,18 @@ export interface NoteRead {
   candidates: { id: string; po: string; supplier: string }[];
 }
 
+/** Corrections a person made to what Tyll read: a corrected line counts as certain. */
+function withFixes(lines: NoteLine[], raw: unknown): NoteLine[] {
+  const fixes = Array.isArray(raw) ? (raw as Record<string, unknown>[]) : [];
+  return lines.map((l) => {
+    const f = fixes.find((x) => x.ingredientId === l.ingredientId);
+    if (!f) return l;
+    const qty = Number.isFinite(Number(f.qty)) && Number(f.qty) >= 0 ? Number(f.qty) : l.qty;
+    const price = f.price !== undefined && f.price !== null && Number.isFinite(Number(f.price)) && Number(f.price) >= 0 ? Number(f.price) : l.price;
+    return { ...l, qty, price, confidence: 1 };
+  });
+}
+
 const mayReceive = (user: User) => can(user, "purchase.receive");
 const ordersWaiting = (s: Shape, propertyId: string) => s.requests.filter((r) => r.propertyId === propertyId && r.status === "approved" && r.supplierId && !r.deliveryId);
 const invoiceLines = (s: Shape, requestId: string) => s.finance.invoices.filter((i) => i.requestId === requestId).flatMap((i) => i.lines);
@@ -115,7 +126,8 @@ export function readNote(user: User, body: Record<string, unknown>, propertyId =
   if (sample.unreadable) return { ok: true, read: { ...base, match: "unreadable", request: null, matched: [], unmatched: [], differences: [] } };
   const r = (askedOrder ? s.requests.find((x) => x.id === askedOrder) : undefined) ?? s.requests.find((x) => sample.poRef && poRef(x) === sample.poRef && x.status === "approved");
   if (!r || r.status !== "approved") return { ok: true, read: { ...base, match: "none", request: null, matched: [], unmatched: sample.lines.map((l) => l.text), differences: [] } };
-  return { ok: true, read: { ...base, ...compare(s, r, sample.lines) } };
+  const lines = withFixes(sample.lines, body.lines);
+  return { ok: true, read: { ...base, sample: { ...sample, lines }, lowConfidence: lines.filter((l) => l.confidence < LOW_CONFIDENCE).length, ...compare(s, r, lines) } };
 }
 
 function compare(s: Shape, r: PurchaseRequest, lines: NoteLine[]) {
@@ -146,14 +158,7 @@ export function confirmNote(user: User, body: Record<string, unknown>, opts: { a
   const r = s.requests.find((x) => x.id === body.requestId);
   if (!r || !canSee(user, r)) return fail(404, "Choose the order this delivery is for.");
   if (r.status !== "approved") return fail(409, "This order is not waiting for a delivery.");
-  // Corrections a person made to what Tyll read.
-  const fixes = Array.isArray(body.lines) ? (body.lines as Record<string, unknown>[]) : [];
-  const lines: NoteLine[] = sample.lines.map((l) => {
-    const f = fixes.find((x) => x.ingredientId === l.ingredientId);
-    const qty = f && Number.isFinite(Number(f.qty)) && Number(f.qty) >= 0 ? Number(f.qty) : l.qty;
-    const price = f && f.price !== undefined && Number.isFinite(Number(f.price)) && Number(f.price) >= 0 ? Number(f.price) : l.price;
-    return { ...l, qty, price, confidence: f ? 1 : l.confidence };
-  });
+  const lines = withFixes(sample.lines, body.lines);
   const cmp = compare(s, r, lines);
   const choices = Array.isArray(body.credits) ? (body.credits as Record<string, unknown>[]) : [];
   const at = opts.at ?? `${DEMO_TODAY}T${new Date().toISOString().slice(11, 16)}`;
@@ -244,17 +249,17 @@ export function creditsFor(user: User, propertyId = "lis"): Result<CreditsOut> {
     const next = isOpen(k) && !k.stopped ? k.schedule![k.reminders?.length ?? 0] : undefined;
     return { ...k, requestId: r.id, po: poRef(r), supplier: supplierById[r.supplierId ?? ""]?.name ?? r.supplierId ?? "", nextReminder: next !== undefined ? addDays((k.sentAt ?? k.at).slice(0, 10), next) : null };
   })).sort((a, b) => Number(!isOpen(a)) - Number(!isOpen(b)) || b.amount - a.amount);
-  // The dataset's deliveries: invoiced beyond delivery or the agreed price, and what suppliers credited.
-  const deliveries = getDataset().deliveries.filter((d) => d.propertyId === propertyId && d.status === "delivered");
-  const over = (d: (typeof deliveries)[number]) => d.lines.reduce((t, l) => t + Math.max(0, l.invoiced - l.delivered) * l.invoicePrice + Math.max(0, l.invoicePrice - l.poPrice) * Math.min(l.invoiced, l.delivered), 0);
+  // Only credit requests and delivery notes: the screens add the three way check of the dataset's deliveries themselves,
+  // with the receiving corrections people recorded, so the figures match the Overview's "to query" to the cent.
   const notes = (s.deliveryNotes ?? []).filter((n) => n.propertyId === propertyId);
   const notesFound = notes.reduce((t, n) => t + n.differences.reduce((u, d) => u + d.value, 0), 0);
-  const requestedOnNotes = credits.reduce((t, k) => t + k.amount, 0);
+  const requestedOnNotes = credits.filter((k) => k.noteId).reduce((t, k) => t + k.amount, 0);
   const totals = {
-    found: round2(deliveries.reduce((t, d) => t + over(d), 0) + notesFound),
-    recovered: round2(deliveries.reduce((t, d) => t + (d.credit?.amount ?? 0), 0) + credits.filter((k) => k.status === "credited").reduce((t, k) => t + (k.closed?.credited ?? 0), 0)),
+    // A credit request raised without a note (by email or on WhatsApp) counts as found at the amount asked.
+    found: round2(notesFound + credits.filter((k) => !k.noteId).reduce((t, k) => t + k.amount, 0)),
+    recovered: round2(credits.filter((k) => k.status === "credited").reduce((t, k) => t + (k.closed?.credited ?? 0), 0)),
     chasing: round2(credits.filter(isOpen).reduce((t, k) => t + k.amount, 0)),
-    notRequested: round2(deliveries.filter((d) => !d.credit).reduce((t, d) => t + over(d), 0) + Math.max(0, notesFound - requestedOnNotes)),
+    notRequested: round2(Math.max(0, notesFound - requestedOnNotes)),
     writtenOff: round2(credits.filter((k) => k.status === "written_off").reduce((t, k) => t + k.amount, 0)),
   };
   return { ok: true, credits, totals, mayChase: can(user, "purchase.review"), currency: propertyById[propertyId].currency };
@@ -295,7 +300,7 @@ export function notesFor(user: User, propertyId = "lis") {
     ok: true as const,
     notes: (s.deliveryNotes ?? []).filter((n) => n.propertyId === propertyId).sort((a, b) => b.confirmed.at.localeCompare(a.confirmed.at)),
     waiting: ordersWaiting(s, propertyId).filter((r) => r.sentAt && (r.deliveryDate ?? r.period.from) <= addDays(DEMO_TODAY, 0)).map((r) => ({ id: r.id, po: poRef(r), supplier: supplierById[r.supplierId!]?.name ?? r.supplierId!, date: r.deliveryDate ?? r.period.from, lines: r.lines.length })),
-    samples: sampleNotes().map(({ id, title, image }) => ({ id, title, image })),
+    samples: sampleNotes().map(({ id, title, image, poRef }) => ({ id, title, image, poRef })),
     mayConfirm: mayReceive(user),
   };
 }

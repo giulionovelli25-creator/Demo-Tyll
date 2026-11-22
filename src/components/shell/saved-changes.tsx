@@ -77,6 +77,7 @@ export function DemoDataPanel({ user }: { user: User }) {
           : "Only the owner or general manager can reset the demo records."}
         {!publicDemo && mayReset && " To reset one story only, use Reset in the guided demo."}
       </p>
+      {(mayReset || can(user, "settings.reset")) && <StoryReset />}
       {mayReset && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {confirming ? (
@@ -90,6 +91,31 @@ export function DemoDataPanel({ user }: { user: User }) {
         </div>
       )}
     </Panel>
+  );
+}
+
+/** "Reset this story": the WhatsApp, delivery note and margin story back to its start, nothing else. Replayable on stage. */
+function StoryReset() {
+  const bump = usePlanDrafts((s) => s.bump);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await api("/api/demo/story", { method: "POST", body: { action: "reset" } });
+      bump();
+      toast.done("Story reset: the WhatsApp reply is waiting, the delivery note is ready to check and the margin alerts are open.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not reset the story.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 rounded-[var(--radius-control)] border border-line px-4 py-3">
+      <p className="text-sm text-ink">WhatsApp ordering, delivery notes and margin alerts</p>
+      <p className="mt-1 text-[13px] text-graphite">Puts this story back to its start: Peixaria Atl&acirc;ntico&rsquo;s reply waiting, this morning&rsquo;s delivery waiting for its note, the margin alerts open. Nothing else changes.</p>
+      <Button size="sm" className="mt-3" disabled={busy} onClick={() => void run()}><RotateCcw size={15} /> Reset this story</Button>
+    </div>
   );
 }
 

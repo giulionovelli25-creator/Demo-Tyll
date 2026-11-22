@@ -17,6 +17,7 @@ import Link from "next/link";
 import { Choice } from "./parts";
 import { type Queue, inQueue, openingQueue } from "@/lib/domain/order-queues";
 import { CHANNEL_LABEL, SEND_LABEL, sendKey, sendState } from "@/lib/domain/dispatch";
+import { WhatsAppThread } from "./whatsapp-thread";
 import { MATCH_FLAG, PO_STATUS, orderTotals, outstanding, packsText, poStatus } from "@/lib/domain/procurement";
 
 /** Who the demo shortcut approves as, for each step (the public demo's people). */
@@ -152,6 +153,8 @@ export function OrderBadge({ r }: { r: PurchaseRequest }) {
   if (orderStage(r) === "late") return <Badge tone="neg">Late</Badge>;
   if (r.status === "approved" && sendState(r) === "failed") return <Badge tone="neg">Sending failed</Badge>;
   if (r.status === "approved" && r.confirmation?.state === "changed") return <Badge tone="warn">Supplier change</Badge>;
+  if (r.proposals?.some((p) => p.status === "proposed")) return <Badge tone="warn">Supplier reply</Badge>;
+  if (r.thread?.some((m) => m.read?.needsPerson)) return <Badge tone="warn">Needs a person</Badge>;
   if (r.status === "approved" && sendState(r) === "approved" && r.supplierId) return <Badge tone="warn">Approved, not sent yet</Badge>;
   const s = PO_STATUS[poStatus(r)];
   return <Badge tone={s.tone}>{s.label}</Badge>;
@@ -421,7 +424,11 @@ function RequestView({ id, base }: { id: string; base: string }) {
   const maySend = data.poStatus === "approved" && !r.sent && !!r.supplierId && !!data.supplier && (can(user, "purchase.review") || r.createdBy === user.id);
   const mayCredit = can(user, "purchase.review") || can(user, "finance.review") || can(user, "purchase.approveFnb");
   const creditDraft = (r.credits ?? []).some((c) => c.status === "draft");
-  const step: Step | null = author
+  const pendingReply = (r.proposals ?? []).filter((p) => p.status === "proposed").length;
+  const replyNeedsPerson = (r.thread ?? []).some((m) => m.read?.needsPerson);
+  const step: Step | null = can(user, "purchase.review") && (pendingReply || replyNeedsPerson)
+    ? { title: pendingReply ? `The supplier proposed ${pendingReply} ${pendingReply === 1 ? "change" : "changes"} on WhatsApp` : "A supplier reply needs a person", text: pendingReply ? "Apply each change to the order, or keep the order as it is. Nothing changes until you do." : "Tyll could not read the reply. Read it and answer on the thread.", target: "order-thread", label: "Go to the reply" }
+    : author
     ? { title: r.status === "changes" ? "Update the request and send it again" : "Send this request to Purchasing", text: r.status === "changes" ? "Changes were asked for. Adjust the quantities, then send it back." : "Check the quantities, then send it. Purchasing reviews it next.", target: "order-action", label: "Go to sending" }
     : reviewing
       ? { title: "Your approval is needed", text: `Check the items${showMoney ? " and the total" : ""}, then approve, ask for changes or reject.`, target: "order-action", label: "Go to approval" }
@@ -464,6 +471,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
           {data.demoShortcut && <Button size="sm" disabled={busy} onClick={() => void run(`/api/purchasing/${r.id}`, { action: "demo-approve" }, `Approved as ${SIGNER[r.status] ?? "the next person"} (demo shortcut).`)}>Approve as {SIGNER[r.status] ?? "the next person"} (demo)</Button>}
         </div>
       )}
+      {r.thread?.length ? <div id="order-thread" className="scroll-mt-24"><WhatsAppThread r={r} user={user} run={run} busy={busy} /></div> : null}
       <Panel
         title={<span className="flex flex-wrap items-center gap-3"><span className="num">{r.id}</span><OrderBadge r={r} />{r.poNumber && <Badge>{r.poNumber}</Badge>}{r.auto && <Badge tone="accent">Automatic</Badge>}</span>}
         description={`${where(r)}, ${propertyById[r.propertyId].name}. ${r.deliveryDate ? `Delivery ${fmtDate(r.deliveryDate, true)}` : `For ${fmtDate(r.period.from, true)}${r.period.to !== r.period.from ? ` to ${fmtDate(r.period.to, true)}` : ""}`}. ${r.auto ? `Created by automatic ordering on ${personName(r.createdBy)}'s rules.` : `Raised by ${personName(r.createdBy)}.`}`}

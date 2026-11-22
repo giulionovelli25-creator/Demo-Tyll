@@ -99,8 +99,9 @@ function arrivalsFor(propertyId: string, period: Period) {
   }
   for (const r of loadStore().requests) {
     if (r.propertyId !== propertyId || r.status !== "approved") continue;
-    // An event's order is counted for that event as already on order, not as storeroom stock.
-    if (r.eventId) continue;
+    // An event's order is counted for that event as already on order, not as storeroom stock. The WhatsApp and delivery
+    // note story's open orders stand in for the dataset's expected deliveries, so they are not counted again.
+    if (r.eventId || r.story) continue;
     for (const l of r.lines) {
       const arrive = r.deliveryDate ?? addDays(DEMO_TODAY, ingredientById[l.ingredientId].leadDays);
       const left = outstanding(l);

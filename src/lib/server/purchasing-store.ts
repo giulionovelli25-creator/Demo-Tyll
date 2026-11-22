@@ -96,7 +96,7 @@ export interface Shape {
 }
 
 /** 2: Grand Hotel Lumière, Lisbon, in euros. A store built for an older demo hotel is rebuilt from the seeds. */
-const DATA_VERSION = 6;
+const DATA_VERSION = 7;
 
 /** Moves every date in the stored records forward by the days since they were saved, so the demo story stays current. */
 function moveToToday(data: Shape): Shape {
@@ -186,14 +186,17 @@ export function resetPurchasingStore() {
 export const nextNumber = (s: Shape, key: string) => (s.counters[key] = (s.counters[key] ?? 0) + 1);
 
 /** Deliveries recorded against orders, as stock movements. This is the only way a request raises stock. */
-export function receivedDeliveries(propertyId?: string): Delivery[] {
+export function receivedDeliveries(propertyId?: string, opts: { withStory?: boolean } = {}): Delivery[] {
   const out: Delivery[] = [];
   for (const r of loadStore().requests) {
+    // The story's orders stand in for the dataset's regular deliveries: in stock, but not twice in a 30 day history.
+    if (r.story && opts.withStory === false) continue;
     // Orders for events are issued to the event on receipt, not added to the storeroom.
     // Orders that arrived as a delivery in the dataset are already counted there.
     if (r.eventId || r.deliveryId || (propertyId && r.propertyId !== propertyId)) continue;
     if (r.receipts?.length) {
       for (const rc of r.receipts) {
+        if (rc.planted) continue;
         const lines = rc.lines.filter((l) => l.accepted > 0).map((l) => {
           const o = r.lines.find((x) => x.ingredientId === l.ingredientId);
           return { ingredientId: l.ingredientId, ordered: o?.qty ?? l.delivered, delivered: l.accepted, invoiced: l.accepted, poPrice: o?.unitPrice ?? 0, invoicePrice: o?.unitPrice ?? 0 };

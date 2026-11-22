@@ -18,7 +18,7 @@ import type { CatalogueLine, CreditRequest, OutboxEmail, ParRecord, PurchaseRequ
 import { canMove, sendKey, sendState } from "../domain/dispatch";
 import { confirmationFor, pushOutcome } from "./supplier-sim";
 import { notify, peopleWith, resolve } from "./notify";
-import { DEMO_NOW_MIN, DEMO_TODAY, fmtMoney, round2, sum, timeIn, unitLabel } from "../util";
+import { DEMO_NOW_MIN, DEMO_TODAY, fmtDate, fmtMoney, round2, sum, timeIn, unitLabel } from "../util";
 import { dataFile } from "./data-file";
 import { workspaceFile } from "./workspace";
 import { PdfDoc } from "./pdf";
@@ -619,7 +619,7 @@ export function sendPurchaseOrder(user: User, id: string, opts: { auto?: boolean
 /** The WhatsApp message for an order: short lines a supplier reads on a phone. */
 export function whatsappOrderText(r: PurchaseRequest, po: string, date: string, hotel: string): string {
   const lines = r.lines.map((l) => `• ${ingredientById[l.ingredientId].name}: ${r3(l.qty)} ${unitWord(l.ingredientId)} at €${l.unitPrice.toFixed(2)}`);
-  return [`Order ${po} from ${hotel}`, `Delivery ${date}, before 7:30`, ...lines, "Please reply to confirm, or say what changes. PDF attached."].join("\n");
+  return [`Order ${po} from ${hotel}`, `Delivery ${/^\d{4}-\d{2}-\d{2}$/.test(date) ? fmtDate(date, true) : date}, before 7:30`, ...lines, "Please reply to confirm, or say what changes. PDF attached."].join("\n");
 }
 
 /** The supplier's answer, simulated, kept on the order. A change waits for purchasing. */

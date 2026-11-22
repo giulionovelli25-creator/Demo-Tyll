@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
 import { guard, json, sameOrigin } from "@/lib/server/guard";
-import { confirmNote, notesFor, readNote } from "@/lib/server/delivery-notes";
+import { confirmNote, creditsFor, notesFor, readNote } from "@/lib/server/delivery-notes";
 import { ensureHeroStory } from "@/lib/server/story";
 
-/** Delivery notes confirmed, deliveries waiting for one, and the sample notes. */
+/** Delivery notes confirmed, deliveries waiting for one, the sample notes, and the credit requests with the found,
+ * recovered and being chased line: one request for the whole Deliveries page. */
 export async function GET(req: NextRequest) {
   const g = guard(req, { module: "stock" });
   if (!g.ok) return g.response;
@@ -12,7 +13,8 @@ export async function GET(req: NextRequest) {
   if (!r.ok) return json({ error: r.error }, r.status);
   const { ok: _ok, ...out } = r;
   void _ok;
-  return json(out);
+  const c = creditsFor(g.user);
+  return json({ ...out, credits: c.ok ? { credits: c.credits, totals: c.totals, mayChase: c.mayChase, currency: c.currency } : null });
 }
 
 /** read (what Tyll reads from a note, nothing saved) and confirm ("Confirm delivery", the person's authorisation). */

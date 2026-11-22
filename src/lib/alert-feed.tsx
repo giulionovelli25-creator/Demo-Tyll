@@ -22,7 +22,7 @@ import { DEMO_TODAY, addDays, fmtDate, fmtTime, fxRate } from "./util";
 import { minOf } from "./domain/late-delivery";
 import { featureOn } from "./features";
 
-export type AlertKind = "stock" | "money" | "pour" | "waste" | "margin" | "supplier" | "delivery" | "expiry" | "menu";
+export type AlertKind = "stock" | "money" | "pour" | "waste" | "margin" | "supplier" | "delivery" | "expiry" | "menu" | "reply" | "note" | "marginAlert";
 export type AlertState = AlertStateName;
 
 export interface FeedAlert {
@@ -201,6 +201,46 @@ export function AlertFeedProvider({ children }: { children: ReactNode }) {
         id: `menu-${menu.sync.at}`, kind: "menu", rag: "amber", what: `${newDishes.length} new ${newDishes.length === 1 ? "dish needs a recipe" : "dishes need a recipe"}`,
         why: `${newDishes.map((d) => d.name).join(" and ")} came from Simphony at ${menu.sync.at.slice(11, 16)}. Until the recipe is confirmed, ${newDishes.length === 1 ? "it is" : "they are"} costed at a standard cost.`,
         where: outletById["lis-terrace"].name, outletId: "lis-terrace", amount: null, amountWord: "", next: { label: "Confirm recipes", href: "/stock?tab=recipes&view=new" },
+      });
+    }
+    // WhatsApp replies waiting for purchasing: one alert for all of them (from the orders the feed already has).
+    if (can(user, "purchase.review")) {
+      const mine = (orders ?? []).filter((r) => !pid || r.propertyId === pid);
+      const pending = mine.filter((r) => r.proposals?.some((p) => p.status === "proposed"));
+      const needs = mine.filter((r) => r.thread?.some((m) => m.read?.needsPerson));
+      const first = pending[0] ?? needs[0];
+      if (first) {
+        const changes = pending.reduce((t, r) => t + r.proposals!.filter((p) => p.status === "proposed").length, 0);
+        out.push({
+          id: `reply-${[...pending, ...needs].map((r) => r.id).join(",")}`, kind: "reply", rag: "amber",
+          what: changes ? `${changes} proposed ${changes === 1 ? "change" : "changes"} from ${supplierById[first.supplierId ?? ""]?.name ?? "a supplier"} on WhatsApp` : `A supplier reply needs a person`,
+          why: `${changes ? "Apply each change or keep the order as it is." : ""}${needs.length ? `${changes ? " " : ""}${needs.length} ${needs.length === 1 ? "reply" : "replies"} Tyll could not read.` : ""}`.trim(),
+          where: propertyById[first.propertyId].name, amount: null, amountWord: "", next: { label: changes ? "See the reply" : "Reply", href: `/forecast?tab=approvals&request=${first.id}` }, caseHref: `/forecast?tab=approvals&request=${first.id}`,
+        });
+      }
+    }
+    // Deliveries due today with no goods receipt yet: check the delivery note at the door.
+    if (can(user, "purchase.receive")) {
+      const due = (orders ?? []).filter((r) => (!pid || r.propertyId === pid) && r.status === "approved" && r.supplierId && r.sentAt && !r.deliveryId && !(r.receipts ?? []).length && (r.deliveryDate ?? "") === DEMO_TODAY && orderStage(r) !== "late");
+      if (due.length) {
+        out.push({
+          id: `note-${DEMO_TODAY}-${due.map((r) => r.id).join(",")}`, kind: "note", rag: "amber",
+          what: `${due.length} ${due.length === 1 ? "delivery" : "deliveries"} today: check the delivery note`,
+          why: `${due.map((r) => supplierById[r.supplierId!]?.name ?? r.supplierId).slice(0, 3).join(", ")}. Photograph the note; Tyll finds any difference and drafts the credit request.`,
+          where: propertyById[due[0].propertyId].name, amount: null, amountWord: "", next: { label: "Check delivery note", href: "/deliveries#notes" },
+        });
+      }
+    }
+    // Margin alerts from confirmed price rises: one alert for all dishes, the largest drop first.
+    const margins = menu?.marginAlerts ?? [];
+    if (margins.length) {
+      const top = margins[0];
+      out.push({
+        id: `margin-${margins.map((m) => m.id).join(",")}`, kind: "marginAlert", rag: "amber",
+        what: `Margin alert: ${top.name} down ${top.drop.toFixed(1)} points${margins.length > 1 ? `, and ${margins.length - 1} more ${margins.length === 2 ? "dish" : "dishes"}` : ""}`,
+        why: `${top.cause}. About ${money(top.monthlyImpact)} a month at current sales. Choose what to do.`,
+        where: pid ? propertyById[pid].name : "", amount: margins.reduce((t, m) => t + m.monthlyImpact, 0), amountWord: "less profit a month",
+        next: { label: "Choose what to do", href: `/alerts?margin=${encodeURIComponent(top.id)}` }, caseHref: `/alerts?margin=${encodeURIComponent(top.id)}`,
       });
     }
     // Most urgent first, then the most money inside each level.

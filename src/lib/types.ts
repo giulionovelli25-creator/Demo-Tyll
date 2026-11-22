@@ -915,6 +915,10 @@ export interface Receipt {
   by: string;
   /** True when the receiver closed the order: nothing more is expected, whatever is still missing. */
   final: boolean;
+  /** Planted with the WhatsApp and delivery note story as past history. The dataset already holds the hotel's regular
+   * deliveries for those days, so a planted receipt is not added to stock, batches or purchases again. A receipt a person
+   * confirms during the demo is not planted and counts like any other. */
+  planted?: boolean;
   note?: string;
   lines: ReceiptLine[];
 }
@@ -1044,6 +1048,9 @@ export interface PurchaseRequest {
   /** WhatsApp: the conversation with the supplier, and the changes Tyll read from replies. */
   thread?: ChatMessage[];
   proposals?: ReplyProposal[];
+  /** One of the WhatsApp, delivery note and margin story's orders (lib/server/story.ts). They stand in for the dataset's
+   * regular deliveries of the same items, so the 30 day bought against used check does not count them twice. */
+  story?: boolean;
   history: RequestEvent[];
 }
 

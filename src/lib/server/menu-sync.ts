@@ -2,6 +2,7 @@
 // till's menu for Mercado and compares it with the dishes Tyll costs: a price change updates the dish's price and its
 // margin, a dish no longer on the till is archived, and a new dish is costed at a labelled standard cost until the chef
 // confirms its recipe, starting from a suggested one. The chef is told on the bell.
+import { marginAlertsFor } from "./margin";
 import { MENU_ITEMS, itemById } from "../data/catalog";
 import { ingredientById } from "../data/catalog";
 import { can } from "../domain/access";
@@ -96,6 +97,8 @@ export interface MenuOut {
   modifiers: ModifierRule[];
   examples: ModifierExample[];
   mayConfirm: boolean;
+  /** Open margin alerts, in brief, for the alert feed (so the feed needs no request of its own). */
+  marginAlerts: { id: string; name: string; drop: number; monthlyImpact: number; cause: string }[];
 }
 
 /** One line for the Recipes page: "Menu synced from Simphony at 06:00: 2 new dishes, 1 price change, 1 dish removed". */
@@ -129,6 +132,18 @@ async function examples(): Promise<ModifierExample[]> {
   return out;
 }
 
+function marginBrief(user: User): MenuOut["marginAlerts"] {
+  const r = marginAlertsFor(user);
+  if (!r.ok) return [];
+  return r.alerts.filter((a) => a.status === "open").map((a) => {
+    // The ingredient that rose most, from its first price to its last (two rises in a week read as one).
+    const main = [...a.causes].sort((p, q) => (q.to - q.from) - (p.to - p.from))[0];
+    const own = a.causes.filter((c) => c.ingredientId === main.ingredientId).sort((p, q) => p.at.localeCompare(q.at));
+    const rises = own.length > 1 ? `, ${own.length} rises in a week` : "";
+    return { id: a.id, name: a.name, drop: a.effect.drop, monthlyImpact: a.effect.monthlyImpact, cause: `${ingredientById[main.ingredientId].name} €${own[0].from.toFixed(2)} to €${own.at(-1)!.to.toFixed(2)}${rises}` };
+  });
+}
+
 export async function menuFor(user: User): Promise<Result<{ menu: MenuOut }>> {
   if (!can(user, "stock.review") && !can(user, "stock.editPrices") && !can(user, "prep.plan")) return fail(403, "Your role cannot see recipes.");
   const s = await ensureMenuSync();
@@ -140,6 +155,7 @@ export async function menuFor(user: User): Promise<Result<{ menu: MenuOut }>> {
       prices: s?.prices ?? {}, archived: s?.archived ?? {},
       newDishes: (s?.newDishes ?? []).map((d) => ({ ...d, suggestedCost: cost(d.suggestion.lines), recipeCost: d.confirmed ? cost(d.confirmed.recipe) : null })),
       modifiers: MODIFIER_RULES, examples: await examples().catch(() => []), mayConfirm: can(user, "prep.plan") || can(user, "stock.editPrices"),
+      marginAlerts: marginBrief(user),
     },
   };
 }

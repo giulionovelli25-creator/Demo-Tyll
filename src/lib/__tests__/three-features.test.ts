@@ -16,6 +16,11 @@ const DN = await import("../server/delivery-notes");
 const WA = await import("../server/whatsapp");
 const MG = await import("../server/margin");
 const { DEMO_TODAY, addDays } = await import("../util");
+const SNAP = await import("../server/snapshot");
+const BU = await import("../server/bought-used");
+const EX = await import("../server/expiry");
+const PU = await import("../server/purchasing");
+const ST = await import("../server/stock");
 
 const U = (id: string) => userById[id];
 const order = (id: string) => loadStore().requests.find((r) => r.id === id)!;
@@ -91,5 +96,28 @@ describe("The hero story, end to end", () => {
     const others = loadStore().requests.filter((r) => !r.id.startsWith("PR-LIS-09")).map((r) => `${r.id}:${r.status}:${r.updatedAt}`);
     STORY.resetHeroStory();
     expect(loadStore().requests.filter((r) => !r.id.startsWith("PR-LIS-09")).map((r) => `${r.id}:${r.status}:${r.updatedAt}`)).toEqual(others);
+  });
+  it("planting the story leaves the other stories' numbers as they were", () => {
+    // The story's past orders stand in for deliveries the dataset already holds, so stock, the order plan (Predictions),
+    // the bought against used check, expiring batches and the flagged cases do not move when it is planted.
+    const fnb = U("u-fnb");
+    const E = { waste: [], counts: [], overrides: [], recipes: [], receipts: [] };
+    const take = () => {
+      const plan = PU.monthPlanFor(fnb, "lis", E);
+      const bu = BU.boughtUsedFor(fnb, "lis");
+      if (!plan.ok || !bu.ok) throw new Error("not available");
+      const exp = EX.expiringFor(fnb, "lis", E, 3) as { totals: { batches: number; atRisk: number; atRiskValue: number; expired: number } };
+      return {
+        plan: plan.plan.items.map((i) => `${i.ingredientId}:${i.health}:${i.nextQty}`),
+        // Quantities only: the value follows the weighted average cost, which the story's confirmed prices move on purpose.
+        stock: ST.stockFor(fnb, "lis", E).map((r) => `${r.ingredientId}:${r.received}:${r.usage}:${r.estimated}`),
+        bought: bu.summary,
+        expiring: { batches: exp.totals.batches, atRisk: exp.totals.atRisk, atRiskValue: exp.totals.atRiskValue, expired: exp.totals.expired },
+        cases: SNAP.snapshotFor(fnb).exceptions.map((x) => `${x.id}:${JSON.stringify(x).length}`),
+      };
+    };
+    const before = take();
+    STORY.ensureHeroStory();
+    expect(take()).toEqual(before);
   });
 });

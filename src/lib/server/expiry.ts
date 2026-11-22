@@ -30,7 +30,7 @@ export function batchesFor(propertyId: string, s: Shape = loadStore()): Batch[] 
   for (const r of s.requests) {
     if (r.propertyId !== propertyId || r.eventId || r.deliveryId) continue;
     for (const rc of r.receipts ?? []) for (const l of rc.lines) {
-      if (l.accepted <= 0) continue;
+      if (l.accepted <= 0 || rc.planted) continue;
       const day = rc.at.slice(0, 10);
       const shelf = addDays(day, ingredientById[l.ingredientId].shelfLifeDays);
       out.push({ ingredientId: l.ingredientId, batch: l.batch ?? `${poRef(r)}-${rc.id.split("-").at(-1)}`, expiry: l.expiry ?? shelf, qty: l.accepted, received: day, source: poRef(r), useBy: l.expiry && l.expiry !== shelf ? "label" : "shelf_life" });

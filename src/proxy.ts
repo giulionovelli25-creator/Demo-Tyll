@@ -69,6 +69,6 @@ function route(req: NextRequest): NextResponse {
 }
 
 export const config = {
-  // Everything except API routes (which check for themselves), build assets and brand files.
-  matcher: ["/((?!api/|_next/static|_next/image|brand/|icon.png|apple-icon.png|favicon.ico).*)"],
+  // Everything except API routes (which check for themselves), build assets, brand files and the sample delivery notes.
+  matcher: ["/((?!api/|_next/static|_next/image|brand/|samples/|icon.png|apple-icon.png|favicon.ico).*)"],
 };

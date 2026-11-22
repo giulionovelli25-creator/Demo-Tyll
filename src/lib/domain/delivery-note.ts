@@ -50,7 +50,7 @@ export function findDifferences(note: NoteLine[], order: OrderLineIn[], invoice:
     const paidFor = Math.max(invoiced, 0);
     if (delivered + 1e-9 < Math.max(o.qty, paidFor)) {
       const short = Math.max(0, paidFor - delivered);
-      out.push({ type: "short_delivery", ingredientId: o.ingredientId, text: paidFor > delivered ? `Invoiced ${paidFor}, delivered ${delivered}` : `Ordered ${o.qty}, delivered ${delivered}`, ordered: o.qty, delivered, invoiced, price, agreed: o.agreed, value: round2(short * price) });
+      out.push({ type: "short_delivery", ingredientId: o.ingredientId, text: paidFor > delivered ? `invoiced ${paidFor}, delivered ${delivered}` : `ordered ${o.qty}, delivered ${delivered}`, ordered: o.qty, delivered, invoiced, price, agreed: o.agreed, value: round2(short * price) });
     }
     const charge = charged?.unitPrice ?? lines.find((n) => n.price !== null)?.price ?? null;
     if (charge !== null && charge > o.agreed + 0.004) {

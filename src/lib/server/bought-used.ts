@@ -31,7 +31,7 @@ export function checkRows(propertyId: string, s: Shape = loadStore()): BoughtUse
   const factor = propertyById[propertyId].costFactor;
   return boughtAgainstUsed({
     propertyId, from, to,
-    deliveries: [...d.deliveries, ...receivedDeliveries(propertyId)],
+    deliveries: [...d.deliveries, ...receivedDeliveries(propertyId, { withStory: false })],
     dayItems: d.dayItems,
     waste: [...d.wasteLogs, ...sharedWaste(s).map((w) => ({ ...w, synced: true }))],
     transfers: d.transfers,
@@ -53,7 +53,7 @@ export function countsNow(propertyId: string, s: Shape = loadStore()): Map<strin
     if (!cur || c.date > cur.date || (c.date === cur.date && c.seq > cur.seq)) latest.set(c.ingredientId, c);
   }
   const position = stockPosition(propertyId, {
-    dayItems: d.dayItems, counts, deliveries: [...d.deliveries, ...receivedDeliveries(propertyId)], transfers: d.transfers,
+    dayItems: d.dayItems, counts, deliveries: [...d.deliveries, ...receivedDeliveries(propertyId, { withStory: false })], transfers: d.transfers,
     waste: [...d.wasteLogs, ...sharedWaste(s)], recipes: [],
   });
   const out = new Map<string, BoughtUsedCount>();

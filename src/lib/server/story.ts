@@ -84,6 +84,7 @@ export function ensureHeroStory() {
     x.procurement ??= seedProcurement();
     // 1 and 2. The hero order, sent two days ago, the supplier's reply, both changes applied by purchasing.
     const hero = sentOrder(STORY.hero.id, "sea", [["lobster", 12, 85], ["salmon", 10, 35]], { created: -3, sent: -2, sentTime: "09:10", delivery: -1, ...sea });
+    hero.story = true;
     x.requests.push(hero);
     receiveReply(x, hero, "Bom dia! Only 8 kg lobster this week, price now €98/kg. Salmon all fine.", stamp(-2, "11:40"));
     applyAs(x, hero, "u-buy", iso(-2, "11:52"), ["qty", "price"]);
@@ -91,39 +92,46 @@ export function ensureHeroStory() {
     x.finance.invoices.push(invoice("INV-LIS-H901", hero, -1, [["lobster", 9, 98], ["salmon", 10, 35]]));
     // The live reply: today, not applied. A presenter applies it.
     const reply = sentOrder(STORY.reply.id, "sea", [["salmon", 12, 35], ["lobster", 3, 85]], { created: -1, sent: 0, sentTime: "08:05", delivery: 1, ...sea });
+    reply.story = true;
     x.requests.push(reply);
     receiveReply(x, reply, "Good morning, only 8 kg salmon tomorrow, price now €38.50/kg. Lobster ok.", stamp(0, "09:20"));
     // The live delivery: arrived this morning, invoice in, the note still to photograph.
     const live = sentOrder(STORY.live.id, "sea", [["salmon", 10, 35], ["lobster", 4, 85]], { created: -2, sent: -1, sentTime: "10:15", delivery: 0, ...sea });
+    live.story = true;
     x.requests.push(live);
     x.finance.invoices.push(invoice("INV-LIS-H903", live, 0, [["salmon", 10, 35], ["lobster", 4, 98]]));
     // Supporting: Hortas do Tejo, a reply in Portuguese kept as it was, and a delivery today to photograph (partial match).
     const tejoToday = sentOrder(STORY.produce.id, "produce", [["asparagus", 5, 18.6], ["herbs", 2, 14]], { created: -2, sent: -1, sentTime: "11:00", delivery: 0, ...tejo });
+    tejoToday.story = true;
     x.requests.push(tejoToday);
     receiveReply(x, tejoToday, "Bom dia! Espargos só 3 kg, desculpe.", stamp(-1, "12:05"));
     applyAs(x, tejoToday, "u-buy", iso(-1, "12:20"), ["qty"], true);
     // Supporting: a reply in Arabic from Mar Azul, applied; and one Tyll could not read.
     const azul = sentOrder("PR-LIS-0905", "sea-alt", [["salmon", 6, 36.5]], { created: -3, sent: -2, sentTime: "10:00", delivery: 1, contact: "Elena Mar", phone: "+351 21 000 0202" });
+    azul.story = true;
     x.requests.push(azul);
     receiveReply(x, azul, "صباح الخير، فقط ٤ كغ سلمون", stamp(-2, "13:15"));
     applyAs(x, azul, "u-buy", iso(-2, "13:30"), ["qty"]);
     const unclear = sentOrder("PR-LIS-0906", "produce", [["saladveg", 8, 5.4], ["berries", 3, 24]], { created: -1, sent: 0, sentTime: "07:50", delivery: 2, ...tejo });
+    unclear.story = true;
     x.requests.push(unclear);
     receiveReply(x, unclear, "ok ok maybe less tmrw, the van is full, call me 🙏", stamp(0, "08:35"));
     // Supporting credits: one recovered by email, one the supplier agreed to on WhatsApp.
     const meat = sentOrder("PR-LIS-0907", "meat", [["tenderloin", 8, 63.2]], { created: -12, sent: -11, sentTime: "09:00", delivery: -10, channel: "email", contact: "Rui Ribeiro", phone: "+351 21 000 0101" });
     meat.status = "received";
     meat.lines[0].received = 7;
-    meat.receipts = [{ id: "GR-LIS-0907-1", at: stamp(-10, "07:20"), by: "u-store", final: true, lines: [{ ingredientId: "tenderloin", delivered: 7, damaged: 0, accepted: 7, batch: "CR-5521" }] }];
+    meat.receipts = [{ id: "GR-LIS-0907-1", at: stamp(-10, "07:20"), by: "u-store", final: true, planted: true, lines: [{ ingredientId: "tenderloin", delivered: 7, damaged: 0, accepted: 7, batch: "CR-5521" }] }];
     meat.credits = [{ id: "CR-LIS-0907-1", at: iso(-10, "07:30"), by: "u-store", status: "credited", sentAt: stamp(-10, "07:30"), channel: "email", schedule: [1, 3, 7], reminders: [{ at: stamp(-9, "09:00"), text: "Reminder 1: credit request CR-LIS-0907-1 for €63.20 is still open." }], lines: [{ ingredientId: "tenderloin", reason: "short", qty: 1, amount: 63.2, text: "Short delivery: Beef tenderloin, invoiced 8, delivered 7" }], amount: 63.2, to: "encomendas@carnes-ribeiro.example", subject: "Credit request, PO-LIS-0907", body: "Short delivery: Beef tenderloin. Please send a credit note for €63.20.", closed: { at: iso(-7, "15:10"), by: "u-buy", credited: 63.2, note: "Credit note CN-2231 received by email." } }];
+    meat.story = true;
     x.requests.push(meat);
     x.finance.invoices.push(invoice("INV-LIS-H907", meat, -10, [["tenderloin", 8, 63.2]]));
     const tejoOld = sentOrder("PR-LIS-0908", "produce", [["berries", 4, 24]], { created: -8, sent: -7, sentTime: "10:30", delivery: -6, ...tejo });
     tejoOld.status = "received";
     tejoOld.lines[0].received = 3;
-    tejoOld.receipts = [{ id: "GR-LIS-0908-1", at: stamp(-6, "07:40"), by: "u-store", final: true, lines: [{ ingredientId: "berries", delivered: 3, damaged: 0, accepted: 3, batch: "HT-87990" }] }];
+    tejoOld.receipts = [{ id: "GR-LIS-0908-1", at: stamp(-6, "07:40"), by: "u-store", final: true, planted: true, lines: [{ ingredientId: "berries", delivered: 3, damaged: 0, accepted: 3, batch: "HT-87990" }] }];
     tejoOld.credits = [{ id: "CR-LIS-0908-1", at: iso(-6, "07:45"), by: "u-store", status: "credited", sentAt: stamp(-6, "07:45"), channel: "whatsapp", schedule: [1, 3, 7], reminders: [], lines: [{ ingredientId: "berries", reason: "short", qty: 1, amount: 24, text: "Short delivery: Mixed berries, invoiced 4, delivered 3" }], amount: 24, to: "WhatsApp +351 21 000 0103", subject: "Credit request, PO-LIS-0908", body: "Short delivery: Mixed berries. Please send a credit note for €24.00.", closed: { at: iso(-6, "10:02"), by: "u-buy", credited: 24, note: "Agreed by the supplier on WhatsApp." } }];
     tejoOld.thread = [...(tejoOld.thread ?? []), { id: "M-PR-LIS-0908-2", at: stamp(-6, "07:45"), from: "tyll", by: "u-store", kind: "credit", text: "Credit request CR-LIS-0908-1: Short delivery: Mixed berries. Please send a credit note for €24.00." } as ChatMessage, { id: "M-PR-LIS-0908-3", at: stamp(-6, "09:58"), from: "supplier", kind: "reply", text: "Sim, desculpe! Nota de crédito segue amanhã 👍", read: { lang: "pt", needsPerson: false, confirms: true } } as ChatMessage];
+    tejoOld.story = true;
     x.requests.push(tejoOld);
     x.finance.invoices.push(invoice("INV-LIS-H908", tejoOld, -6, [["berries", 4, 24]]));
     // Supporting margin: two small rises in the house wine's price within the week, one alert together.
@@ -134,6 +142,8 @@ export function ensureHeroStory() {
   // 3. Yesterday's delivery note, confirmed by the storekeeper through the same function a person uses.
   const store = userById["u-store"];
   confirmNote(store, { sampleId: "peixaria-hero", requestId: STORY.hero.id }, { at: stamp(-1, "07:40") });
+  // Past history: the dataset already has yesterday's fish, so this receipt is not added to stock again.
+  mutateStore((x) => { for (const rc of x.requests.find((r) => r.id === STORY.hero.id)?.receipts ?? []) rc.planted = true; });
   ensureReminders();
 }
 

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { AlertRow } from "@/components/alerts/alert-row";
+import { MarginAlertDrawer } from "@/components/alerts/margin-alert";
 import { Section } from "@/components/disclosure";
 import { EmptyState, PageHeader, Segmented, Skeleton, SummaryBar, Tabs, WidgetError, linkButton } from "@/components/ui";
 import { useAlertFeed, type AlertKind, type AlertState } from "@/lib/alert-feed";
@@ -13,7 +14,7 @@ import { sum } from "@/lib/util";
 type Filter = "all" | "stock" | "money" | "waste";
 const FIRST = 3;
 const FILTERS: { value: Filter; label: string }[] = [{ value: "all", label: "All" }, { value: "stock", label: "Stock" }, { value: "money", label: "Money" }, { value: "waste", label: "Waste" }];
-const inFilter = (k: AlertKind, f: Filter) => f === "all" || (f === "stock" ? k === "stock" || k === "supplier" || k === "delivery" || k === "expiry" : f === "money" ? k === "money" || k === "margin" || k === "pour" : k === "waste");
+const inFilter = (k: AlertKind, f: Filter) => f === "all" || (f === "stock" ? k === "stock" || k === "supplier" || k === "delivery" || k === "expiry" || k === "reply" || k === "note" : f === "money" ? k === "money" || k === "margin" || k === "marginAlert" || k === "pour" : k === "waste");
 
 /** Every flag across stock, money and waste, sorted by money at risk. */
 export default function AlertsPage() {
@@ -33,6 +34,8 @@ export default function AlertsPage() {
     if (v !== "open") q.set("view", v);
     router.replace(q.size ? `/alerts?${q}` : "/alerts");
   };
+  const marginId = params.get("margin");
+  const closeMargin = useCallback(() => router.replace("/alerts"), [router]);
   const list = useMemo(() => (view === "open" ? feed.open : view === "snoozed" ? feed.snoozed : feed.resolved).filter((a) => inFilter(a.kind, filter)), [feed, view, filter]);
   const atRisk = sum(feed.open.filter((a) => inFilter(a.kind, filter)), (a) => a.amount ?? 0);
   const atRiskLoss = sum(feed.open.filter((a) => inFilter(a.kind, filter) && a.amountWord !== "to order"), (a) => a.amount ?? 0);
@@ -88,6 +91,7 @@ export default function AlertsPage() {
           </div>
         )}
       </Section>
+      <MarginAlertDrawer id={marginId} onClose={closeMargin} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { personName, useCtx, useUser } from "@/lib/hooks";
 import { useDemo } from "@/lib/store";
 import type { DeliveryLine } from "@/lib/types";
 import { fmtDate, fmtMoney, fmtQty, sum } from "@/lib/util";
+import { CreditRequests, DeliveryNotes, useDeliveryNotes } from "./delivery-notes";
 
 const ISSUE_LABEL: Record<MatchIssue, string> = {
   short_delivery: "Delivered less than ordered",
@@ -51,6 +52,11 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
   const askedRow = asked ? deliveries.find((x) => x.d.id === asked) : undefined;
   const rows = askedRow ? [askedRow, ...(everything ? visible : visible.slice(0, 5)).filter((x) => x !== askedRow)] : everything ? visible : visible.slice(0, 5);
   useEffect(() => { if (asked) requestAnimationFrame(() => document.getElementById("deliveries")?.scrollIntoView({ block: "start", behavior: "smooth" })); }, [asked]);
+  const notes = useDeliveryNotes();
+  const credits = priced ? notes.data?.credits ?? null : null;
+  // The three way check of the dataset's deliveries (as on the Overview) plus delivery notes and credit requests.
+  const ds = { found: sum(deliveries, (x) => x.over), recovered: sum(deliveries, (x) => x.d.credit?.amount ?? 0), notRequested: sum(deliveries.filter((x) => !x.d.credit), (x) => x.over) };
+  const totals = credits ? { found: ds.found + credits.totals.found, recovered: ds.recovered + credits.totals.recovered, chasing: credits.totals.chasing, notRequested: ds.notRequested + credits.totals.notRequested, writtenOff: credits.totals.writtenOff, ds, notes: credits.totals } : null;
   const show = (issues: boolean) => { setOnlyIssues(issues); setEverything(true); requestAnimationFrame(() => document.getElementById("deliveries")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
 
   return (
@@ -59,14 +65,16 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
         items={[
           { label: "Deliveries checked", value: deliveries.length, compare: { text: "Last 30 days", good: null }, onClick: () => show(false) },
           { label: "With a difference", value: withIssues.length, tone: withIssues.length ? "warn" : "pos", compare: versus(weekIssues.now, weekIssues.before, "down", "the week before"), onClick: () => show(true) },
-          // Still to query: credited deliveries are settled, so they are left out, as on the Overview's supplier invoices card.
-          { label: "To query with suppliers", value: priced ? fmtMoney(sum(deliveries.filter((x) => !x.d.credit), (x) => x.over), property.currency) : "Not shown", tone: priced ? "money" : undefined, compare: { text: priced ? "Invoiced for goods not delivered or above the agreed price, not yet credited" : "Prices not shown to your role", good: null }, onClick: () => show(true) },
+          // One line for money owed back: found, recovered, being chased (the list is under Credit requests). What is not
+          // asked for yet is the Overview's "to query".
+          { label: "Found with suppliers", value: !priced ? "Not shown" : fmtMoney(totals?.found ?? ds.found, property.currency), tone: priced ? "money" : undefined, compare: { text: !priced ? "Prices not shown to your role" : totals ? `${fmtMoney(totals.recovered, property.currency)} recovered, ${fmtMoney(totals.chasing, property.currency)} being chased` : "Invoiced beyond delivery or the agreed price", good: null }, onClick: () => document.getElementById(credits ? "credits" : "deliveries")?.scrollIntoView({ block: "start", behavior: "smooth" }) },
           { label: "Confirmed for tomorrow", value: expected.length, compare: { text: expected.length === 1 ? "1 delivery" : `${expected.length} deliveries`, good: null } },
         ]}
         trend={<StripTrend goodWhen="down" title={priced ? "Amount to query per delivery day, last 30 days" : "Deliveries with a difference, last 30 days"} points={perDay} explain="What suppliers invoiced beyond what arrived or the agreed price, by delivery day." series={priced ? [{ id: "count", label: "Deliveries with a difference", axis: "count", format: (n) => `${Math.round(n)}`, points: byDay(withIssues, (x) => x.d.date, () => 1, lastDays(13)), goodWhen: "down" as const, explain: "Short, over, or invoiced above the order price." }] : []} format={priced ? money : (n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`} summary={`Invoiced beyond delivery or agreed price, by delivery date. Deliveries are only held for the last 13 days.`} note="13 days held" />}
       />
 
       {tabs}
+      {notes.data && (notes.data.mayConfirm || notes.data.notes.length > 0) && <DeliveryNotes data={notes.data} refresh={notes.refresh} priced={priced} />}
       <div id="deliveries" className="scroll-mt-24">
       <Panel
         title="Deliveries"
@@ -133,6 +141,7 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
         <Note className="px-6 py-4">Only the delivered quantity is added to estimated stock. Deliveries and invoices are simulated. A live version would read them from the purchasing system.</Note>
       </Panel>
       </div>
+      {credits && totals && <CreditRequests c={credits} totals={totals} refresh={notes.refresh} />}
       <CreditDraft delivery={deliveries.find((x) => x.d.id === draft) ?? null} onClose={() => setDraft(null)} money={(n) => fmtMoney(n, property.currency, { decimals: true })} hotel={property.name} from={me?.name ?? "The purchasing team"} />
     </div>
   );
