@@ -43,6 +43,10 @@ export function normalise(text: string): string {
 const QTY = /(\d+(?:\.\d+)?)\s*(kg|kgs|kilos?|quilos?|كغ|كيلو(?:غرام)?|units?|unidades|un\b|l\b|litros?|لتر)/g;
 const PRICE = /(?:€\s*(\d+(?:\.\d+)?))|(?:(\d+(?:\.\d+)?)\s*(?:€|eur\b|euros?|يورو))/g;
 const CONFIRM = /^(ok|okay|confirmed|confirmado|confirmada|tudo bem|tudo certo|obrigad[oa]|perfeito|done|تم|موافق|حسنا|شكرا)[\s!.👍]*$/u;
+/** A reply that opens with a confirmation and says nothing else that could change the order ("Confirmed, thank you. See
+ * you tomorrow.") also confirms: no number, no item named, and none of the words that announce a change. */
+const CONFIRM_LEAD = /^(ok|okay|yes|confirmed|noted|confirmado|confirmada|confirmo|sim|tudo bem|tudo certo|perfeito|done|تم|موافق|حسنا|نعم)(?=$|[\s,.!👍])/u;
+const CHANGE_WORD = /(?:^|[\s,.!])(less|more|only|maybe|not|no|cannot|can't|late|later|change|instead|short|missing|só|apenas|menos|mais|talvez|não|atraso|falta|فقط|أقل|أكثر|ربما|لا|تأخير|بدل)(?=$|[\s,.!])/u;
 const TOMORROW = /\b(tomorrow|amanhã|amanha)\b|غد[اًا]?/;
 const AFTER_TOMORROW = /\b(day after tomorrow|depois de amanhã)\b|بعد غد/;
 
@@ -59,6 +63,7 @@ export function readReply(text: string, lines: ReplyLine[], deliveryDate: string
   const lang = langOf(t);
   if (!t) return { lang, proposals: [], confirms: false, needsPerson: true, reason: "The reply is empty." };
   if (CONFIRM.test(t)) return { lang, proposals: [], confirms: true, needsPerson: false };
+  if (CONFIRM_LEAD.test(t) && !/\d/.test(t) && !CHANGE_WORD.test(t) && !lines.some((l) => namesOf(l.ingredientId).some((n) => t.includes(n)))) return { lang, proposals: [], confirms: true, needsPerson: false };
   // Sentences end at . ! ? or a new line; a decimal point (38.50) is not an end. A comma before a word starts a new part.
   const segments = t.split(/[!?\n;]+|\.(?=\s|$)|،|,\s+(?=\D)/).map((s) => s.trim()).filter(Boolean);
   const mentioned = (s: string) => lines.filter((l) => namesOf(l.ingredientId).some((n) => s.includes(n)));

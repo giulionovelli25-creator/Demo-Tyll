@@ -10054,6 +10054,11 @@
 "Non presente nella lista ospiti della notte scorsa",
 "غير مدرجة في قائمة النزلاء ليلة أمس"
 ],
+"Not on the delivery note": [
+"Nicht auf dem Lieferschein",
+"Non sulla bolla",
+"ليس في إشعار التسليم"
+],
 "Not on the order:": [
 "Nicht in der Bestellung:",
 "Non nell'ordine:",
@@ -24298,6 +24303,11 @@
 "{0}. Gehen Sie durchs Lager und ändern Sie nur Abweichungen.",
 "{0}. Percorri il magazzino e tocca solo ciò che differisce.",
 "{0}. امشِ في المخزن وعدّل ما يختلف فقط."
+],
+"{0}:": [
+"{0}:",
+"{0}:",
+"{0}:"
 ],
 "{0}: Wine use at {1} is {2} above what was sold": [
 "{0}: Weinverbrauch in {1} liegt {2} über dem Verkauf",
