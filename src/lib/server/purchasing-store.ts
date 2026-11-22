@@ -75,6 +75,13 @@ export interface Shape {
   emptyScans?: EmptyScan[];
   /** Late delivery prediction: arrivals recorded at goods in, what people did about deliveries at risk, warnings sent. */
   lateDelivery?: import("./late-delivery").LateShape;
+  /** Confirmed price changes (applied WhatsApp changes, delivery notes) and the margin alerts they raised. */
+  priceChanges?: import("./margin").PriceChange[];
+  marginAlerts?: import("./margin").MarginAlert[];
+  /** Delivery notes photographed and confirmed. */
+  deliveryNotes?: import("./delivery-notes").DeliveryNoteRecord[];
+  /** The business day the WhatsApp, delivery note and margin story was planted. */
+  heroStoryDay?: string;
   /** The business day the demo's stock take waiting for approval was planted. */
   stockTakeStoryDay?: string;
   /** What people decided for batches about to expire: a special, a move or waste. */
@@ -89,7 +96,7 @@ export interface Shape {
 }
 
 /** 2: Grand Hotel Lumière, Lisbon, in euros. A store built for an older demo hotel is rebuilt from the seeds. */
-const DATA_VERSION = 5;
+const DATA_VERSION = 6;
 
 /** Moves every date in the stored records forward by the days since they were saved, so the demo story stays current. */
 function moveToToday(data: Shape): Shape {

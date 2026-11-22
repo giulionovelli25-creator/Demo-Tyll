@@ -936,14 +936,55 @@ export interface CreditRequest {
   id: string;
   at: string;
   by: string;
-  status: "draft" | "sent";
+  /** draft and sent: from the three way match, as before. requested, reminder_sent, credited, written_off: a credit
+   * request from a confirmed delivery note, chased on a schedule until credited or written off. */
+  status: "draft" | "sent" | "requested" | "reminder_sent" | "credited" | "written_off";
   sentAt?: string;
   invoiceId?: string;
-  lines: { ingredientId: string; reason: "short" | "damaged" | "price"; qty: number; amount: number; text: string }[];
+  lines: { ingredientId: string; reason: "short" | "damaged" | "price" | "missing" | "substitution" | "extra"; qty: number; amount: number; text: string }[];
   amount: number;
   to: string;
   subject: string;
   body: string;
+  /** The supplier's channel it went on. */
+  channel?: SendChannel;
+  /** Days after the request when a reminder goes, and the reminders sent so far (simulated). */
+  schedule?: number[];
+  reminders?: { at: string; text: string }[];
+  /** Chasing stopped by a person: no more reminders. */
+  stopped?: { at: string; by: string };
+  /** Credited or written off: by whom and when, with the amount credited. */
+  closed?: { at: string; by: string; credited: number; note?: string };
+  /** The delivery note it came from. */
+  noteId?: string;
+}
+
+/** One message on an order's WhatsApp thread (simulated: nothing leaves the demo). */
+export interface ChatMessage {
+  id: string;
+  at: string;
+  from: "tyll" | "supplier" | "person";
+  /** The person who wrote or authorised it, for messages from the hotel. */
+  by?: string;
+  text: string;
+  /** What it is: the order, a supplier reply, a credit request or reminder, or a reply typed by a person. */
+  kind: "order" | "reply" | "credit" | "reminder" | "note";
+  attachment?: string;
+  /** For a supplier reply: how Tyll read it. */
+  read?: { lang: string; needsPerson: boolean; reason?: string; confirms?: boolean };
+}
+
+/** A value Tyll read from a supplier reply, waiting for a person: "Apply change" or "Keep order as it is". */
+export interface ReplyProposal {
+  id: string;
+  messageId: string;
+  kind: "qty" | "price" | "date";
+  ingredientId?: string;
+  from: string;
+  to: string;
+  evidence: string;
+  status: "proposed" | "applied" | "kept";
+  decided?: { at: string; by: string };
 }
 
 export interface RequestEvent {
@@ -1000,6 +1041,9 @@ export interface PurchaseRequest {
   dispatch?: Dispatch;
   /** The supplier's answer to the order. */
   confirmation?: SupplierConfirmation;
+  /** WhatsApp: the conversation with the supplier, and the changes Tyll read from replies. */
+  thread?: ChatMessage[];
+  proposals?: ReplyProposal[];
   history: RequestEvent[];
 }
 
@@ -1413,7 +1457,7 @@ export interface SupplierAccount {
   channel?: SendChannel;
 }
 
-export type SendChannel = "email" | "portal" | "manual";
+export type SendChannel = "email" | "portal" | "manual" | "whatsapp";
 
 /** One try at sending an approved order to its supplier. */
 export interface SendAttempt {
@@ -1481,6 +1525,8 @@ export interface PurchasingSettings {
   costCentres: { id: string; name: string }[];
   /** Fully approved orders go to the supplier on their own, by the supplier's channel. On unless switched off. */
   autoSend?: boolean;
+  /** A dish's margin falling by more than this many points raises a margin alert. 3 unless set. */
+  marginAlertPts?: number;
 }
 
 /** An email Tyll prepared, with its attachments kept. In this demo emails to suppliers are logged, never sent. */
@@ -1494,8 +1540,8 @@ export interface OutboxEmail {
   subject: string;
   body: string;
   attachments: { name: string; file: string; bytes: number }[];
-  /** Email, or a push to the supplier's ordering system. Email when not set. */
-  kind?: "email" | "portal";
+  /** Email, a push to the supplier's ordering system, or a WhatsApp message. Email when not set. */
+  kind?: "email" | "portal" | "whatsapp";
   status: "logged";
   note: string;
 }

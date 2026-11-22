@@ -564,11 +564,11 @@ export function sendPurchaseOrder(user: User, id: string, opts: { auto?: boolean
   const at = `${DEMO_TODAY}T${timeIn(propertyById[r.propertyId].timeZone)}`;
   const portalTo = `${acct.name} ordering system`;
   const email: OutboxEmail = {
-    id: "", at: now(), by: user.id, propertyId: r.propertyId, ref: r.id, to: channel === "email" ? acct.orderEmail : portalTo,
+    id: "", at: now(), by: user.id, propertyId: r.propertyId, ref: r.id, to: channel === "email" ? acct.orderEmail : channel === "whatsapp" ? `WhatsApp ${acct.phone}` : portalTo,
     subject: `Purchase order ${po} from ${prop.name}, delivery ${date}`,
     body: [`Hello ${acct.contact.split(" ")[0] || ""},`.trim(), "", `Please find attached purchase order ${po} for delivery on ${date} to ${prop.name}.`, `${r.lines.length} items, ${fmtMoney(t.net, prop.currency, { decimals: true })} before VAT.`, `Sending reference ${key}.`, "", "Please quote the order number on the delivery note and the invoice.", "", `${userById[user.id]?.name ?? "Purchasing"}`, prop.name].join("\n"),
     attachments: [{ name, file: `po/${name}`, bytes: bytes.length }], kind: channel, status: "logged",
-    note: channel === "email" ? "Logged with its PDF. This demo never emails suppliers." : "Pushed to a simulated ordering system. This demo never reaches a real supplier.",
+    note: channel === "email" ? "Logged with its PDF. This demo never emails suppliers." : channel === "whatsapp" ? "Logged as a WhatsApp message with its PDF. This demo never sends WhatsApp messages." : "Pushed to a simulated ordering system. This demo never reaches a real supplier.",
   };
   const auto = opts.auto ? "Sent automatically once fully approved. " : "";
   const out = mutateStore((x) => {
@@ -576,7 +576,7 @@ export function sendPurchaseOrder(user: User, id: string, opts: { auto?: boolean
     x.procurement ??= seedProcurement();
     x.procurement.inbox ??= [];
     const attempt = (y.dispatch?.attempts.length ?? 0) + 1;
-    const outcome = channel === "email" ? "received" : pushOutcome(x.procurement.inbox, acct.id, key, attempt);
+    const outcome = channel === "email" || channel === "whatsapp" ? "received" : pushOutcome(x.procurement.inbox, acct.id, key, attempt);
     // The supplier received it (email logged, or the push arrived): one copy kept, never a second.
     if (outcome !== "already") {
       email.id = `MAIL-${String(nextNumber(x, "MAIL")).padStart(5, "0")}`;
@@ -592,20 +592,34 @@ export function sendPurchaseOrder(user: User, id: string, opts: { auto?: boolean
       return { y, sentOk: false, detail };
     }
     const detail = outcome === "already" ? `${portalTo} already had this order under reference ${key}, so it was not sent a second time.`
-      : channel === "email" ? `Logged for ${acct.orderEmail} with ${name}. Not emailed in this demo.` : `Received by ${portalTo} (simulated), reference ${key}.`;
+      : channel === "email" ? `Logged for ${acct.orderEmail} with ${name}. Not emailed in this demo.`
+      : channel === "whatsapp" ? `Order sent on WhatsApp to ${acct.contact}, ${acct.phone}, with ${name}. Simulated: no WhatsApp message leaves the demo.` : `Received by ${portalTo} (simulated), reference ${key}.`;
     y.dispatch = { channel, key, state: "sent", attempts: [...(y.dispatch?.attempts ?? []), { at, by: user.id, channel, result: "sent", detail }] };
     y.sent = { at, by: user.id, to: email.to, subject: email.subject, pdf: name, emailId: email.id || (x.procurement.outbox.find((e) => e.ref === y.id)?.id ?? "") };
     y.sentAt = at;
     y.expectedAt = `${date}T07:30`;
+    if (channel === "whatsapp") {
+      // The order as the supplier sees it on WhatsApp: the lines, the delivery day, the reference and the PDF.
+      y.thread = [...(y.thread ?? []), { id: `M-${y.id}-${(y.thread?.length ?? 0) + 1}`, at, from: "tyll", by: user.id, kind: "order", attachment: name, text: whatsappOrderText(y, po, date, prop.name) }];
+    }
     y.history.push(channel === "email"
       ? { at: y.updatedAt, by: user.id, action: `Order logged for ${acct.name} (${acct.orderEmail}) with ${name}`, status: "approved", comment: `${auto}In this demo nothing is emailed. The PDF is kept with the order.` }
+      : channel === "whatsapp"
+      ? { at: y.updatedAt, by: user.id, action: "Order sent on WhatsApp", status: "approved", comment: `${auto}${detail}` }
       : { at: y.updatedAt, by: user.id, action: `Order sent to ${portalTo} with ${name}`, status: "approved", comment: `${auto}${detail} Simulated: no real supplier is reached.` });
     resolve(x, "po-send-failed", y.id);
-    confirm(x, y, acct);
+    // A WhatsApp supplier answers on the thread; email and ordering system suppliers answer as before.
+    if (channel !== "whatsapp") confirm(x, y, acct);
     return { y, sentOk: true, detail };
   });
   if (!out.sentOk) return fail(502, out.detail);
   return { ok: true, request: out.y, email: channel === "email" ? email : undefined };
+}
+
+/** The WhatsApp message for an order: short lines a supplier reads on a phone. */
+export function whatsappOrderText(r: PurchaseRequest, po: string, date: string, hotel: string): string {
+  const lines = r.lines.map((l) => `• ${ingredientById[l.ingredientId].name}: ${r3(l.qty)} ${unitWord(l.ingredientId)} at €${l.unitPrice.toFixed(2)}`);
+  return [`Order ${po} from ${hotel}`, `Delivery ${date}, before 7:30`, ...lines, "Please reply to confirm, or say what changes. PDF attached."].join("\n");
 }
 
 /** The supplier's answer, simulated, kept on the order. A change waits for purchasing. */

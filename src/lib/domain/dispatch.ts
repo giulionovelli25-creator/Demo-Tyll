@@ -37,6 +37,7 @@ export const CHANNEL_LABEL: Record<SendChannel, string> = {
   email: "Email with the PDF",
   portal: "The supplier's ordering system",
   manual: "By phone, recorded by purchasing",
+  whatsapp: "WhatsApp, with the PDF",
 };
 
 /** The sending reference of an order: the same on every try. */

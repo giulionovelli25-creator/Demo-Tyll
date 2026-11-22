@@ -30,7 +30,15 @@ export interface IngredientPrice {
 /** Pure: every ingredient's prices from invoice lines and the overrides in force. */
 export function priceTable(s: Shape, propertyId: string, today = DEMO_TODAY): IngredientPrice[] {
   const from = addDays(today, -PRICE_WINDOW_DAYS);
-  const lines = approvedInvoiceLines(s, propertyId).filter((l) => l.date >= from && l.date <= today);
+  const approved = approvedInvoiceLines(s, propertyId);
+  // A confirmed delivery note counts until its order's invoice is approved: what arrived, at the price the hotel agreed to
+  // pay (the agreed price where a credit was asked for the difference, otherwise the price on the note).
+  const billed = new Set(s.finance.invoices.filter((i) => i.status === "approved" || i.status === "posted").map((i) => i.requestId));
+  const fromNotes = (s.deliveryNotes ?? []).filter((n) => n.propertyId === propertyId && n.requestId && !billed.has(n.requestId)).flatMap((n) => n.lines.filter((l) => l.ingredientId && l.price !== null && l.qty > 0 && !l.substituteFor).map((l) => {
+    const disputed = n.differences.find((d) => d.type === "price_above_agreed" && d.ingredientId === l.ingredientId && n.creditIds.length);
+    return { date: n.date, ingredientId: l.ingredientId!, supplierId: n.supplierId, qty: l.qty, price: disputed ? disputed.agreed : l.price!, ref: n.id };
+  }));
+  const lines = [...approved, ...fromNotes].filter((l) => l.date >= from && l.date <= today).sort((a, b) => a.date.localeCompare(b.date));
   const rec = s.records;
   return INGREDIENTS.filter((g) => g.dept !== "glassware" && g.dept !== "supplies").map((g) => {
     const mine = lines.filter((l) => l.ingredientId === g.id);

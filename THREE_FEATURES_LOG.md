@@ -50,9 +50,18 @@ Branch `feature/radisson-feedback`, clicked through as Purchasing, F&B Director,
 
 ## Decisions
 
-1. **Hero pairing: Peixaria Atlântico and lobster tail, not salmon.** Salmon is 22% of Grilled salmon's price, so a 10% rise moves its margin by 2.2 points, under the 3 point threshold: no alert, no story. Lobster tail is 33% of Lobster linguine's price: €85 to €96 a kilo (about 13%) takes the margin from 62.6% to about 57.5%, about 5 points. The order is 12 kg of lobster tail with salmon and sea bass; the reply is "only 8 kg lobster, price now €96/kg".
+1. **Hero pairing: Peixaria Atlântico and lobster tail, not salmon.** Salmon is 22% of Grilled salmon's price, so a 10% rise moves its margin by 2.2 points, under the 3 point threshold: no alert, no story. Lobster linguine uses 150 g of lobster tail: €85 to €98 a kilo (about 15%, the nearest to "about 10%" that gives the brief's "about 5 points") takes its margin down 5.0 points. The hero order is 12 kg of lobster tail and 10 kg of salmon; the reply is "only 8 kg lobster this week, price now €98/kg". The live reply (to apply on stage) is a 10% salmon rise, which stays under the threshold.
 2. **Margins are worked out at the new price** (what the hotel pays from now on). Stock on hand stays at weighted average cost, which moves towards the new price as older stock is used; the explanation says so.
 3. **End to end test on the Mac's Chrome**, not Playwright (see the table).
 
+## 4.1 Thin slice: server (done)
+- **Rules:** `lib/domain/reply-reader.ts` (English, Portuguese, Arabic; Arabic digits; decimals), `lib/domain/delivery-note.ts` (the five difference types, low confidence under 0.8), `lib/domain/margin-alerts.ts` (effect at the new price, threshold 3, grouping within 7 days, four options).
+- **WhatsApp:** a fourth channel (`whatsapp`) through the same `sendPurchaseOrder` (idempotent, one reference); the order message and replies on `PurchaseRequest.thread`; `ReplyProposal` per value; `decideProposal` (Purchasing only, one tap each, kept with who and when); `replyAsPerson` for "Needs a person". Peixaria Atlântico, Hortas do Tejo and Mar Azul take orders on WhatsApp (`DATA_VERSION` 6).
+- **Delivery notes:** four samples (`sampleNotes`), `readNote` (saves nothing), `confirmNote` (the goods receipt through the same receive action; the invoice record from the note when the supplier's is not in; a credit request per difference worth money, on the supplier's channel, reminders after 1, 3 and 7 days); `creditsFor` with found, recovered, being chased; `creditAction` (stop, resume, credited, written off). Confirmed notes count in the weighted average until the order's invoice is approved.
+- **Margins:** `onPriceChange` (applied WhatsApp price, a note price accepted without a credit), `marginAlertsFor`, `decideMarginAlert` (F&B director only; a new selling price is a recommendation for the till; switching supplier changes the catalogue's preferred supplier), `saveThreshold`.
+- **Story:** `lib/server/story.ts`, planted where its data is read; `resetHeroStory` removes only this story's orders (PR-LIS-0901 to 0908), their invoices, notes, credits, price changes, margin alerts and notices, and plants it again.
+- **API:** `/api/delivery-notes`, `/api/credits`, `/api/margin-alerts`, `/api/demo/story`, and `reply-decide` and `reply-send` on `/api/purchasing/[id]`.
+- **Test:** `three-features.test.ts`: the hero as planted; played live (apply, read, confirm, decide), reset, played again with the same numbers; reset touches nothing else.
+
 ## Status
-Section 2 and 3 done. Next: thin slice (section 4.1).
+Thin slice: server done and tested. Next: thin slice screens (order thread, delivery note drawer, margin alert), then the browser end to end script.

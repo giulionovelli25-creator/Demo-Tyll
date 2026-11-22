@@ -21,7 +21,7 @@ export interface ProcurementShape {
 }
 
 /** How each supplier takes orders in the demo. The rest take email with the PDF. */
-const CHANNEL: Record<string, SendChannel> = { dry: "portal", wine: "portal", ware: "manual", hk: "manual" };
+const CHANNEL: Record<string, SendChannel> = { dry: "portal", wine: "portal", ware: "manual", hk: "manual", sea: "whatsapp", produce: "whatsapp", "sea-alt": "whatsapp" };
 
 type Terms = Omit<SupplierAccount, "id" | "propertyId" | "name" | "active">;
 const TERMS: Record<string, Terms> = {

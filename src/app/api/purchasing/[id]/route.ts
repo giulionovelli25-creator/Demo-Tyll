@@ -3,6 +3,7 @@ import { APPROVAL_POLICY, approvalSteps, quotesFor } from "@/lib/data/purchasing
 import { guard, json, sameOrigin } from "@/lib/server/guard";
 import { actOnRequest, budgetFor, canSee, demoApproveNext, requestTotal, requestsFor } from "@/lib/server/purchasing";
 import { publicDemo } from "@/lib/server/auth";
+import { decideProposal, replyAsPerson } from "@/lib/server/whatsapp";
 import { closePurchaseOrder, decideSupplierChange, draftCredit, matchFor, recordPhoneOrder, sendApproved, sendCredit, sendPurchaseOrder, settingsOf, supplierAccount, updatePurchaseOrder } from "@/lib/server/procurement";
 import { orderTotals, poStatus } from "@/lib/domain/procurement";
 import { propertyById } from "@/lib/data/catalog";
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest, { params }: Params) {
   const po = body.action === "send" ? sendPurchaseOrder(g.user, id)
     : body.action === "phoned" ? recordPhoneOrder(g.user, id, body)
     : body.action === "supplier-change" ? decideSupplierChange(g.user, id, body)
+    : body.action === "reply-decide" ? decideProposal(g.user, id, body)
+    : body.action === "reply-send" ? replyAsPerson(g.user, id, body)
     : body.action === "update" ? updatePurchaseOrder(g.user, id, body)
     : body.action === "close" ? closePurchaseOrder(g.user, id, body)
     : null;
