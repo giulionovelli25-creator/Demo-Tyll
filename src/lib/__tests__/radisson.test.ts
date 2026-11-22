@@ -160,7 +160,8 @@ describe("Sending orders to suppliers: the state machine", () => {
 
 describe("Sending orders to suppliers: automatic, by channel, once", () => {
   it("a fully approved email supplier order goes on its own, once, with the PDF kept and the email logged, not sent", () => {
-    const id = orderFor("u-chef", "salmon", 20);
+    // The butcher takes orders by email (the fish supplier takes them on WhatsApp since the three features build).
+    const id = orderFor("u-chef", "tenderloin", 20);
     const approved = approve(id);
     expect(approved.status).toBe("approved");
     expect(D.sendState(approved)).toBe("approved");
@@ -278,9 +279,9 @@ describe("Sending orders to suppliers: the channel per supplier", () => {
     if (!ok.ok) throw new Error(ok.error);
     expect(PR.supplierAccount("lis", "meat")!.channel).toBe("manual");
   });
-  it("the demo suppliers use all three channels", () => {
+  it("the demo suppliers use every channel: email, ordering system, phone and WhatsApp", () => {
     const ch = new Set(PR.procurementOf().suppliers.map((s) => s.channel ?? "email"));
-    expect([...ch].sort()).toEqual(["email", "manual", "portal"]);
+    expect([...ch].sort()).toEqual(["email", "manual", "portal", "whatsapp"]);
   });
 });
 
