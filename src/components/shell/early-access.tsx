@@ -39,8 +39,20 @@ export const GUIDED_PATH = [
   { href: "/stock?tab=expiry", userId: "u-chef", title: "Tonight's special", text: "Sea bass from a cancelled lunch expires tomorrow. Make it tonight's special, move it to another outlet, or log it as waste: the restaurant manager is told." },
 ] as const;
 
+/** The Purchasing tour: one story in three steps, from the order on WhatsApp to the margin it costs. Starts on a reset copy
+ * of the story, so the reply is waiting, the delivery note is unchecked and the margin alert is open. */
+export const PURCHASING_TOUR = [
+  { href: "/forecast?tab=approvals&request=PR-LIS-0902", userId: "u-buy", title: "Order sent on WhatsApp", text: "Peixaria Atlântico replied on WhatsApp: only 8 kg of salmon, at €38.50 a kilo. Tyll read two proposed changes from the reply. Apply each one to the order, or keep the order as it is." },
+  { href: "/deliveries#notes", userId: "u-buy", title: "Delivery note", text: "This morning's fish has arrived. Check the delivery note: Tyll reads it, finds 1 kg of salmon short and lobster above the agreed price, €87 in all. Confirm delivery sends the credit requests and chases them on a schedule." },
+  { href: "/alerts?margin=first", userId: "u-fnb", title: "Margin alert", text: "Lobster tail went from €85 to €98 a kilo. Lobster linguine loses 5 points of margin, about €238 a month. Choose what to do: raise the price, switch supplier, adjust the portion or accept." },
+] as const;
+
+type Path = "guided" | "purchasing";
+const STEPS: Record<Path, readonly { href: string; userId: string; title: string; text: string }[]> = { guided: GUIDED_PATH, purchasing: PURCHASING_TOUR };
+const NAME: Record<Path, string> = { guided: "Guided path", purchasing: "Purchasing tour" };
+
 const KEY = "tyll-guided-path";
-type PathState = { step: number } | "off" | null;
+type PathState = { step: number; path?: Path } | "off" | null;
 const listeners = new Set<() => void>();
 const read = (): string | null => { try { return localStorage.getItem(KEY); } catch { return "off"; } };
 const write = (s: PathState) => { try { if (s === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window */ } listeners.forEach((l) => l()); };
@@ -54,10 +66,16 @@ export async function startGuidedPath(fresh = false) {
   return openStep(0);
 }
 
+/** Starts the Purchasing tour on a fresh copy of its story only: nothing else in the demo is reset. */
+export async function startPurchasingTour() {
+  await api("/api/demo/story", { method: "POST", body: { action: "reset" } }).catch(() => undefined);
+  return openStep(0, "purchasing");
+}
+
 /** Switches to the stop's role (a public demo session switch), then opens its page. */
-async function openStep(step: number) {
-  write({ step });
-  const s = GUIDED_PATH[step];
+async function openStep(step: number, path: Path = "guided") {
+  write(path === "guided" ? { step } : { step, path });
+  const s = STEPS[path][step];
   await api("/api/auth/demo", { method: "POST", body: { userId: s.userId } }).catch(() => undefined);
   useDemo.getState().signOut();
   clearDataset();
@@ -73,7 +91,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
   const [, force] = useState(0);
   const state = parse(raw);
   if (state === "off") return null;
-  const go = (step: number) => void openStep(step);
+  const go = (step: number) => void openStep(step, state && state.path === "purchasing" ? "purchasing" : "guided");
   const close = () => { write("off"); force((n) => n + 1); };
 
   if (state === null) {
@@ -84,31 +102,34 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
         <Compass size={18} strokeWidth={1.6} className="shrink-0 text-graphite" aria-hidden />
         <p className="min-w-[200px] flex-1 text-sm text-graphite"><span className="text-ink">New here?</span> Follow a {GUIDED_PATH.length} step guided path through what Tyll does today. It starts from a fresh copy of the demo.</p>
         <span className="flex items-center gap-1">
+          <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing tour, {PURCHASING_TOUR.length} steps</button>
           <Button size="sm" variant="primary" onClick={() => void startGuidedPath(true)}>Start guided path</Button>
           <button type="button" onClick={close} aria-label="Close the guided path offer" className="rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
         </span>
       </div>
     );
   }
-  const at = Math.min(Math.max(state.step, 0), GUIDED_PATH.length - 1);
-  const step = GUIDED_PATH[at];
-  const last = at === GUIDED_PATH.length - 1;
+  const path: Path = state.path === "purchasing" ? "purchasing" : "guided";
+  const steps = STEPS[path];
+  const at = Math.min(Math.max(state.step, 0), steps.length - 1);
+  const step = steps[at];
+  const last = at === steps.length - 1;
   return (
-    <div role="region" aria-label="Guided path" className="no-print mb-5 rounded-2xl border border-ink/15 bg-paper px-4 py-3">
+    <div role="region" aria-label={NAME[path]} className="no-print mb-5 rounded-2xl border border-ink/15 bg-paper px-4 py-3">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-steel">Guided path, step {at + 1} of {GUIDED_PATH.length}</p>
+          <p className="text-xs text-steel">{NAME[path]}, step {at + 1} of {steps.length}</p>
           <p className="mt-0.5 text-[15px] text-ink">{step.title}</p>
           <p className="mt-0.5 text-sm text-graphite">{step.text}</p>
         </div>
-        <button type="button" onClick={close} aria-label="Close the guided path" className="-me-1 shrink-0 rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
+        <button type="button" onClick={close} aria-label={`Close the ${NAME[path].toLowerCase()}`} className="-me-1 shrink-0 rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <ol className="me-auto flex gap-1.5" aria-hidden>
-          {GUIDED_PATH.map((s, i) => <li key={s.href} className={cn("h-1.5 w-6 rounded-full", i <= at ? "bg-accent" : "bg-line")} />)}
+          {steps.map((s, i) => <li key={s.href} className={cn("h-1.5 w-6 rounded-full", i <= at ? "bg-accent" : "bg-line")} />)}
         </ol>
         {at > 0 && <Button size="sm" variant="ghost" onClick={() => go(at - 1)}><ArrowLeft size={14} aria-hidden /> Back</Button>}
-        {last ? <Button size="sm" variant="primary" onClick={close}>Finish</Button> : <Button size="sm" variant="primary" onClick={() => go(at + 1)}>Next: {GUIDED_PATH[at + 1].title} <ArrowRight size={14} aria-hidden /></Button>}
+        {last ? <Button size="sm" variant="primary" onClick={close}>Finish</Button> : <Button size="sm" variant="primary" onClick={() => go(at + 1)}>Next: {steps[at + 1].title} <ArrowRight size={14} aria-hidden /></Button>}
       </div>
     </div>
   );

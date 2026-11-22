@@ -355,7 +355,7 @@ function MatchPanel({ d, user, run, busy }: { d: RequestDetail; user: User; run:
       {(r.credits ?? []).map((c) => (
         <div key={c.id} className="mx-5 mb-4 rounded-2xl border border-line bg-cloud px-4 py-3 sm:mx-6">
           <p className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-medium text-ink">Credit request {c.id}, {money(c.amount)}</span><Badge tone={c.status === "sent" ? "pos" : "neutral"}>{c.status === "sent" ? "Sent (logged)" : "Draft"}</Badge></p>
-          <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] text-graphite">{`To: ${c.to}\nSubject: ${c.subject}\n\n${c.body}`}</pre>
+          <pre translate="no" dir="ltr" className="mt-2 whitespace-pre-wrap font-sans text-[13px] text-graphite">{`To: ${c.to}\nSubject: ${c.subject}\n\n${c.body}`}</pre>
           {c.status === "draft" && mayCredit && <div className="mt-2 flex gap-2"><Button size="sm" variant="primary" disabled={busy} onClick={() => run(`/api/purchasing/${r.id}`, { action: "credit_send", creditId: c.id }, "Credit request sent to the supplier. Logged in this demo, not sent.")}>Send to the supplier</Button><Button size="sm" onClick={() => navigator.clipboard?.writeText(`${c.subject}\n\n${c.body}`).then(() => toast.done("Copied."))}>Copy</Button></div>}
         </div>
       ))}

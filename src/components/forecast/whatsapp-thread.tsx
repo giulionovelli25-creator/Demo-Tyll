@@ -54,7 +54,7 @@ export function WhatsAppThread({ r, user, run, busy }: { r: PurchaseRequest; use
               <div className="flex flex-wrap items-center gap-2"><Badge tone="warn">Proposed change</Badge><span className="text-xs text-steel">From the supplier reply, {when(thread.find((m) => m.id === p.messageId)?.at ?? "")}</span></div>
               <p className="mt-2 text-[15px] text-ink">{c.label}: <span className="text-graphite line-through">{c.from}</span> to <span className="font-medium">{c.to}</span></p>
               {e !== null && <p className="text-[13px] text-graphite">Order total {eur(total)} to {eur(total + e)} before VAT ({e >= 0 ? "+" : "−"}{eur(Math.abs(e))})</p>}
-              <p className="mt-1 text-xs text-steel">Read from: &ldquo;{p.evidence}&rdquo;</p>
+              <p className="mt-1 text-xs text-steel"><span>Read from:</span> <span translate="no">&ldquo;{p.evidence}&rdquo;</span></p>
               {buyer ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="primary" disabled={busy} onClick={() => void run(`/api/purchasing/${r.id}`, { action: "reply-decide", proposalId: p.id, decision: "apply" }, `Change applied: ${c.label} is now ${c.to}.`)}>Apply change</Button>
@@ -67,7 +67,7 @@ export function WhatsAppThread({ r, user, run, busy }: { r: PurchaseRequest; use
         {needs.map((m) => (
           <div key={m.id} className="rounded-[var(--radius-control)] border border-line p-4">
             <Badge tone="warn">Needs a person</Badge>
-            <p className="mt-2 text-sm text-ink">&ldquo;{m.text}&rdquo;</p>
+            <p className="mt-2 text-sm text-ink" translate="no" dir="auto">&ldquo;{m.text}&rdquo;</p>
             <p className="text-[13px] text-graphite">{m.read?.reason}</p>
             {buyer && (
               <div className="mt-3 space-y-2">
@@ -101,8 +101,9 @@ function Bubble({ m, r }: { m: ChatMessage; r: PurchaseRequest }) {
   return (
     <li className={cn("flex", ours ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm", ours ? "rounded-ee-md bg-accent-soft text-ink" : "rounded-es-md border border-line bg-paper text-ink")}>
-        <p className="whitespace-pre-line" dir="auto">{m.text}</p>
-        {m.attachment && <p className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-paper/70 px-2 py-0.5 text-xs text-graphite"><FileText size={13} aria-hidden />{m.attachment}</p>}
+        {/* Messages stay as they were written and sent: never translated on screen. */}
+        <p className="whitespace-pre-line" dir="auto" translate="no">{m.text}</p>
+        {m.attachment && <p translate="no" className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-paper/70 px-2 py-0.5 text-xs text-graphite"><FileText size={13} aria-hidden />{m.attachment}</p>}
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-steel">
           <span>{when(m.at)}</span>
           {m.from === "person" && m.by && <span>{personName(m.by)}</span>}

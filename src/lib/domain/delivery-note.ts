@@ -21,6 +21,8 @@ export interface Difference {
   invoiced: number;
   price: number;
   agreed: number;
+  /** For a substitution or an extra item: the words on the note, as printed (shown untranslated). */
+  noteText?: string;
   /** Money owed back: what was charged for goods that did not arrive, or above the agreed price. 0 when nothing was charged. */
   value: number;
 }
@@ -40,7 +42,7 @@ export function findDifferences(note: NoteLine[], order: OrderLineIn[], invoice:
     const price = charged?.unitPrice ?? lines.find((n) => n.price !== null)?.price ?? o.agreed;
     if (!lines.length && sub) {
       // Something else came instead: owed back only where the substitute was charged above the agreed price.
-      out.push({ type: "substitution", ingredientId: o.ingredientId, text: `${sub.text} instead`, ordered: o.qty, delivered: 0, invoiced, price: sub.price ?? price, agreed: o.agreed, value: round2(Math.max(0, ((sub.price ?? o.agreed) - o.agreed) * sub.qty)) });
+      out.push({ type: "substitution", ingredientId: o.ingredientId, text: `${sub.text} instead`, noteText: sub.text, ordered: o.qty, delivered: 0, invoiced, price: sub.price ?? price, agreed: o.agreed, value: round2(Math.max(0, ((sub.price ?? o.agreed) - o.agreed) * sub.qty)) });
       continue;
     }
     if (!lines.length) {
@@ -61,7 +63,7 @@ export function findDifferences(note: NoteLine[], order: OrderLineIn[], invoice:
   for (const n of note) {
     if (n.substituteFor || (n.ingredientId && order.some((o) => o.ingredientId === n.ingredientId))) continue;
     const charged = n.ingredientId ? inv(n.ingredientId) : undefined;
-    out.push({ type: "extra_item", ingredientId: n.ingredientId, text: `${n.text}, not ordered`, ordered: 0, delivered: n.qty, invoiced: charged?.qty ?? 0, price: charged?.unitPrice ?? n.price ?? 0, agreed: 0, value: round2((charged?.qty ?? 0) * (charged?.unitPrice ?? 0)) });
+    out.push({ type: "extra_item", ingredientId: n.ingredientId, text: `${n.text}, not ordered`, noteText: n.text, ordered: 0, delivered: n.qty, invoiced: charged?.qty ?? 0, price: charged?.unitPrice ?? n.price ?? 0, agreed: 0, value: round2((charged?.qty ?? 0) * (charged?.unitPrice ?? 0)) });
   }
   return out;
 }

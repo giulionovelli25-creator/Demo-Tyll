@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass } from "@/components/ui";
+import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass } from "@/components/ui";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MENU_ITEMS, ingredientById } from "@/lib/data/catalog";
 import { basePriceAt, ingredientCostAt, itemCostAt, recipeBreakdown } from "@/lib/domain/pricing";
@@ -23,6 +23,8 @@ export function Recipes() {
   const [open, setOpen] = useState<string | null>("burger");
   const { menu } = useMenu();
   const recipes = MENU_ITEMS.filter((m) => m.recipe && !menu?.archived[m.id]);
+  // A margin alert from a confirmed price rise marks its dish: the margin before and after at the new price.
+  const alertOf = (id: string) => menu?.marginAlerts.find((a) => a.itemId === id);
   // The till's price where the morning sync found a change; otherwise the group list price.
   const priceOf = (id: string) => menu?.prices[id] ?? basePriceAt(id, DEMO_TODAY);
   // Ingredient prices: an override where one is set, else the weighted average of approved supplier invoices.
@@ -73,7 +75,14 @@ export function Recipes() {
                     <Td align="right">{aed(cost)}</Td>
                     <Td align="right">{aed(price)}{menu?.prices[item.id] !== undefined && <span className="block text-[11px] text-steel">from Simphony</span>}</Td>
                     <Td align="right">{aed(price - cost)}</Td>
-                    <Td align="right" className="text-ink">{fmtPct((price - cost) / price)}</Td>
+                    <Td align="right" className="text-ink">
+                      {fmtPct((price - cost) / price)}
+                      {alertOf(item.id) && (
+                        <Link href={`/alerts?margin=${encodeURIComponent(alertOf(item.id)!.id)}`} prefetch={false} onClick={(e) => e.stopPropagation()} className="mt-1 flex justify-end">
+                          <Badge tone={alertOf(item.id)!.status === "open" ? "warn" : "neutral"}>{alertOf(item.id)!.status === "open" ? `New price: ${fmtPct(alertOf(item.id)!.marginBefore)} to ${fmtPct(alertOf(item.id)!.marginAfter)}` : `Decided: ${alertOf(item.id)!.decision}`}</Badge>
+                        </Link>
+                      )}
+                    </Td>
                     <Td align="right">{Math.abs(cost / start - 1) < 0.0005 ? <span className="text-xs text-fog">none</span> : <Delta value={cost / start - 1} goodWhen="down" />}</Td>
                   </tr>,
                   isOpen && (

@@ -164,8 +164,10 @@ export function saveSupplier(user: User, propertyId: string, body: Record<string
   }
   if (body.active !== undefined) next.active = body.active === true;
   if (body.channel !== undefined) {
-    const c = (["email", "portal", "manual"] as const).find((x) => x === body.channel);
-    if (!c) return fail(400, "Choose email, the supplier's ordering system, or phone.");
+    const c = (["email", "whatsapp", "portal", "manual"] as const).find((x) => x === body.channel);
+    if (!c) return fail(400, "Choose email, WhatsApp, the supplier's ordering system, or phone.");
+    // WhatsApp needs a number in international form: +, the country code and the number.
+    if (c === "whatsapp" && !/^\+\d[\d ]{7,18}$/.test((next.phone ?? "").trim())) return fail(400, "Enter the supplier's WhatsApp number with the country code, such as +351 21 000 0102.");
     next.channel = c;
   }
   const supplier = mutateStore((x) => {

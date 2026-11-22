@@ -2,7 +2,11 @@
 // Purchasing settings for a hotel: how stock is valued (the controller's or general manager's choice), VAT, currency,
 // approval limits and the statuses a purchase order goes through.
 import { useState } from "react";
-import { Badge, Button, Note, Panel, Segmented, Skeleton } from "@/components/ui";
+import { Badge, Button, Field, Note, Panel, Segmented, Skeleton } from "@/components/ui";
+import { api } from "@/lib/api";
+import { can } from "@/lib/domain/access";
+import { DEFAULT_THRESHOLD } from "@/lib/domain/margin-alerts";
+import { useUser } from "@/lib/hooks";
 import { toast } from "@/components/ui";
 import { propertyById } from "@/lib/data/catalog";
 import { usePurchasingSettings, useProcAction } from "@/lib/procurement-hooks";
@@ -17,13 +21,25 @@ const METHODS = [
 export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const { data } = usePurchasingSettings(propertyId);
   const act = useProcAction();
+  const user = useUser();
   const [method, setMethod] = useState<string | null>(null);
+  const [threshold, setThreshold] = useState<string | null>(null);
+  const [savedPts, setSavedPts] = useState<number | null>(null);
   if (!data) return <Panel title="Purchasing"><Skeleton className="h-32 w-full" /></Panel>;
   const money = (n: number) => fmtMoney(n, data.currency as "EUR");
   const chosen = method ?? data.settings.valuation;
   const save = async () => {
     try { await act("/api/procurement", { action: "save_settings", propertyId, valuation: chosen }); toast.done(`Stock is now valued at ${METHODS.find((m) => m.value === chosen)!.label.toLowerCase()}. Every stock value says so.`); setMethod(null); }
     catch (e) { toast.error(e instanceof Error ? e.message : "The setting could not be saved."); }
+  };
+  const pts = savedPts ?? data.settings.marginAlertPts ?? DEFAULT_THRESHOLD;
+  const saveThreshold = async () => {
+    try {
+      const r = await api<{ threshold: number }>("/api/margin-alerts", { method: "POST", body: { action: "threshold", threshold: Number(threshold) } });
+      setSavedPts(r.threshold);
+      setThreshold(null);
+      toast.done(`Margin alerts now open at ${r.threshold} points. Applies to the next confirmed price change.`);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "The threshold could not be saved."); }
   };
   return (
     <Panel title="Purchasing" description={`${propertyById[propertyId].name}. Each hotel sets its own.`}>
@@ -50,8 +66,18 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
         </section>
         <section>
           <h3 className="text-[13px] font-medium text-ink">Sending approved orders</h3>
-          <p className="mt-1 text-graphite">{data.autoSend ? "On: once an order has every approval it needs, it goes to the supplier on its own, by the supplier's channel (email with the PDF, or the supplier's ordering system). Suppliers who take orders by phone wait for purchasing to call." : "Off: purchasing sends each approved order from the order itself."} Simulated in this demo: no supplier is contacted.</p>
+          <p className="mt-1 text-graphite">{data.autoSend ? "On: once an order has every approval it needs, it goes to the supplier on its own, by the supplier's channel (email or WhatsApp with the PDF, or the supplier's ordering system). Suppliers who take orders by phone wait for purchasing to call." : "Off: purchasing sends each approved order from the order itself."} Simulated in this demo: no supplier is contacted.</p>
           {data.maySending && <Button className="mt-3" onClick={async () => { try { await act("/api/procurement", { action: "save_settings", propertyId, autoSend: !data.autoSend }); toast.done(data.autoSend ? "Approved orders now wait for purchasing to send them." : "Approved orders now go to the supplier on their own."); } catch (e) { toast.error(e instanceof Error ? e.message : "The setting could not be saved."); } }}>{data.autoSend ? "Turn automatic sending off" : "Turn automatic sending on"}</Button>}
+        </section>
+        <section>
+          <h3 className="text-[13px] font-medium text-ink">Margin alerts</h3>
+          <p className="mt-1 text-graphite">When a confirmed price rise takes a dish&rsquo;s margin down by {pts} points or more, the F&amp;B director and the head chef get a margin alert with four options. Rises within 7 days of each other count as one.</p>
+          {user && can(user, "purchase.approveFnb") ? (
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <Field label="Alert when the margin falls by (points)" type="number" inputMode="decimal" min={1} max={15} step={0.5} value={threshold ?? String(pts)} onChange={(e) => setThreshold(e.target.value)} className="w-56" />
+              {threshold !== null && Number(threshold) !== pts && <Button variant="primary" onClick={saveThreshold}>Save threshold</Button>}
+            </div>
+          ) : <Note className="mt-2">The F&amp;B director sets the threshold.</Note>}
         </section>
         <section>
           <h3 className="text-[13px] font-medium text-ink">Purchase order statuses</h3>

@@ -232,7 +232,7 @@ export function AlertFeedProvider({ children }: { children: ReactNode }) {
       }
     }
     // Margin alerts from confirmed price rises: one alert for all dishes, the largest drop first.
-    const margins = menu?.marginAlerts ?? [];
+    const margins = (menu?.marginAlerts ?? []).filter((m) => m.status === "open");
     if (margins.length) {
       const top = margins[0];
       out.push({

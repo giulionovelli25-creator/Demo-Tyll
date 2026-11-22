@@ -3,6 +3,7 @@
 // margin, a dish no longer on the till is archived, and a new dish is costed at a labelled standard cost until the chef
 // confirms its recipe, starting from a suggested one. The chef is told on the bell.
 import { marginAlertsFor } from "./margin";
+import { OPTION_LABEL } from "../domain/margin-alerts";
 import { MENU_ITEMS, itemById } from "../data/catalog";
 import { ingredientById } from "../data/catalog";
 import { can } from "../domain/access";
@@ -97,8 +98,8 @@ export interface MenuOut {
   modifiers: ModifierRule[];
   examples: ModifierExample[];
   mayConfirm: boolean;
-  /** Open margin alerts, in brief, for the alert feed (so the feed needs no request of its own). */
-  marginAlerts: { id: string; name: string; drop: number; monthlyImpact: number; cause: string }[];
+  /** Margin alerts, in brief, for the alert feed and the Recipes markers (so neither needs a request of its own). */
+  marginAlerts: { id: string; itemId: string; name: string; drop: number; monthlyImpact: number; cause: string; marginBefore: number; marginAfter: number; status: "open" | "decided"; decision: string | null }[];
 }
 
 /** One line for the Recipes page: "Menu synced from Simphony at 06:00: 2 new dishes, 1 price change, 1 dish removed". */
@@ -135,12 +136,12 @@ async function examples(): Promise<ModifierExample[]> {
 function marginBrief(user: User): MenuOut["marginAlerts"] {
   const r = marginAlertsFor(user);
   if (!r.ok) return [];
-  return r.alerts.filter((a) => a.status === "open").map((a) => {
+  return r.alerts.map((a) => {
     // The ingredient that rose most, from its first price to its last (two rises in a week read as one).
     const main = [...a.causes].sort((p, q) => (q.to - q.from) - (p.to - p.from))[0];
     const own = a.causes.filter((c) => c.ingredientId === main.ingredientId).sort((p, q) => p.at.localeCompare(q.at));
     const rises = own.length > 1 ? `, ${own.length} rises in a week` : "";
-    return { id: a.id, name: a.name, drop: a.effect.drop, monthlyImpact: a.effect.monthlyImpact, cause: `${ingredientById[main.ingredientId].name} €${own[0].from.toFixed(2)} to €${own.at(-1)!.to.toFixed(2)}${rises}` };
+    return { id: a.id, name: a.name, drop: a.effect.drop, monthlyImpact: a.effect.monthlyImpact, cause: `${ingredientById[main.ingredientId].name} €${own[0].from.toFixed(2)} to €${own.at(-1)!.to.toFixed(2)}${rises}`, itemId: a.itemId, marginBefore: a.effect.marginBefore, marginAfter: a.effect.marginAfter, status: a.status, decision: a.decision ? OPTION_LABEL[a.decision.option] : null };
   });
 }
 

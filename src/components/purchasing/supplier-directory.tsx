@@ -11,9 +11,9 @@ import { useView } from "@/lib/hooks";
 import { usePrices, useProcAction, useSuppliers } from "@/lib/procurement-hooks";
 import type { CatalogueView, SupplierView } from "@/lib/server/procurement";
 import type { SendChannel } from "@/lib/types";
-import { CHANNEL_LABEL } from "@/lib/domain/dispatch";
 import { fmtDate, fmtMoney, fmtPct } from "@/lib/util";
 
+const ORDERS_BY: Record<SendChannel, string> = { email: "Orders by email, with the PDF", whatsapp: "Orders on WhatsApp, with the PDF", portal: "Orders through the supplier's ordering system", manual: "Orders by phone" };
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const daysText = (d: number[]) => (d.length === 7 ? "Every day" : d.length === 6 && !d.includes(0) ? "Monday to Saturday" : d.map((x) => DAY[x]).join(", "));
 
@@ -40,9 +40,11 @@ function SupplierEditor({ s, pid, onClose }: { s: SupplierView; pid: string; onC
       <Field label="Order email" type="email" value={v.orderEmail} onChange={(e) => setV({ ...v, orderEmail: e.target.value })} hint="Purchase orders are sent here as a PDF." />
       <Select label="How approved orders are sent" value={v.channel} onChange={(e) => setV({ ...v, channel: e.target.value as SendChannel })}>
         <option value="email">Email with the PDF</option>
+        <option value="whatsapp">WhatsApp, with the PDF</option>
         <option value="portal">The supplier&rsquo;s ordering system</option>
         <option value="manual">By phone, recorded by purchasing</option>
       </Select>
+      {v.channel === "whatsapp" && <p className="-mt-2 text-[13px] text-graphite">Orders go to {v.phone || "the phone number above"} on WhatsApp with the PDF. Tyll reads the supplier&rsquo;s replies into proposed changes for purchasing to apply. Simulated in this demo: no message is sent.</p>}
       <div>
         <p className="mb-2 text-[13px] font-medium text-ink">Delivery days</p>
         <div className="flex flex-wrap gap-1.5">
@@ -126,7 +128,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                   <tbody>
                     {suppliers.map((s) => (
                       <tr key={s.id} className={rowClass}>
-                        <Td><span className="font-medium text-ink">{s.name}</span><span className="block text-xs text-steel">{s.contact}, {s.phone}</span><span className="block text-xs text-steel">{s.orderEmail}</span><span className="block text-xs text-steel">Orders: {CHANNEL_LABEL[s.channel ?? "email"].toLowerCase()}</span></Td>
+                        <Td><span className="font-medium text-ink">{s.name}</span><span className="block text-xs text-steel">{s.contact}, {s.phone}</span><span className="block text-xs text-steel">{s.orderEmail}</span><span className="block text-xs text-steel">{ORDERS_BY[s.channel ?? "email"]}</span></Td>
                         <Td>{daysText(s.deliveryDays)}<span className="block text-xs text-steel">{s.leadDays} {s.leadDays === 1 ? "day" : "days"} lead time</span></Td>
                         <Td className="num">{s.cutOff}</Td>
                         <Td align="right">{money(s.minOrderValue)}</Td>

@@ -43,6 +43,7 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
   const [writing, setWriting] = useState<string | null>(null);
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { if (window.location.hash === "#credits") document.getElementById("credits")?.scrollIntoView({ block: "start" }); }, []);
   const act = async (k: CreditView, action: "stop" | "resume" | "credited" | "written_off", ok: string, note?: string) => {
     setBusy(true);
     try {
@@ -143,6 +144,8 @@ export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; r
   const [viewing, setViewing] = useState<DeliveryNoteRecord | null>(null);
   const [all, setAll] = useState(false);
   const notes = all ? data.notes : data.notes.slice(0, 3);
+  // A link to #notes (the alert, the tour) lands on this panel once it has loaded.
+  useEffect(() => { if (window.location.hash === "#notes") document.getElementById("notes")?.scrollIntoView({ block: "start" }); }, []);
   return (
     <div id="notes" className="scroll-mt-24">
       <Panel title="Delivery notes" description="Photograph the supplier's note when goods arrive. Tyll reads it, finds any difference and drafts the credit request." action={data.mayConfirm ? <Button variant="primary" size="sm" onClick={() => setDrawer({ requestId: data.waiting[0]?.id ?? null })}><FileImage size={15} aria-hidden /><span className="hidden md:inline">Use a sample delivery note</span><span className="md:hidden">Photograph delivery note</span></Button> : undefined}>
@@ -190,13 +193,21 @@ export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; r
             <NoteImage src={viewing.image} alt={`Delivery note ${viewing.docNo}`} />
             <div className="space-y-3">
               <ReadLines lines={viewing.lines} priced={priced} />
-              {viewing.differences.map((d) => <p key={d.type + d.text} className="text-sm text-graphite"><Badge tone="warn">{DIFF_LABEL[d.type]}</Badge> <span className="ms-1">{d.text}</span>{priced && d.value > 0 && <span className="ms-1 font-medium text-ink">{eur(d.value)}</span>}</p>)}
+              {viewing.differences.map((d) => <p key={d.type + d.text} className="text-sm text-graphite"><Badge tone="warn">{DIFF_LABEL[d.type]}</Badge> <span className="ms-1"><DiffText d={d} /></span>{priced && d.value > 0 && <span className="ms-1 font-medium text-ink">{eur(d.value)}</span>}</p>)}
             </div>
           </div>
         )}
       </Drawer>
     </div>
   );
+}
+
+/** "Salmon fillet: invoiced 10, delivered 9". Words printed on the note stay as printed. */
+function DiffText({ d }: { d: { type: string; ingredientId: string | null; text: string; noteText?: string } }) {
+  const name = d.ingredientId ? ingredientById[d.ingredientId].name : null;
+  if (d.type === "substitution") return <><span>{name}, delivered instead:</span> <span translate="no">&ldquo;{d.noteText}&rdquo;</span></>;
+  if (d.type === "extra_item") return <><span>Not ordered:</span> <span translate="no">&ldquo;{d.noteText}&rdquo;</span></>;
+  return <><span>{name ?? d.text}:</span> <span>{d.text}</span></>;
 }
 
 const DIFF_LABEL: Record<string, string> = { short_delivery: "Short delivery", missing_item: "Missing item", substitution: "Substitution", extra_item: "Extra item", price_above_agreed: "Price above agreed" };
@@ -216,7 +227,7 @@ function ReadLines({ lines, priced, edit, onEdit }: { lines: NoteRead["sample"][
         return (
           <li key={l.text} className={cn("rounded-[var(--radius-control)] border px-3 py-2.5", low ? "border-warn/50 bg-warn-soft/40" : "border-line")}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm text-ink">{l.ingredientId ? ingredientById[l.ingredientId].name : l.text}<span className="block text-xs text-steel">On the note: &ldquo;{l.text}&rdquo;</span></span>
+              <span className="text-sm text-ink">{l.ingredientId ? ingredientById[l.ingredientId].name : l.text}<span className="block text-xs text-steel"><span>On the note:</span> <span translate="no">&ldquo;{l.text}&rdquo;</span></span></span>
               {l.confidence >= 1 ? <Badge tone="pos">Checked by a person</Badge> : low ? <Badge tone="warn">Low confidence, check</Badge> : <Badge>Read clearly</Badge>}
             </div>
             {edit && l.ingredientId ? (
@@ -236,7 +247,6 @@ function ReadLines({ lines, priced, edit, onEdit }: { lines: NoteRead["sample"][
 
 function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string | null; data: NotesPayload; priced: boolean; onClose: () => void; onDone: () => void }) {
   const [requestId, setRequestId] = useState<string | null>(start);
-  const [sampleId, setSampleId] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [read, setRead] = useState<NoteRead | null>(null);
   const [fixes, setFixes] = useState<Record<string, { qty?: number; price?: number }>>({});
@@ -260,11 +270,11 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
       setBusy(false);
     }
   }, []);
-  const pickSample = (id: string) => { setSampleId(id); setPhoto(null); setFixes({}); setCredits({}); void doRead({ sampleId: id }); };
+  const pickSample = (id: string) => { setPhoto(null); setFixes({}); setCredits({}); void doRead({ sampleId: id }); };
   const pickPhoto = (f: File | undefined) => {
     if (!f) return;
     setPhoto(URL.createObjectURL(f));
-    setSampleId(null); setFixes({}); setCredits({});
+    setFixes({}); setCredits({});
     void doRead({ uploaded: true, requestId });
   };
   const edit = (g: string, field: "qty" | "price", v: number) => {
@@ -346,7 +356,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
                       <Badge tone="warn">{d.label}</Badge>
                       {priced && <span className="num font-medium text-ink">{d.value > 0 ? eur(d.value) : "No charge"}</span>}
                     </div>
-                    <p className="mt-2 text-sm text-ink">{d.ingredientId ? ingredientById[d.ingredientId].name : d.text}: {d.text}</p>
+                    <p className="mt-2 text-sm text-ink"><DiffText d={d} /></p>
                     {priced && d.value > 0 && <p className="text-xs text-steel">{d.type === "price_above_agreed" ? `(${eur(d.price)} charged − ${eur(d.agreed)} agreed) × ${d.delivered}` : `(${d.invoiced} invoiced − ${d.delivered} delivered) × ${eur(d.price)}`}</p>}
                     {d.value > 0 && (
                       <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -365,8 +375,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
               </div>
             </div>
           )}
-          <button type="button" className={textLink} onClick={() => { setRead(null); setPhoto(null); setSampleId(null); }}>Choose another note</button>
-          <span className="sr-only">{sampleId}</span>
+          <button type="button" className={textLink} onClick={() => { setRead(null); setPhoto(null); }}>Choose another note</button>
         </div>
       )}
     </Drawer>
@@ -386,7 +395,7 @@ function MatchLine({ read, onChoose }: { read: NoteRead; onChoose: (id: string) 
   return (
     <div className="text-sm">
       <p className="text-ink">{read.match === "partial" ? <Badge tone="warn">Partial match</Badge> : <Badge tone="pos">Matched</Badge>} <span className="ms-1">to {read.request!.po}, {read.request!.supplier}</span></p>
-      {read.match === "partial" && <p className="mt-1 text-[13px] text-graphite">{read.unmatched.length ? `Not on the order: ${read.unmatched.join(", ")}. ` : ""}Some ordered items are not on the note.</p>}
+      {read.match === "partial" && <p className="mt-1 text-[13px] text-graphite">{read.unmatched.length > 0 && <><span>Not on the order:</span> <span translate="no">{read.unmatched.join(", ")}</span>. </>}<span>Some ordered items are not on the note.</span></p>}
     </div>
   );
 }

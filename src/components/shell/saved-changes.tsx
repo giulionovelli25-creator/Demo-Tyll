@@ -11,6 +11,7 @@ import { can } from "@/lib/domain/access";
 import { api, useSession } from "@/lib/api";
 import { personName } from "@/lib/hooks";
 import { usePlanDrafts } from "@/lib/plan-hooks";
+import { startPurchasingTour } from "./early-access";
 import { pullRecords, useRecordsMeta } from "@/lib/records-sync";
 import { useShared } from "@/lib/shared-stock";
 import { useDemo } from "@/lib/store";
@@ -114,7 +115,10 @@ function StoryReset() {
     <div className="mt-4 rounded-[var(--radius-control)] border border-line px-4 py-3">
       <p className="text-sm text-ink">WhatsApp ordering, delivery notes and margin alerts</p>
       <p className="mt-1 text-[13px] text-graphite">Puts this story back to its start: Peixaria Atl&acirc;ntico&rsquo;s reply waiting, this morning&rsquo;s delivery waiting for its note, the margin alerts open. Nothing else changes.</p>
-      <Button size="sm" className="mt-3" disabled={busy} onClick={() => void run()}><RotateCcw size={15} /> Reset this story</Button>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button size="sm" disabled={busy} onClick={() => void run()}><RotateCcw size={15} /> Reset this story</Button>
+        <button type="button" className={textLink} onClick={() => void startPurchasingTour()}>Start the Purchasing tour, 3 steps</button>
+      </div>
     </div>
   );
 }
