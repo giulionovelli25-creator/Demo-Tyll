@@ -59,6 +59,36 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
     }
   };
   const shown = all ? c.credits : c.credits.slice(0, 4);
+  const isOpen = (k: CreditView) => k.status === "requested" || k.status === "reminder_sent";
+  const who = (k: CreditView) => <><span className="block text-ink">{k.supplier}</span><span className="text-xs text-steel">{k.po}, sent {CHANNEL[k.channel ?? "email"]} {fmtDate((k.sentAt ?? k.at).slice(0, 10))}</span></>;
+  const what = (k: CreditView) => k.lines.map((l) => <span key={l.text} className="block text-[13px] text-graphite">{l.text}</span>);
+  const state = (k: CreditView) => (
+    <>
+      <Badge tone={STATUS[k.status]?.tone ?? "neutral"}>{STATUS[k.status]?.label ?? k.status}</Badge>
+      {(k.reminders?.length ?? 0) > 0 && <span className="mt-1 block text-xs text-steel">{k.reminders!.length} {k.reminders!.length === 1 ? "reminder" : "reminders"} sent</span>}
+      {k.closed && <span className="mt-1 block text-xs text-steel">{personName(k.closed.by)}, {fmtDate(k.closed.at.slice(0, 10))}{k.closed.note ? `: ${k.closed.note}` : ""}</span>}
+    </>
+  );
+  const next = (k: CreditView) => (
+    <>
+      {!isOpen(k) ? <span className="text-steel">No reminder</span> : k.stopped ? <span className="text-steel">Chasing stopped by {personName(k.stopped.by)}</span> : k.nextReminder ? <><span className="md:hidden">Next reminder </span>{fmtDate(k.nextReminder, true)}<span className="block text-xs text-steel">after {k.schedule!.join(", ")} days</span></> : <span className="text-steel">Schedule finished</span>}
+      {isOpen(k) && c.mayChase && (
+        <span className="mt-1.5 flex flex-wrap gap-x-4">
+          {k.stopped
+            ? <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "resume", "Chasing restarted.")}>Restart chasing</button>
+            : <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "stop", "Chasing stopped. No more reminders.")}>Stop chasing</button>}
+          <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "credited", `Marked credited: ${eur(k.amount)}.`)}>Mark credited</button>
+          <button type="button" disabled={busy} className={textLink} onClick={() => setWriting(writing === k.id ? null : k.id)}>Write off</button>
+        </span>
+      )}
+      {writing === k.id && (
+        <span className="mt-2 flex flex-wrap items-end gap-2">
+          <Field label="Why is it written off?" value={why} onChange={(e) => setWhy(e.target.value)} className="min-w-[180px]" />
+          <Button size="sm" disabled={busy || why.trim().length < 3} onClick={() => void act(k, "written_off", "Written off.", why)}>Write off</Button>
+        </span>
+      )}
+    </>
+  );
   return (
     <div id="credits" className="scroll-mt-24">
       <Panel title="Credit requests" description="Money suppliers owe back, from the three way check and from delivery notes.">
@@ -70,49 +100,37 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
             {eur0(t.notRequested)} not asked for yet{t.writtenOff > 0 ? `, ${eur0(t.writtenOff)} written off` : ""}.
           </p>
           {c.credits.length === 0 ? <p className="text-sm text-steel">No credit requests from delivery notes yet.</p> : (
-            <TableWrap>
-              <table className="w-full min-w-[640px] text-sm">
-                <thead><tr><Th>Supplier</Th><Th>What for</Th><Th>Status</Th><Th>Next reminder</Th><Th align="right">Amount</Th></tr></thead>
-                <tbody>
-                  {shown.map((k) => {
-                    const open = k.status === "requested" || k.status === "reminder_sent";
-                    return (
-                      <tr key={k.id} className={rowClass}>
-                        <Td>
-                          <span className="block text-ink">{k.supplier}</span>
-                          <span className="text-xs text-steel">{k.po}, sent {CHANNEL[k.channel ?? "email"]} {fmtDate((k.sentAt ?? k.at).slice(0, 10))}</span>
-                        </Td>
-                        <Td className="max-w-[260px]">{k.lines.map((l) => <span key={l.text} className="block text-[13px] text-graphite">{l.text}</span>)}</Td>
-                        <Td>
-                          <Badge tone={STATUS[k.status]?.tone ?? "neutral"}>{STATUS[k.status]?.label ?? k.status}</Badge>
-                          {(k.reminders?.length ?? 0) > 0 && <span className="mt-1 block text-xs text-steel">{k.reminders!.length} {k.reminders!.length === 1 ? "reminder" : "reminders"} sent</span>}
-                          {k.closed && <span className="mt-1 block text-xs text-steel">{personName(k.closed.by)}, {fmtDate(k.closed.at.slice(0, 10))}{k.closed.note ? `: ${k.closed.note}` : ""}</span>}
-                        </Td>
-                        <Td>
-                          {!open ? <span className="text-steel">None</span> : k.stopped ? <span className="text-steel">Chasing stopped by {personName(k.stopped.by)}</span> : k.nextReminder ? <>{fmtDate(k.nextReminder, true)}<span className="block text-xs text-steel">after {k.schedule!.join(", ")} days</span></> : <span className="text-steel">Schedule finished</span>}
-                          {open && c.mayChase && (
-                            <span className="mt-1.5 flex flex-wrap gap-x-3">
-                              {k.stopped
-                                ? <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "resume", "Chasing restarted.")}>Restart chasing</button>
-                                : <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "stop", "Chasing stopped. No more reminders.")}>Stop chasing</button>}
-                              <button type="button" disabled={busy} className={textLink} onClick={() => void act(k, "credited", `Marked credited: ${eur(k.amount)}.`)}>Mark credited</button>
-                              <button type="button" disabled={busy} className={textLink} onClick={() => setWriting(writing === k.id ? null : k.id)}>Write off</button>
-                            </span>
-                          )}
-                          {writing === k.id && (
-                            <span className="mt-2 flex flex-wrap items-end gap-2">
-                              <Field label="Why is it written off?" value={why} onChange={(e) => setWhy(e.target.value)} className="min-w-[180px]" />
-                              <Button size="sm" disabled={busy || why.trim().length < 3} onClick={() => void act(k, "written_off", "Written off.", why)}>Write off</Button>
-                            </span>
-                          )}
-                        </Td>
-                        <Td align="right" className="font-medium text-ink">{eur(k.closed?.credited || k.amount)}</Td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </TableWrap>
+            <>
+              {/* Phone: one card per request, the actions within thumb reach. */}
+              <ul className="space-y-3 md:hidden">
+                {shown.map((k) => (
+                  <li key={k.id} className="rounded-[var(--radius-control)] border border-line p-4">
+                    <div className="flex items-start justify-between gap-3"><div className="min-w-0">{who(k)}</div><span className="num shrink-0 font-medium text-ink">{eur(k.closed?.credited || k.amount)}</span></div>
+                    <div className="mt-2">{what(k)}</div>
+                    <div className="mt-2">{state(k)}</div>
+                    <div className="mt-2 text-sm">{next(k)}</div>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden md:block">
+                <TableWrap>
+                  <table className="w-full min-w-[640px] text-sm">
+                    <thead><tr><Th>Supplier</Th><Th>What for</Th><Th>Status</Th><Th>Next reminder</Th><Th align="right">Amount</Th></tr></thead>
+                    <tbody>
+                      {shown.map((k) => (
+                        <tr key={k.id} className={rowClass}>
+                          <Td>{who(k)}</Td>
+                          <Td className="max-w-[260px]">{what(k)}</Td>
+                          <Td>{state(k)}</Td>
+                          <Td>{next(k)}</Td>
+                          <Td align="right" className="font-medium text-ink">{eur(k.closed?.credited || k.amount)}</Td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableWrap>
+              </div>
+            </>
           )}
           {!all && c.credits.length > 4 && <button type="button" className={textLink} onClick={() => setAll(true)}>Show all {c.credits.length} credit requests</button>}
           <Section id="credits.how" title="Where these figures come from" summary={`${eur0(t.found)} = ${eur0(t.recovered)} recovered + ${eur0(t.chasing)} being chased + ${eur0(t.notRequested)} not asked for${t.writtenOff ? ` + ${eur0(t.writtenOff)} written off` : ""}.`}>

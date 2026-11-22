@@ -167,6 +167,8 @@ describe("Reading a note: the failure states", () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.read.match).toBe("partial");
     expect(r.read.lowConfidence).toBe(1);
+    // The substitute is accounted for as the substitution; only the line nobody ordered is "not on the order".
+    expect(r.read.unmatched).toEqual(["Limões"]);
   });
   it("a person's correction is read again before confirming, and counts as certain", () => {
     const r = DN.readNote(U("u-buy"), { sampleId: "peixaria-today", lines: [{ ingredientId: "salmon", qty: 10 }] });

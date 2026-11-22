@@ -133,7 +133,8 @@ export function readNote(user: User, body: Record<string, unknown>, propertyId =
 function compare(s: Shape, r: PurchaseRequest, lines: NoteLine[]) {
   const order = r.lines.map((l) => ({ ingredientId: l.ingredientId, qty: l.qty, agreed: l.unitPrice }));
   const diffs = findDifferences(lines, order, invoiceLines(s, r.id));
-  const matched = lines.filter((l) => l.ingredientId && r.lines.some((o) => o.ingredientId === l.ingredientId)).map((l) => l.text);
+  // A line counts as matched when it is an ordered item, or the substitute for one (shown as a substitution).
+  const matched = lines.filter((l) => r.lines.some((o) => o.ingredientId === l.ingredientId || o.ingredientId === l.substituteFor)).map((l) => l.text);
   const unmatched = lines.filter((l) => !matched.includes(l.text)).map((l) => l.text);
   const channel = (supplierAccount(r.propertyId, r.supplierId!, s)?.channel ?? "email") as SendChannel;
   return {

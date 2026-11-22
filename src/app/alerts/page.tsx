@@ -8,6 +8,7 @@ import { Section } from "@/components/disclosure";
 import { EmptyState, PageHeader, Segmented, Skeleton, SummaryBar, Tabs, WidgetError, linkButton } from "@/components/ui";
 import { useAlertFeed, type AlertKind, type AlertState } from "@/lib/alert-feed";
 import { topAlerts } from "@/lib/domain/top-alerts";
+import { can } from "@/lib/domain/access";
 import { useView } from "@/lib/hooks";
 import { sum } from "@/lib/util";
 
@@ -34,7 +35,9 @@ export default function AlertsPage() {
     if (v !== "open") q.set("view", v);
     router.replace(q.size ? `/alerts?${q}` : "/alerts");
   };
-  const marginId = params.get("margin");
+  // Margin alerts go to the F&B director and the head chef (and whoever sets prices); other roles never ask for them.
+  const seesMargins = can(user, "purchase.approveFnb") || can(user, "prep.plan") || can(user, "stock.editPrices");
+  const marginId = seesMargins ? params.get("margin") : null;
   const closeMargin = useCallback(() => router.replace("/alerts"), [router]);
   const list = useMemo(() => (view === "open" ? feed.open : view === "snoozed" ? feed.snoozed : feed.resolved).filter((a) => inFilter(a.kind, filter)), [feed, view, filter]);
   const atRisk = sum(feed.open.filter((a) => inFilter(a.kind, filter)), (a) => a.amount ?? 0);

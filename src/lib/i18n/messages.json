@@ -9764,6 +9764,11 @@
 "Nessuna traccia di chi ha concordato il prezzo. Chiuso senza esito.",
 "لا سجل لمن اتفق على السعر. أُغلقت دون نتيجة."
 ],
+"No reminder": [
+"Keine Erinnerung",
+"Nessun promemoria",
+"لا تذكير"
+],
 "No repeated pattern in this selection": [
 "Kein wiederkehrendes Muster in dieser Auswahl",
 "Nessuno schema ricorrente in questa selezione",

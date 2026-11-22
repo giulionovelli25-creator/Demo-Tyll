@@ -21,6 +21,7 @@ const BU = await import("../server/bought-used");
 const EX = await import("../server/expiry");
 const PU = await import("../server/purchasing");
 const ST = await import("../server/stock");
+const VA = await import("../server/variance");
 
 const U = (id: string) => userById[id];
 const order = (id: string) => loadStore().requests.find((r) => r.id === id)!;
@@ -99,7 +100,8 @@ describe("The hero story, end to end", () => {
   });
   it("planting the story leaves the other stories' numbers as they were", () => {
     // The story's past orders stand in for deliveries the dataset already holds, so stock, the order plan (Predictions),
-    // the bought against used check, expiring batches and the flagged cases do not move when it is planted.
+    // the bought against used check, expiring batches, the flagged cases and stock missing at counts do not move when it
+    // is planted.
     const fnb = U("u-fnb");
     const E = { waste: [], counts: [], overrides: [], recipes: [], receipts: [] };
     const take = () => {
@@ -114,6 +116,8 @@ describe("The hero story, end to end", () => {
         bought: bu.summary,
         expiring: { batches: exp.totals.batches, atRisk: exp.totals.atRisk, atRiskValue: exp.totals.atRiskValue, expired: exp.totals.expired },
         cases: SNAP.snapshotFor(fnb).exceptions.map((x) => `${x.id}:${JSON.stringify(x).length}`),
+        // Stock missing at counts, one of the Overview's six kinds of money lost.
+        counts: JSON.stringify(VA.periodsFor(fnb, "lis")),
       };
     };
     const before = take();
