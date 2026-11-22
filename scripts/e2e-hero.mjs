@@ -33,10 +33,10 @@ async function waitFor(expr, ms = 10000) {
   throw new Error(`Timed out waiting for: ${expr}`);
 }
 const text = (sel = "body") => ev(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ""`);
-// Clicks the first visible button (or role=radio) whose text contains `label`, inside `within` if given.
+// Clicks the first visible button whose text contains `label`, inside `within` if given.
 async function click(label, within = "body") {
   const ok = await ev(`(() => { const root = document.querySelector(${JSON.stringify(within)}); if (!root) return false;
-    const b = [...root.querySelectorAll('button,[role=radio],a')].find((e) => e.offsetParent !== null && !e.disabled && e.innerText.includes(${JSON.stringify(label)}));
+    const b = [...root.querySelectorAll('button,a')].find((e) => e.offsetParent !== null && !e.disabled && e.innerText.includes(${JSON.stringify(label)}));
     if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; })()`);
   if (!ok) throw new Error(`No button "${label}" in ${within}`);
   await sleep(300);

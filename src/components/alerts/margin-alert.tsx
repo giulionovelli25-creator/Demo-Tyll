@@ -91,9 +91,9 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
           ) : (
             <section>
               <h3 className="text-[13px] font-medium text-graphite">What to do</h3>
-              <div role="radiogroup" aria-label="What to do" className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div role="group" aria-label="What to do" className="mt-2 grid gap-2 sm:grid-cols-2">
                 {a.options.map((o) => (
-                  <button key={o.option} type="button" role="radio" aria-checked={choice === o.option} disabled={!data!.mayDecide} onClick={() => setChoice(o.option)}
+                  <button key={o.option} type="button" aria-pressed={choice === o.option} disabled={!data!.mayDecide} onClick={() => setChoice(o.option)}
                     className={cn("rounded-[var(--radius-control)] border p-4 text-start transition-colors duration-150", choice === o.option ? "border-accent bg-accent-soft" : "border-line hover:bg-cloud", !data!.mayDecide && "cursor-default hover:bg-transparent")}>
                     <span className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-ink">{OPTION_LABEL[o.option]}</span><span className="num text-sm text-ink">{pct(o.margin)}</span></span>
                     <span className="mt-1 block text-[13px] text-graphite">{o.detail}</span>

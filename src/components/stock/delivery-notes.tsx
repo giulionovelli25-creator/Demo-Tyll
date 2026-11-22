@@ -234,7 +234,7 @@ const supplierName = (id: string) => SUPPLIERS[id] ?? id;
 
 function NoteImage({ src, alt, thumb }: { src: string; alt: string; thumb?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} className={cn("w-full bg-cloud", thumb ? "h-36 object-cover object-top" : "rounded-[var(--radius-control)] border border-line object-contain")} />;
+  return <img src={src} alt={alt} className={cn("w-full bg-cloud", thumb ? "h-36 object-cover object-top" : "max-h-[45vh] rounded-[var(--radius-control)] border border-line object-contain md:max-h-none")} />;
 }
 
 function ReadLines({ lines, priced, edit, onEdit }: { lines: NoteRead["sample"]["lines"]; priced: boolean; edit?: boolean; onEdit?: (g: string, f: "qty" | "price", v: number) => void }) {

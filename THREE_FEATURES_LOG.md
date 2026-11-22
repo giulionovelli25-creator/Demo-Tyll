@@ -97,5 +97,8 @@ Branch `feature/radisson-feedback`, clicked through as Purchasing, F&B Director,
 - **Load time after** (F&B Director, two runs): Overview 112 and 117 ms, 12 requests (before 114 and 124, 12); Deliveries 138 and 125 ms, 11 requests (before 127 and 140, 10: the one new request carries the notes and credit requests); Orders 139 and 126, 10 (before 140 and 133, 10); Recipes 134 and 129, 11 (before 131 and 129, 11); Alerts 133 and 126, 10 (before 135 and 126, 10).
 - **Other stories:** a test pins that planting the story leaves the order plan, stock quantities, bought against used, expiring batches, flagged cases and stock missing at counts exactly as they were. All 622 tests pass.
 
+## 7. Brutal review
+After scores (as a demo): 9, 9, 9, 9, 9, 10, 9, 10, 10, 9. Iterated on what the review found: margin options were radio buttons without arrow keys (now toggle buttons, `aria-pressed`); the note photo filled a phone screen (capped at 45% of the height). What keeps each 9 from 10 is in the report: simulated reading, the margin alert not forced into the F&B top three, a longer Deliveries page, the photo still large on a phone, older untranslated text.
+
 ## Status
-Verification done. Next: brutal review against the 10 criteria, iterate, then THREE_FEATURES_REPORT.md.
+Done. Report in THREE_FEATURES_REPORT.md. Nothing pushed or deployed.
