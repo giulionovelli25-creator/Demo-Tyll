@@ -867,6 +867,10 @@ function buildCounts(orders: Order[], dayItems: DayItem[], deliveries: readonly 
       for (const [id, qty] of [["amenity", 60], ["towel", 420], ["chem", 38]] as const) {
         out.push({ id: `C-${p.id}-${LAST_FULL_COUNT}-${id}`, propertyId: p.id, ingredientId: id, date: LAST_FULL_COUNT, kind: "weekly", expected: qty, counted: qty, by: "HK-09", seq: 0, allocation: {} });
       }
+      // Bar mixers and the house gin, counted in the main store at the last full count (bottles of tonic, litres of gin).
+      for (const [id, qty] of [["tonic", 18], ["gin", 4.2]] as const) {
+        out.push({ id: `C-${p.id}-${LAST_FULL_COUNT}-${id}`, propertyId: p.id, ingredientId: id, date: LAST_FULL_COUNT, kind: "weekly", expected: qty, counted: qty, by: `${outletsOfProperty(p.id)[1].code}-S9`, seq: 0, allocation: {} });
+      }
     }
     // Daily spot checks on a few items, up to the day before the last full count.
     for (const date of eachDay({ from: addDays(LAST_FULL_COUNT, -14), to: addDays(LAST_FULL_COUNT, -1) })) {

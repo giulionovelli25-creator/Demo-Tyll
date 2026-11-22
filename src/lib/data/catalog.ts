@@ -105,6 +105,10 @@ export const INGREDIENTS: Ingredient[] = [
   ing("coffeecup", "Coffee cups", "فناجين قهوة", "each", 3.4, "ware", 3650, 5, 12, false, "glassware"),
   ing("saucer", "Saucers", "صحون فناجين", "each", 2.1, "ware", 3650, 5, 12, false, "glassware"),
   ing("jug", "Water jugs", "أباريق ماء", "each", 11, "ware", 3650, 5, 6, false, "glassware"),
+  // Bar mixers and spirits kept in the main store and issued to the bars by requisition. No dish on the demo's menus
+  // uses them, so they never enter the order plan; their stock is the storeroom count (photo capture, 23 November 2026).
+  ing("tonic", "Tonic water", "مياه تونيك", "each", 0.95, "bev", 365, 2, 24, false, "beverage"),
+  ing("gin", "House gin", "جن المنزل", "l", 38, "wine", 720, 3, 6, false, "beverage"),
 ];
 
 type R = [string, number][];
