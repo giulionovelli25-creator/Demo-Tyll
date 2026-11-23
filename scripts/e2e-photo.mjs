@@ -171,9 +171,26 @@ async function play(n) {
       if (!JSON.stringify(exp).includes(sal.batch)) throw new Error("the label's batch is not in Expiring soon");
       return `short weight €19.60 and damaged salmon €35 sent with their photos; salmon use-by ${sal.expiry} from the label in Expiring soon`;
     });
+    await step("Empty bottles photo: the bar manager counts Friday's late shift crate", async () => {
+      if ((await as("u-lby")) !== 200) throw new Error("role switch failed");
+      if ((await reset("empties")) !== 200) throw new Error("reset failed");
+      await go("/drinks?open=empties&scan=empties");
+      await pick("Bar Azulejo, Friday late shift");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Against the till')", 15000);
+      const d = await text("[role=dialog]");
+      for (const must of ["House red", "half hidden under a bar towel", "Check highlighted fields (1 left)", "The photo’s count replaces them"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
+      await checkAll();
+      await click("Confirm", "[role=dialog]");
+      await waitFor("document.body.innerText.includes('Over pouring now works from them')", 15000);
+      await go("/drinks?open=empties");
+      await waitFor("document.querySelector('main')?.innerText.includes('Based on empty bottles photographed')", 15000);
+      const line = await ev(`[...document.querySelectorAll('main li')].find((l) => l.innerText.includes('Based on empty bottles photographed'))?.innerText ?? ""`);
+      if (!/late shift, Bar Azulejo/.test(line) || !line.includes("House red")) throw new Error(`marked line: ${line}`);
+      return `${line.replace(/\s+/g, " ").slice(0, 120)}`;
+    });
   } catch { /* the failing step is recorded */ }
   const consoleErrors = [...errors];
-  const ok = steps.every((s) => s.ok) && steps.length === 6 && consoleErrors.length === 0;
+  const ok = steps.every((s) => s.ok) && steps.length === 7 && consoleErrors.length === 0;
   console.log(JSON.stringify({ run: n, ok, steps, consoleErrors }));
   return ok;
 }

@@ -23,8 +23,8 @@ export interface EmptyScan {
   /** The Tyll user who saved it. Absent on the simulated history. */
   byUser?: string;
   role: Role;
-  /** Scanned by barcode, or picked from the list when the label would not scan. */
-  method: "scan" | "pick";
+  /** Scanned by barcode, picked from the list when the label would not scan, or counted from a photo of the crate. */
+  method: "scan" | "pick" | "photo";
   /** When it was saved on the server. Absent on the simulated history. */
   at?: string;
   clientKey?: string;

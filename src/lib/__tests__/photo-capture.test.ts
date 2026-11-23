@@ -25,6 +25,8 @@ const DNOTE = await import("../domain/delivery-note");
 const EXP = await import("../server/expiry");
 const MS = await import("../server/menu-sync");
 const { DEMO_TODAY, addDays } = await import("../util");
+const CRATE = await import("../server/empties-photo");
+const SAMPLES = await import("../server/scan/samples");
 const ST = await import("../server/stock");
 const POUR = await import("../server/pour");
 const SNAP = await import("../server/snapshot");
@@ -362,12 +364,51 @@ describe("receiving photos", () => {
   });
 });
 
+describe("the empty bottles photo", () => {
+  it("counts Bar Azulejo's Friday late crate by label; once confirmed, over pouring works from it, marked as photographed, with the same gap", async () => {
+    await STORIES.ensurePhotoStories();
+    const bar = user("u-lby");
+    const at = SAMPLES.CRATE.live();
+    const shiftId = `${at.date}|lis-lobby|late|red`;
+    const p0 = POUR.pourFor(bar, "lis"); if (!p0.ok) throw new Error("pour");
+    const red0 = p0.pour.empties.shifts.find((x) => x.id === shiftId)!;
+    expect(red0.photographed).toBe(false);
+    const read = await CRATE.readCrate(bar, { sampleId: "crate-azulejo-fri" });
+    if (!read.ok) throw new Error(read.error);
+    expect(read.review).toMatchObject({ outletId: "lis-lobby", date: at.date, shift: "late", duplicate: null, mayConfirm: true });
+    const red = read.review.lines.find((l) => l.skuId === "red")!;
+    expect(red.uncertain).toBe(1);
+    expect(red.count).toBe(red0.figures.scanned);
+    expect(red.figures.gapValue).toBe(red0.figures.gapValue);
+    expect(await CRATE.confirmCrate(bar, { sampleId: "crate-azulejo-fri", checked: [] })).toMatchObject({ ok: false, status: 400 });
+    expect(await CRATE.confirmCrate(user("u-chef"), { sampleId: "crate-azulejo-fri", checked: ["red"] })).toMatchObject({ ok: false, status: 403 });
+    expect(await CRATE.confirmCrate(user("u-emp"), { sampleId: "crate-azulejo-fri", checked: ["red"] })).toMatchObject({ ok: false, status: 403 });
+    const ok = await CRATE.confirmCrate(bar, { sampleId: "crate-azulejo-fri", checked: ["red"] });
+    if (!ok.ok) throw new Error(ok.error);
+    const p1 = POUR.pourFor(bar, "lis"); if (!p1.ok) throw new Error("pour");
+    const red1 = p1.pour.empties.shifts.find((x) => x.id === shiftId)!;
+    expect(red1.photographed).toBe(true);
+    expect(red1.figures).toEqual(red0.figures);
+    expect(red1.scans.every((x) => x.method === "photo")).toBe(true);
+    // The same crate is never counted twice: the outlet and shift already have one.
+    expect(await CRATE.confirmCrate(bar, { sampleId: "crate-azulejo-fri", checked: ["red"] })).toMatchObject({ ok: false, status: 409 });
+    // A different count changes the shift's bottles: one more red bottle is one more bottle opened.
+    await STORIES.resetPhotoStory("empties");
+    const more = await CRATE.confirmCrate(bar, { sampleId: "crate-azulejo-fri", checked: ["red"], counts: { red: red.count + 1 } });
+    if (!more.ok) throw new Error(more.error);
+    const p2 = POUR.pourFor(bar, "lis"); if (!p2.ok) throw new Error("pour");
+    expect(p2.pour.empties.shifts.find((x) => x.id === shiftId)!.figures.scanned).toBe(red.count + 1);
+  });
+});
+
 describe("planting the photo stories moves no other story", () => {
   it("leaves stock, over pouring and flagged cases as they were", async () => {
     const fnb = user("u-fnb");
-    const before = { stock: ST.stockFor(fnb, "lis", ST.cleanEntries(fnb, {})).map((r) => [r.ingredientId, r.estimated]), pour: JSON.stringify(POUR.pourFor(fnb, "lis")), cases: JSON.stringify(SNAP.snapshotFor(fnb).seedInvestigations) };
+    // Over pouring's figures, without how each empty was logged (a photographed crate stands in for its scans).
+    const pourFigures = () => { const p = POUR.pourFor(fnb, "lis"); if (!p.ok) throw new Error("pour"); return JSON.stringify({ wine: p.pour.wine, spirits: p.pour.spirits, staff: p.pour.staff, shifts: p.pour.empties.shifts.map((x) => [x.id, x.figures]) }); };
+    const before = { stock: ST.stockFor(fnb, "lis", ST.cleanEntries(fnb, {})).map((r) => [r.ingredientId, r.estimated]), pour: pourFigures(), cases: JSON.stringify(SNAP.snapshotFor(fnb).seedInvestigations) };
     await STORIES.ensurePhotoStories();
-    const after = { stock: ST.stockFor(fnb, "lis", ST.cleanEntries(fnb, {})).map((r) => [r.ingredientId, r.estimated]), pour: JSON.stringify(POUR.pourFor(fnb, "lis")), cases: JSON.stringify(SNAP.snapshotFor(fnb).seedInvestigations) };
+    const after = { stock: ST.stockFor(fnb, "lis", ST.cleanEntries(fnb, {})).map((r) => [r.ingredientId, r.estimated]), pour: pourFigures(), cases: JSON.stringify(SNAP.snapshotFor(fnb).seedInvestigations) };
     expect(after).toEqual(before);
     expect((loadStore().requisitions ?? []).every((r) => r.planted)).toBe(true);
   });

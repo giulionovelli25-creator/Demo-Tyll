@@ -2,9 +2,14 @@
 // Over pouring, where the bottles come from: empty bottle scans where an outlet scans them, simulated elsewhere.
 // Then the scanned shifts where the empties show the most not billed. Who scanned is never shown, not even by job: staff on
 // shift scan, and binning a bottle is not pouring it.
-import { ChevronDown } from "lucide-react";
+import { Camera, ChevronDown } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Badge, Note, OutletDot, TableWrap, Td, Th, cn, rowClass, textLink } from "@/components/ui";
+import { useSearchParams } from "next/navigation";
+import { Badge, Button, Note, OutletDot, TableWrap, Td, Th, cn, rowClass, textLink } from "@/components/ui";
+import { FirstHint } from "@/components/first-hint";
+import { mayLogEmpty } from "@/lib/domain/empties";
+import { useView } from "@/lib/hooks";
+import { EmptiesPhotoDrawer } from "./empties-photo";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { outletById } from "@/lib/data/catalog";
 import type { PourEmpties, ScannedShift } from "@/lib/server/pour";
@@ -40,9 +45,10 @@ function ScanList({ s }: { s: ScannedShift }) {
   return (
     <div className="rounded-[var(--radius-control)] bg-cloud p-4 text-[13px]">
       <ul className="grid max-w-[520px] gap-x-8 gap-y-1 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)]" style={{ "--rows": Math.max(1, Math.ceil(s.scans.length / 2)) } as CSSProperties}>
-        {s.scans.map((x, i) => <li key={i} className="flex gap-3"><span className="num w-[72px] shrink-0 text-ink">{fmtTime(x.min)}</span><span className="text-steel">{x.method === "scan" ? "scanned" : "picked from the list"}</span></li>)}
+        {s.photographed ? <li className="text-ink">{s.scans.length} {s.scans.length === 1 ? "bottle" : "bottles"} counted on the photo of the crate at close, {fmtTime(s.scans[0]?.min ?? 0)}</li>
+          : s.scans.map((x, i) => <li key={i} className="flex gap-3"><span className="num w-[72px] shrink-0 text-ink">{fmtTime(x.min)}</span><span className="text-steel">{x.method === "scan" ? "scanned" : "picked from the list"}</span></li>)}
       </ul>
-      <p className="mt-2 text-xs text-steel">Scanned by staff on shift. Who scanned a bottle is not who poured it. A prompt to check, not proof.</p>
+      <p className="mt-2 text-xs text-steel">{s.photographed ? "Counted from one photo of the crate and confirmed by a person." : "Scanned by staff on shift."} Who binned a bottle is not who poured it. A prompt to check, not proof.</p>
     </div>
   );
 }
@@ -50,6 +56,10 @@ function ScanList({ s }: { s: ScannedShift }) {
 /** `openFirst` shows the scans of the largest shift straight away, for a link that asks for them. */
 export function EmptyScans({ onHelp, openFirst }: { onHelp: () => void; openFirst?: boolean }) {
   const { pour } = useAlertFeed();
+  const { user } = useView();
+  const params = useSearchParams();
+  const mayPhoto = mayLogEmpty(user);
+  const [photo, setPhoto] = useState(params.get("scan") === "empties" && mayPhoto);
   const [all, setAll] = useState(false);
   const [picked, setOpen] = useState<string | null | undefined>(undefined);
   if (!pour) return null;
@@ -59,7 +69,14 @@ export function EmptyScans({ onHelp, openFirst }: { onHelp: () => void; openFirs
   const shifts = all ? e.shifts : e.shifts.slice(0, TOP);
   return (
     <>
-      <Note className="px-4 pt-4 text-[13px] sm:px-6">Staff scan each empty wine or spirit bottle before it goes in the bin. Where an outlet scans, its bottles here are the empties scanned plus the open bottle counted at close. Elsewhere bottles opened are simulated.</Note>
+      {mayPhoto && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6">
+          <div className="min-w-0 flex-1"><FirstHint id="empties-photo">Photograph the crate of empties at close: Tyll counts the bottles by label and checks them against the till, and you confirm.</FirstHint></div>
+          <Button variant="primary" size="sm" onClick={() => setPhoto(true)}><Camera size={15} aria-hidden /> Photograph empty bottles</Button>
+        </div>
+      )}
+      {photo && <EmptiesPhotoDrawer onClose={() => setPhoto(false)} />}
+      <Note className="px-4 pt-4 text-[13px] sm:px-6">Staff scan each empty wine or spirit bottle before it goes in the bin, or photograph the crate at close. Where an outlet does, its bottles here are those empties plus the open bottle counted at close. Elsewhere bottles opened are simulated.</Note>
       <div className="pt-3">
         <TableWrap>
           <table className="w-full min-w-[340px] text-table sm:min-w-[520px]">
@@ -90,11 +107,11 @@ export function EmptyScans({ onHelp, openFirst }: { onHelp: () => void; openFirs
             return (
               <li key={s.id} className="border-t border-hair px-4 py-3 sm:px-6">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                  <p className="text-sm text-ink"><span className="font-medium">{fmtDate(s.date, true)}, {SHIFT_WORD[s.shift]}, {outletById[s.outletId].name}:</span> <span>{s.name}</span></p>
+                  <p className="text-sm text-ink"><span className="font-medium">{fmtDate(s.date, true)}, {SHIFT_WORD[s.shift]}, {outletById[s.outletId].name}:</span> <span>{s.name}</span> {s.photographed ? <Badge tone="pos" className="ms-1">Based on empty bottles photographed</Badge> : <Badge className="ms-1">Scanned one by one</Badge>}</p>
                   <p className="num shrink-0 text-sm font-medium text-ink">{money(s.figures.gapValue)} not billed</p>
                 </div>
                 <p className="mt-1 text-[13px] text-graphite">
-                  <span>{fmtNum(s.figures.scanned)} {s.figures.scanned === 1 ? "empty" : "empties"} scanned.</span>{" "}
+                  <span>{fmtNum(s.figures.scanned)} {s.figures.scanned === 1 ? "empty" : "empties"} {s.photographed ? "on the crate photo" : "scanned"}.</span>{" "}
                   <span>With the open bottle, {fmtNum(s.figures.opened, 1)} bottles used, which should give {fmtNum(s.figures.expected)} {noun}.</span>{" "}
                   <span>{fmtNum(s.figures.sold)} sold.</span>
                 </p>

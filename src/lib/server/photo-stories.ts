@@ -9,6 +9,8 @@
 //  - receiving: yesterday's lobster was weighed and its label photographed when its note was confirmed (8.00 kg, as on the
 //    note); this morning's fish waits: the lobster weighs 3.80 kg against 4 on the note, a salmon carton is crushed, and
 //    the salmon label gives the use-by date for Expiring soon.
+//  - empties: Bar Azulejo's crate from the late shift before last Friday was photographed and confirmed; last Friday's
+//    late shift crate waits (the over pouring worked example: house red poured and not billed), one bottle half hidden.
 import type { Requisition } from "../domain/requisitions";
 import type { Role } from "../types";
 import { DEMO_TODAY, addDays, rel } from "../util";
@@ -16,11 +18,11 @@ import { ensureMenuSync } from "./menu-sync";
 import type { MenuPhotoRecord } from "./menu-photo";
 import { loadStore, mutateStore, type Shape } from "./purchasing-store";
 import { unitCostOf } from "./requisitions";
-import { sampleById } from "./scan/samples";
+import { CRATE, crateBottles, sampleById } from "./scan/samples";
 import { STORY } from "./delivery-notes";
 import { ensureHeroStory, resetLiveDelivery } from "./story";
 
-export const PHOTO_STORIES = ["requisition", "menu", "recipe", "receiving"] as const;
+export const PHOTO_STORIES = ["requisition", "menu", "recipe", "receiving", "empties"] as const;
 export type PhotoStory = (typeof PHOTO_STORIES)[number];
 
 const at = (day: number, time: string) => `${rel(day)}T${time}`;
@@ -81,7 +83,14 @@ function plantReceiving(x: Shape) {
   if (line) { line.batch = batch; line.expiry = useBy; line.allergens = label.allergens.value; }
 }
 
-const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu, recipe: plantRecipe, receiving: plantReceiving };
+/** The finished example of the empty bottles story: the late shift before last Friday, photographed by the bar manager. */
+function plantEmpties(x: Shape) {
+  const at = CRATE.done();
+  const counts = crateBottles(at.outletId, at.date, at.shift);
+  x.crates = [...(x.crates ?? []), { id: "CR-PH-901", propertyId: "lis", outletId: at.outletId, date: at.date, shift: at.shift, sampleId: "crate-azulejo-thu", image: "/api/scan/sample/crate-azulejo-thu", uploaded: false, counts, at: `${addDays(at.date, 1)}T01:35:00.000Z`, by: "u-lby", role: "restaurant_manager", story: "empties" }];
+}
+
+const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu, recipe: plantRecipe, receiving: plantReceiving, empties: plantEmpties };
 
 /** Plants every photo story once per business day, unless it is there already (it then moves forward with the dates). */
 export async function ensurePhotoStories() {
@@ -94,7 +103,7 @@ export async function ensurePhotoStories() {
   if (due.includes("receiving")) ensureHeroStory();
   mutateStore((x) => {
     for (const k of due) {
-      const there = k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : k === "menu" ? (x.menuPhotos ?? []).some((m) => m.story === k) : k === "recipe" ? (x.subRecipes ?? []).some((m) => m.story === k) : !!(x.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901")?.photos;
+      const there = k === "empties" ? (x.crates ?? []).some((c) => c.story === k) : k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : k === "menu" ? (x.menuPhotos ?? []).some((m) => m.story === k) : k === "recipe" ? (x.subRecipes ?? []).some((m) => m.story === k) : !!(x.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901")?.photos;
       if (!there) PLANT[k](x);
       x.photoStoryDays = { ...(x.photoStoryDays ?? {}), [k]: DEMO_TODAY };
     }
@@ -125,6 +134,7 @@ export async function resetPhotoStory(story: PhotoStory) {
       x.menuPhotos = [];
       x.notify.notices = x.notify.notices.filter((n) => !n.ref.startsWith("menu-photo-"));
     }
+    if (story === "empties") x.crates = [];
     if (story === "recipe") {
       // Recipes accepted from a photo go back to waiting; sub-recipes from photos go, the seeded one is planted again.
       for (const d of x.menuSync?.newDishes ?? []) if (d.confirmed?.fromPhoto) { d.status = "needs_recipe"; delete d.confirmed; }

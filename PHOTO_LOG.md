@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 4 (empty bottles photo). Steps 1 to 3 are done and committed.
+- Current step: 5 (Scan quick action, hints, Photo tour, Arabic, polish), then 6 (review and report). Steps 1 to 4 are done and committed.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -110,3 +110,12 @@ Scores before (out of 10):
 - Decision: **the receiving story reuses the WhatsApp story's delivery PO-LIS-0903**, as the brief asks. The brief's numbers (7.6 kg against 8) are not used: that delivery has 4 kg of lobster, so the scale reads 3.80 kg (5% short, above the 2% tolerance). Its earlier numbers (short delivery €35, price €52) are unchanged when no photo is taken.
 - Found on the way: `scripts/e2e-hero.mjs` had yesterday's margins written in (62.7% to 57.7%). The margins move a little each day, because weighted average cost covers a moving 90 days; at today's date they are 62.6% to 57.6% with or without this build (checked with the current code at both dates). The script now checks the day's own figures.
 - Tests: 3 more (26 in `photo-capture.test.ts`). End to end: six steps, both runs passed; `e2e-hero.mjs` passes twice.
+
+### Step 4: empty bottles photo (done)
+
+- `lib/server/empties-photo.ts`, `/api/empties-photo`, `components/drinks/empties-photo.tsx`; "Photograph empty bottles" in Over pouring › Empty bottle scans (people who log empties at an outlet that scans: the bar manager, bar staff, managers). `?scan=empties` opens it.
+- A confirmed crate is a `CrateRecord` (outlet, date, shift, counts by label, photo, who and when). `emptyScans()` replaces that shift's scans with one `EmptyScan` per bottle, method "photo", so `withScans` and every over pouring figure work from it unchanged. One crate per outlet and shift: a second is refused.
+- The review compares each label with the till for that shift (sold, what the bottles should give, not billed). A bottle half under a bar towel is highlighted.
+- Over pouring marks each scanned shift "Based on empty bottles photographed" or "Scanned one by one"; outlets that neither scan nor photograph stay "Simulated".
+- Story: the late shift before last Friday (finished, confirmed by the bar manager); last Friday's late shift, the house red worked example (live). The sample crate shows exactly the empties of that shift in the simulated history, drawn for the day (see decision 6), so confirming it leaves the over pouring figures as they were and changes only where they come from.
+- Tests: 1 more (27). The "moves no other story" guard now compares over pouring's figures, not how each empty was logged. End to end: seven steps, both runs passed.

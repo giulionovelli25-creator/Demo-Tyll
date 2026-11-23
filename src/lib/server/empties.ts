@@ -8,6 +8,7 @@ import { BOTTLE_BARCODE, emptyOutlets, pourOutlets, scanMoment, scanningFrom, sc
 import type { Order, Role, User } from "../types";
 import { DEMO_TODAY } from "../util";
 import { loadStore, mutateStore, nextNumber } from "./purchasing-store";
+import type { CrateRecord } from "./empties-photo";
 
 type Fail = { ok: false; status: number; error: string };
 type Result<T = object> = ({ ok: true } & T) | Fail;
@@ -24,12 +25,29 @@ export function seededScans(): EmptyScan[] {
   return out;
 }
 
-/** Every scan at one hotel: the simulated history and the scans saved here, taken back ones included (they carry withdrawnAt). */
-export function emptyScans(propertyId: string): EmptyScan[] {
-  return [...seededScans(), ...(loadStore().emptyScans ?? [])].filter((s) => s.propertyId === propertyId);
+/** When a crate is photographed at the end of a shift: after its last empties went in. */
+const CRATE_MIN: Record<string, number> = { day: 16 * 60 + 58, evening: 21 * 60 + 58, late: 25 * 60 + 25 };
+
+/** The bottles counted on a confirmed crate photo, as one scan each, at the close of its shift. */
+export function crateScans(c: CrateRecord): EmptyScan[] {
+  return c.counts.flatMap((x) => Array.from({ length: x.count }, (_, i): EmptyScan => ({
+    id: `${c.id}-${x.skuId}-${i + 1}`, propertyId: c.propertyId, outletId: c.outletId, skuId: x.skuId, date: c.date, min: CRATE_MIN[c.shift], shift: c.shift as EmptyScan["shift"],
+    by: c.by, byUser: c.by, role: c.role, method: "photo", at: c.at,
+  })));
 }
 
-export interface MyScan { id: string; outletId: string; skuId: string; min: number; method: "scan" | "pick" }
+/**
+ * Every scan at one hotel: the simulated history and the scans saved here, taken back ones included (they carry
+ * withdrawnAt). A shift whose crate was photographed counts the bottles on the photo instead of its scans one by one.
+ */
+export function emptyScans(propertyId: string): EmptyScan[] {
+  const crates = (loadStore().crates ?? []).filter((c) => c.propertyId === propertyId);
+  const done = new Set(crates.map((c) => `${c.date}|${c.outletId}|${c.shift}`));
+  const seeded = seededScans().filter((s) => !done.has(`${s.date}|${s.outletId}|${s.shift}`));
+  return [...seeded, ...(loadStore().emptyScans ?? []), ...crates.flatMap(crateScans)].filter((s) => s.propertyId === propertyId);
+}
+
+export interface MyScan { id: string; outletId: string; skuId: string; min: number; method: "scan" | "pick" | "photo" }
 export interface EmptiesView {
   /** Outlets this person may log empties at: theirs, where wine or spirits are poured and empties are scanned. */
   outlets: string[];

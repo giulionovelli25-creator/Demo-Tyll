@@ -58,7 +58,9 @@ export interface ScannedShift {
   family: PourFamily;
   figures: PourFigures;
   /** Each empty: the time and how it was logged. Never who: staff on shift scan, and binning a bottle is not pouring it. */
-  scans: { min: number; method: "scan" | "pick" }[];
+  scans: { min: number; method: "scan" | "pick" | "photo" }[];
+  /** The bottles come from a photo of the shift's crate of empties, confirmed by a person. */
+  photographed: boolean;
 }
 
 export interface PourEmpties {
@@ -143,7 +145,7 @@ function emptiesView(outletIds: readonly string[], scans: readonly EmptyScan[], 
     if (!f.flagged || f.gapValue < SCANNED_SHIFT_MIN) continue;
     const sku = POUR_SKUS.find((x) => x.id === e.skuId)!;
     const mine = counted.filter((x) => x.date === e.date && x.outletId === e.outletId && x.shift === e.shift && x.skuId === e.skuId).sort((a, b) => a.min - b.min);
-    shifts.push({ id: `${e.date}|${e.outletId}|${e.shift}|${e.skuId}`, date: e.date, outletId: e.outletId, shift: e.shift, skuId: e.skuId, name: sku.name, family: sku.family, figures: f, scans: mine.map((x) => ({ min: x.min, method: x.method })) });
+    shifts.push({ id: `${e.date}|${e.outletId}|${e.shift}|${e.skuId}`, date: e.date, outletId: e.outletId, shift: e.shift, skuId: e.skuId, name: sku.name, family: sku.family, figures: f, scans: mine.map((x) => ({ min: x.min, method: x.method })), photographed: mine.some((x) => x.method === "photo") });
   }
   shifts.sort((a, b) => b.figures.gapValue - a.figures.gapValue || b.date.localeCompare(a.date));
   return { outlets, shifts };
