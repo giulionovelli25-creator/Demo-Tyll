@@ -120,7 +120,13 @@ Production build, F&B Director, first page load, two runs each (milliseconds, AP
 
 | Page | Before | After |
 |---|---|---|
-TIMINGS
+| Overview | 307 and 229, 12 requests | 113 and 114, 12 requests |
+| Stock levels | 245 and 367, 12 | 232 and 231, 12 |
+| Recipes and costs | 148 and 179, 11 | 131 and 118, 11 |
+| Deliveries and invoices | 159 and 158, 11 | 140 and 142, 11 |
+| Over pouring | 182 and 160, 11 | 127 and 137, 11 |
+
+The "before" runs include the server warming up; the point is that no page got slower and none makes an extra request.
 
 Nothing new loads on first page load. Sample photos load only when a capture drawer opens; each is a small SVG (about 20 to 60 KB). Recipes and costs makes no new request, because the menu data carries the allergens. The requisitions request is made only when its tab opens.
 
@@ -162,7 +168,7 @@ Nothing new loads on first page load. Sample photos load only when a capture dra
 
 - **Type check, lint and build** after every step. **649 tests pass, 27 of them new** (`photo-capture.test.ts`): the demo reader, units, requisitions, partial issues, stock moving only on confirmation, charges, leakage checks, menu differences and renames, unit conversions, sub-recipes, yields, vague amounts, short weight tolerance, damage outcomes, label dates in Expiring soon, empties feeding over pouring, crates never counted twice, every failure state, permissions per role, and planting the stories moving no other figure.
 - **Browser test** `scripts/e2e-photo.mjs --runs 2`: the five stories, seven steps, each from a reset, checking the numbers on the affected pages. Both runs passed with no console errors. `scripts/e2e-hero.mjs` (the earlier story) also passed twice.
-- **Crawl:** every page for five roles (F&B Director, Purchasing, Head Chef, Financial Controller, Bar Manager), plus the new capture addresses. CRAWL
+- **Crawl:** every page for five roles (F&B Director, Purchasing, Head Chef, Financial Controller, Bar Manager), plus the new capture addresses: 55 pages each, no console errors and no failed requests.
 - **Screenshots:** `photo-screenshots/`, 19 states at 1440 and 375 wide, in English and Arabic.
 
 ## How to run the branch

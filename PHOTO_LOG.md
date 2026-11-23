@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 6 (brutal review, timings, report). Steps 1 to 5 are done and committed.
+- Done. All six steps are committed; see PHOTO_REPORT.md.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -130,3 +130,9 @@ Scores before (out of 10):
 - Test hooks: `data-sample` on sample tiles, `data-action` on the main buttons, `data-ingredient` on note lines, so scripts work in every language.
 - Screenshots: `photo-screenshots/`, 19 states × 1440 and 375 wide × English and Arabic (76 files), from `walk-ar.mjs` plans.
 - Fixed on the way: the photo boxes on a note line squeezed their text into a narrow column (now full width).
+
+### Step 6: review and report (done)
+
+- After timings (F&B Director, two runs): Overview 113/114 ms, Stock 232/231, Recipes 131/118, Deliveries 140/142, Over pouring 127/137; the same request counts as before on every page.
+- Crawl: 5 roles × 55 pages, no console errors or failed requests. `e2e-photo.mjs` and `e2e-hero.mjs` each passed twice. 649 tests pass.
+- Scores and the full explanation: `PHOTO_REPORT.md`.
