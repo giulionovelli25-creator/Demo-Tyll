@@ -31,6 +31,7 @@ import { caseIsPastDeadline } from "@/lib/domain/deadline";
 import { DEMO_NOW_MIN, DEMO_TODAY, addDays, fmtDate, fmtRange, fmtTime, type RangePreset } from "@/lib/util";
 import { BreakageFab, BreakageSheet, mayLogBreakage, useBreakageSheet } from "./breakage";
 import { CommandPalette } from "./command-palette";
+import { ScanButton } from "./scan-action";
 import { CountRoute } from "@/components/stock/take-count";
 import { Login } from "./login";
 import { Welcome } from "./welcome";
@@ -475,8 +476,12 @@ function Sidebar({ user }: { user: User }) {
         </Link>
       </div>
       <div className="shrink-0 px-2 pb-2 xl:px-3">
-        <div className="xl:hidden"><LogWasteButton user={user} compact /></div>
-        <div className="hidden xl:block"><LogWasteButton user={user} /></div>
+        {/* The two quick actions: Log waste, and Scan beside it for photo capture. */}
+        <div className="space-y-2 xl:hidden"><LogWasteButton user={user} compact /><ScanButton user={user} compact /></div>
+        <div className="hidden gap-2 xl:flex">
+          {mayLogBreakage(user) && <div className="min-w-0 flex-1"><LogWasteButton user={user} /></div>}
+          <div className={mayLogBreakage(user) ? "w-[92px] shrink-0" : "w-full"}><ScanButton user={user} /></div>
+        </div>
       </div>
       <nav data-tour="nav" aria-label="Main" className="scroll-thin flex-1 overflow-y-auto px-2 pb-4 pt-1 xl:px-3">
         <div className="xl:hidden"><NavTree user={user} compact /></div>
@@ -645,6 +650,7 @@ function Topbar({ user }: { user: User }) {
         <div className="ms-auto flex min-w-0 items-center gap-1">
           <PilotLink />
           <span className="hidden md:inline-flex"><LanguagePicker /></span>
+          <span className="md:hidden"><ScanButton user={user} iconOnly /></span>
           <button type="button" data-tour="search" onClick={() => setPalette(true)} aria-label="Search items, outlets and actions" className="flex h-10 items-center gap-2 rounded-full px-3 text-[13px] text-graphite transition-colors duration-200 hover:bg-mist min-[90rem]:border min-[90rem]:border-line">
             <Search size={17} aria-hidden /><span className="hidden min-[90rem]:inline">Search</span><kbd className="hidden rounded-md border border-line px-1.5 text-xs text-steel min-[90rem]:inline">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd K" : "Ctrl K"}</kbd>
           </button>

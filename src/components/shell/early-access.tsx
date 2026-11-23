@@ -47,9 +47,19 @@ export const PURCHASING_TOUR = [
   { href: "/alerts?margin=first", userId: "u-fnb", title: "Margin alert", text: "Lobster tail went from €85 to €98 a kilo. Lobster linguine loses 5 points of margin, about €238 a month. Choose what to do: raise the price, switch supplier, adjust the portion or accept." },
 ] as const;
 
-type Path = "guided" | "purchasing";
-const STEPS: Record<Path, readonly { href: string; userId: string; title: string; text: string }[]> = { guided: GUIDED_PATH, purchasing: PURCHASING_TOUR };
-const NAME: Record<Path, string> = { guided: "Guided path", purchasing: "Purchasing tour" };
+/** The Photo tour: "you don't type; you take a photo, check what Tyll read, and approve", in five steps, each on a reset
+ * copy of its story only. Each stop lands with its photo action in view; the samples stand in for the camera. */
+export const PHOTO_TOUR = [
+  { href: "/stock?tab=requisitions", userId: "u-buy", title: "Requisition slip", text: "Bar Azulejo's handwritten slip asks for 3 kg of lemons, 24 tonic and 2 bottles of house gin. Press Scan a requisition slip and use the sample: the store has 18 tonic, so issue 18 and confirm. The bar is charged and sees 6 tonic still to come." },
+  { href: "/stock?tab=recipes", userId: "u-fnb", title: "Menu photo", text: "Press Update menu from photo and use Mercado's new winter menu: only the differences show, 3 new dishes, 4 price changes, 1 dish taken off and 1 renamed. Check the highlighted price and apply. The head chef is asked for 3 recipes." },
+  { href: "/stock?tab=recipes&view=new", userId: "u-chef", title: "Recipe photo", text: "On Sea bass with lemon butter, press Add recipe from photo and use the handwritten card. Tyll works out the fillet from the whole fish, links the lemon butter sauce and flags a handful of parsley. Check the highlighted lines and accept." },
+  { href: "/deliveries#notes", userId: "u-buy", title: "Receiving photos", text: "Check the delivery note for this morning's fish. On the lobster, add the scale photo: 3.80 kg against 4. On the salmon, photograph the crushed carton and the label. Confirm delivery: the credit requests go with their photos, the use-by date goes to Expiring soon." },
+  { href: "/drinks?open=empties", userId: "u-lby", title: "Empty bottles", text: "Press Photograph empty bottles and use Friday's late shift crate. Tyll counts the bottles by wine and checks them against the till. Confirm: the house red gap is now based on empty bottles photographed." },
+] as const;
+
+type Path = "guided" | "purchasing" | "photo";
+const STEPS: Record<Path, readonly { href: string; userId: string; title: string; text: string }[]> = { guided: GUIDED_PATH, purchasing: PURCHASING_TOUR, photo: PHOTO_TOUR };
+const NAME: Record<Path, string> = { guided: "Guided path", purchasing: "Purchasing tour", photo: "Photo tour" };
 
 const KEY = "tyll-guided-path";
 type PathState = { step: number; path?: Path } | "off" | null;
@@ -72,6 +82,12 @@ export async function startPurchasingTour() {
   return openStep(0, "purchasing");
 }
 
+/** Starts the Photo tour on fresh copies of the five photo stories only: nothing else in the demo is reset. */
+export async function startPhotoTour() {
+  await api("/api/demo/story", { method: "POST", body: { story: "all-photo" } }).catch(() => undefined);
+  return openStep(0, "photo");
+}
+
 /** Switches to the stop's role (a public demo session switch), then opens its page. */
 async function openStep(step: number, path: Path = "guided") {
   write(path === "guided" ? { step } : { step, path });
@@ -91,7 +107,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
   const [, force] = useState(0);
   const state = parse(raw);
   if (state === "off") return null;
-  const go = (step: number) => void openStep(step, state && state.path === "purchasing" ? "purchasing" : "guided");
+  const go = (step: number) => void openStep(step, state && state.path ? state.path : "guided");
   const close = () => { write("off"); force((n) => n + 1); };
 
   if (state === null) {
@@ -103,13 +119,14 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
         <p className="min-w-[200px] flex-1 text-sm text-graphite"><span className="text-ink">New here?</span> Follow a {GUIDED_PATH.length} step guided path through what Tyll does today. It starts from a fresh copy of the demo.</p>
         <span className="flex items-center gap-1">
           <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing tour, {PURCHASING_TOUR.length} steps</button>
+          <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photo tour, {PHOTO_TOUR.length} steps</button>
           <Button size="sm" variant="primary" onClick={() => void startGuidedPath(true)}>Start guided path</Button>
           <button type="button" onClick={close} aria-label="Close the guided path offer" className="rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
         </span>
       </div>
     );
   }
-  const path: Path = state.path === "purchasing" ? "purchasing" : "guided";
+  const path: Path = state.path === "purchasing" || state.path === "photo" ? state.path : "guided";
   const steps = STEPS[path];
   const at = Math.min(Math.max(state.step, 0), steps.length - 1);
   const step = steps[at];

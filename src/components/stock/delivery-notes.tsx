@@ -164,17 +164,18 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
 // ---- Delivery notes --------------------------------------------------------------------------------------------------
 
 export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; refresh: () => void; priced: boolean }) {
-  const [drawer, setDrawer] = useState<{ requestId: string | null } | null>(null);
+  // ?scan=note (the Scan action) opens the capture on the first delivery waiting for its note. This panel renders in the browser only.
+  const [drawer, setDrawer] = useState<{ requestId: string | null } | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("scan") === "note" && data.mayConfirm ? { requestId: data.waiting[0]?.id ?? null } : null));
   const [viewing, setViewing] = useState<DeliveryNoteRecord | null>(null);
   const [all, setAll] = useState(false);
   const notes = all ? data.notes : data.notes.slice(0, 3);
-  // A link to #notes (the alert, the tour) lands on this panel once it has loaded.
+  // A link to #notes (the alert, the tour) lands on this panel once it has loaded; ?scan=note (the Scan action) opens the capture.
   useEffect(() => { if (window.location.hash === "#notes") document.getElementById("notes")?.scrollIntoView({ block: "start" }); }, []);
   return (
     <div id="notes" className="scroll-mt-24">
       <Panel title="Delivery notes" description="Photograph the supplier's note when goods arrive. Tyll reads it, finds any difference and drafts the credit request." action={data.mayConfirm ? <Button variant="primary" size="sm" onClick={() => setDrawer({ requestId: data.waiting[0]?.id ?? null })}><FileImage size={15} aria-hidden /><span className="hidden md:inline">Use a sample delivery note</span><span className="md:hidden">Photograph delivery note</span></Button> : undefined}>
         <div className="space-y-4">
-          <FirstHint id="delivery-notes">Photograph the delivery note at the door: Tyll checks it against the order and the invoice, and you confirm.</FirstHint>
+          <FirstHint id="delivery-notes">Photograph the delivery note at the door: Tyll checks it against the order and the invoice; add a scale, damage or label photo on any line, and you confirm.</FirstHint>
           {data.mayConfirm && data.waiting.length > 0 && (
             <div>
               <h3 className="text-[13px] font-medium text-graphite">Waiting for a delivery note</h3>

@@ -11,7 +11,7 @@ import { can } from "@/lib/domain/access";
 import { api, useSession } from "@/lib/api";
 import { personName } from "@/lib/hooks";
 import { usePlanDrafts } from "@/lib/plan-hooks";
-import { startPurchasingTour } from "./early-access";
+import { startPhotoTour, startPurchasingTour } from "./early-access";
 import { pullRecords, useRecordsMeta } from "@/lib/records-sync";
 import { useShared } from "@/lib/shared-stock";
 import { useDemo } from "@/lib/store";
@@ -128,6 +128,9 @@ function StoryReset() {
 const PHOTO_STORIES: { id: string; label: string; start: string }[] = [
   { id: "requisition", label: "Requisition slip", start: "Bar Azulejo's slip waiting to be photographed and issued" },
   { id: "menu", label: "Menu photo", start: "Mercado's new winter menu waiting to be applied" },
+  { id: "recipe", label: "Recipe photo", start: "The sea bass recipe card waiting for the head chef" },
+  { id: "receiving", label: "Receiving photos", start: "This morning's fish waiting for its delivery note, scale, damage and label photos" },
+  { id: "empties", label: "Empty bottles photo", start: "Bar Azulejo's Friday late shift crate waiting to be counted" },
 ];
 function PhotoStoryReset() {
   const bump = usePlanDrafts((s) => s.bump);
@@ -148,6 +151,7 @@ function PhotoStoryReset() {
     <div className="mt-4 rounded-[var(--radius-control)] border border-line px-4 py-3">
       <p className="text-sm text-ink">Photo capture stories</p>
       <p className="mt-1 text-[13px] text-graphite">Each puts one story back to its start. Nothing else changes.</p>
+      <button type="button" className={`${textLink} mt-1`} onClick={() => void startPhotoTour()}>Start the Photo tour, 5 steps</button>
       <ul className="mt-2 divide-y divide-line">
         {PHOTO_STORIES.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">

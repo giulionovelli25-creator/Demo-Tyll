@@ -9,6 +9,7 @@ import { Badge, Button, Note, cn, textLink } from "@/components/ui";
 import { INGREDIENTS, ingredientById } from "@/lib/data/catalog";
 import { STOCK_AREAS, stockAreaOf } from "@/lib/data/locations";
 import { api } from "@/lib/api";
+import { FirstHint } from "@/components/first-hint";
 
 export interface SampleItem { id: string; title: string; image: string; problem: boolean }
 
@@ -87,7 +88,7 @@ export function useSamples(kind: string) {
  * on a laptop the samples come first and a photo can be uploaded. `suggested` marks the sample that goes with what the
  * person is doing (the slip for this outlet, the label for this line).
  */
-export function CaptureStart({ kind, what, onSample, onPhoto, busy, suggested, suggestedNote }: { kind: string; what: string; onSample: (id: string) => void; onPhoto: (file: File) => void; busy?: boolean; suggested?: string; suggestedNote?: string }) {
+export function CaptureStart({ kind, what, onSample, onPhoto, busy, suggested, suggestedNote, hint }: { kind: string; what: string; onSample: (id: string) => void; onPhoto: (file: File) => void; busy?: boolean; suggested?: string; suggestedNote?: string; hint?: string }) {
   const samples = useSamples(kind);
   const real = (samples ?? []).filter((s) => !s.problem).sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested));
   const problems = (samples ?? []).filter((s) => s.problem);
@@ -101,6 +102,7 @@ export function CaptureStart({ kind, what, onSample, onPhoto, busy, suggested, s
   );
   return (
     <div className="space-y-5">
+      {hint && <FirstHint id={`capture-${kind}`}>{hint}</FirstHint>}
       <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 text-[15px] font-medium text-on-accent shadow-panel focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 md:hidden">
         <Camera size={19} aria-hidden /> Take photo
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(f); e.target.value = ""; }} />

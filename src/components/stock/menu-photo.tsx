@@ -55,7 +55,7 @@ export function MenuPhotoDrawer({ onClose }: { onClose: () => void }) {
   return (
     <Drawer open onClose={onClose} title={review ? "What Tyll read" : "Update menu from photo"} description={SIMULATED} wide>
       {!review && !wrong ? (
-        <CaptureStart kind="menu" what="printed menus" busy={busy} suggested="menu-mercado-winter" suggestedNote="The new winter menu, not yet applied"
+        <CaptureStart kind="menu" what="printed menus" hint="Photograph the printed menu: Tyll shows only what changed against the menu it costs, and you apply it." busy={busy} suggested="menu-mercado-winter" suggestedNote="The new winter menu, not yet applied"
           onSample={(id) => void read({ sampleId: id })} onPhoto={(f) => { setPhoto(URL.createObjectURL(f)); void read({ uploaded: true, fallbackSampleId: "menu-mercado-winter" }); }} />
       ) : wrong ? <ReadProblem kind="wrong" open={{ label: "delivery", href: "/deliveries#notes" }} onRetake={restart} /> : review && (
         <div className="space-y-4">

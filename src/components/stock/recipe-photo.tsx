@@ -59,7 +59,7 @@ export function RecipePhotoDrawer({ target: asked, onClose }: { target?: string;
   return (
     <Drawer open onClose={onClose} title={review ? "What Tyll read" : "Add recipe from photo"} description={SIMULATED} wide>
       {!review && !wrong ? (
-        <CaptureStart kind="recipe" what="recipe cards" busy={busy} suggested="recipe-seabass-notebook" suggestedNote="For Sea bass with lemon butter, waiting for a recipe"
+        <CaptureStart kind="recipe" what="recipe cards" hint="Photograph a recipe card: Tyll matches each line to a stock item and works out the cost per plate; you check the highlighted lines and accept." busy={busy} suggested="recipe-seabass-notebook" suggestedNote="For Sea bass with lemon butter, waiting for a recipe"
           onSample={(id) => void read({ sampleId: id })} onPhoto={(f) => { setPhoto(URL.createObjectURL(f)); void read({ uploaded: true, fallbackSampleId: "recipe-seabass-notebook" }); }} />
       ) : wrong ? <ReadProblem kind="wrong" open={{ label: "delivery", href: "/deliveries#notes" }} onRetake={restart} /> : review && (
         <div className="space-y-4">
