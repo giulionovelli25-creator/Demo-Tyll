@@ -71,7 +71,7 @@ export default function WastePage() {
   if (params.get("log") === "1") {
     return (
       <div className="space-y-6">
-        <PageHeader title="Log with more detail" question="For a prepared dish, a late entry or a note." />
+        <PageHeader title="Log with more detail" lead="For a prepared dish, a late entry or a note." />
         <WasteLogger key={pid} propertyId={pid} />
       </div>
     );
@@ -91,7 +91,7 @@ export default function WastePage() {
   const pick = (f: NonNullable<typeof filter>) => { setFilter(f); requestAnimationFrame(() => document.getElementById("waste-records")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
   return (
     <div className="space-y-6">
-      <PageHeader title="Waste and breakage" question="What was wasted or broken, and what did it cost?" lead={`Saved to today's log straight away. Lost today: ${money(lost)}. Simulated data.`} />
+      <PageHeader title="Waste and breakage" lead={`Lost today: ${money(lost)}. Simulated data.`} />
       <SummaryBar
         items={[
           { label: "Waste this week", value: money(wasted(week)), tone: "money", compare: versus(wasted(week), wasted(lastWeek), "down"), onClick: () => pick({ kind: "week", title: "Waste this week" }) },
@@ -113,17 +113,17 @@ export default function WastePage() {
           <BreakageFlow wide key={flowKey} onDone={() => setFlowKey((k) => k + 1)} />
           {can(user, "stock.logWaste") && <p className="mt-3 text-center"><Link href="/waste?log=1" className={textLink}>Log a prepared dish or add a note</Link></p>}
         </Panel>
-      ) : <EmptyState title="Your role reads waste, it does not log it">Kitchen, bar and outlet teams log waste here. What they logged is below.</EmptyState>}
+      ) : <EmptyState title="View only">Kitchen, bar and outlet teams log waste. Their entries are below.</EmptyState>}
 
       {mayLogEmpty(user) && (
-        <Panel title="Empty wine and spirit bottles" description="Scan or tap each empty before it goes in the bin. It is not waste: Over pouring counts it as a bottle used.">
+        <Panel title="Empty wine and spirit bottles" description="Scan or tap each empty. It counts as a bottle used, not waste.">
           <EmptyBottleFlow wide />
         </Panel>
       )}
 
       {filter && behind && (
         <section id="waste-records" className="scroll-mt-24">
-          <Panel title={`${filter.title}: ${behind.length} ${behind.length === 1 ? "entry" : "entries"}, ${money(sum(behind, (e) => e.cost))}`} description={`${fmtDate(THIS_WEEK.from)} to ${fmtDate(THIS_WEEK.to)}. The records behind the number above.`} action={<button type="button" onClick={() => setFilter(null)} className={textLink}>Close</button>} flush>
+          <Panel title={`${filter.title}: ${behind.length} ${behind.length === 1 ? "entry" : "entries"}, ${money(sum(behind, (e) => e.cost))}`} description={`${fmtDate(THIS_WEEK.from)} to ${fmtDate(THIS_WEEK.to)}`} action={<button type="button" onClick={() => setFilter(null)} className={textLink}>Close</button>} flush>
             <TableWrap>
               <table className="w-full min-w-[560px] text-table">
                 <thead><tr><Th>Date</Th><Th>Item</Th><Th align="right">Amount</Th><Th>Why</Th><Th>Outlet</Th><Th align="right">Cost</Th></tr></thead>

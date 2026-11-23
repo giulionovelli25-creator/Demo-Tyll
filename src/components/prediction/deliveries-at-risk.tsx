@@ -64,7 +64,8 @@ export function DeliveriesAtRisk({ plan }: { plan: MonthPlanOut }) {
 
   return (
     <section id="deliveries-at-risk" className="scroll-mt-24 space-y-4">
-      <Panel title="Deliveries at risk" description="Which deliveries might arrive late? A prediction from each supplier's record over the last 12 weeks, checked against the stock each service needs. Simulated data." flush>
+      <Panel title="Deliveries at risk" description="A prediction from each supplier's record. Simulated data." flush>
+
         {top.length === 0 ? (
           <p className="px-5 pb-5 text-sm text-graphite sm:px-6">No delivery in the next two days is likely to be late in a way that leaves a service short.{likely ? ` ${likely} may be late, and stock covers the wait.` : ""}</p>
         ) : (

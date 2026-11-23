@@ -55,7 +55,7 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
     <Drawer open onClose={onClose} title={a ? `Margin alert: ${a.name}` : "Margin alert"} description={a ? `Down ${a.effect.drop.toFixed(1)} points, above the ${a.threshold} point threshold` : undefined} wide>
       {!a ? <div className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-40 w-full" /></div> : (
         <div className="space-y-6">
-          <FirstHint id="margin-alert">When a supplier raises a price, Tyll works it through every recipe and shows what to do about it. You choose.</FirstHint>
+          <FirstHint id="margin-alert">A price rise, worked through the recipe. You choose what to do.</FirstHint>
           <section>
             <h3 className="text-[13px] font-medium text-graphite">Why</h3>
             <ul className="mt-2 space-y-2">
@@ -66,7 +66,6 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
                 </li>
               ))}
             </ul>
-            {a.causes.length > 1 && <p className="mt-2 text-[13px] text-graphite">Rises within 7 days of each other are one alert, so a slow creep is not missed.</p>}
           </section>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-[var(--radius-control)] border border-line p-4 text-sm sm:grid-cols-4">
             <div><dt className="text-xs text-steel">Selling price</dt><dd className="num mt-0.5 text-ink">{eur(a.effect.price)}</dd></div>
@@ -78,6 +77,7 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             <ul className="list-disc space-y-1 ps-5 text-sm text-graphite">
               <li>Cost per portion is the recipe at the new price. Margin is (price − cost) ÷ price, before VAT.</li>
               <li>Stock already on the shelf stays at its average cost and moves towards the new price as it is used.</li>
+              {a.causes.length > 1 && <li>Rises within 7 days of each other are one alert, so a slow creep is not missed.</li>}
               <li>An alert opens when a dish loses {a.threshold} points or more. The F&amp;B director sets this in <Link href="/settings?tab=purchasing" prefetch={false} className={textLink}>Settings, Purchasing</Link>.</li>
             </ul>
           </Section>
@@ -97,7 +97,6 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
                     className={cn("rounded-[var(--radius-control)] border p-4 text-start transition-colors duration-150", choice === o.option ? "border-accent bg-accent-soft" : "border-line hover:bg-cloud", !data!.mayDecide && "cursor-default hover:bg-transparent")}>
                     <span className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-ink">{OPTION_LABEL[o.option]}</span><span className="num text-sm text-ink">{pct(o.margin)}</span></span>
                     <span className="mt-1 block text-[13px] text-graphite">{o.detail}</span>
-                    <span className="mt-1 block text-xs text-steel">New margin {pct(o.margin)}, was {pct(a.effect.marginBefore)}</span>
                   </button>
                 ))}
               </div>
@@ -120,7 +119,7 @@ function AlertDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               {!all && others.length > 3 && <button type="button" className={cn(textLink, "mt-2")} onClick={() => setAll(true)}>Show all {others.length}</button>}
             </section>
           )}
-          <Note>Prices, recipes and sales are simulated. Tyll recommends; a person decides.</Note>
+          <Note>Simulated prices, recipes and sales.</Note>
         </div>
       )}
     </Drawer>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import { useState } from "react";
 import { Badge, EmptyState, Note, Panel, Segmented, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, linkButton, rowClass } from "@/components/ui";
+import { MoreDetail } from "@/components/disclosure";
 import { outletById, outletsOfProperty, propertyById } from "@/lib/data/catalog";
 import { Button, Select, toast } from "@/components/ui";
 import { can } from "@/lib/domain/access";
@@ -32,12 +33,12 @@ export function Expiring({ propertyId }: { propertyId: string }) {
           <SummaryBar
             items={[
               { label: "Batches expiring", value: data.totals.batches, compare: { text: `Within ${days} ${days === "1" ? "day" : "days"}, ${money(data.totals.value)}`, good: null } },
-              { label: "At risk", value: data.totals.atRisk, tone: data.totals.atRisk ? "warn" : "pos", compare: { text: data.totals.atRisk ? `${money(data.totals.atRiskValue)} normal use will not finish in time` : "Normal use finishes every batch", good: data.totals.atRisk ? false : true } },
-              { label: "Expired on the shelf", value: data.totals.expired, tone: data.totals.expired ? "neg" : "pos", compare: { text: data.totals.expired ? "Remove and log as waste, reason Expired" : "None", good: data.totals.expired ? false : true } },
+              { label: "At risk", value: data.totals.atRisk, tone: data.totals.atRisk ? "warn" : "pos", compare: { text: data.totals.atRisk ? `${money(data.totals.atRiskValue)} will not be used in time` : "Normal use finishes every batch", good: data.totals.atRisk ? false : true } },
+              { label: "Expired on the shelf", value: data.totals.expired, tone: data.totals.expired ? "neg" : "pos", compare: { text: data.totals.expired ? "Remove and log as waste" : "None", good: data.totals.expired ? false : true } },
             ]}
             action={data.totals.expired ? <Link prefetch={false} href="/waste" className={linkButton("primary")}>Log expired stock</Link> : undefined}
           />
-          <Panel title="Batches by use-by date" description="The first expiring batch of each item is the one to use first." action={<Segmented label="Within" size="sm" value={days} onChange={setDays} options={[{ value: "1", label: "1 day" }, { value: "2", label: "2 days" }, { value: "3", label: "3 days" }, { value: "7", label: "7 days" }]} />} flush>
+          <Panel title="Batches by use-by date" action={<Segmented label="Within" size="sm" value={days} onChange={setDays} options={[{ value: "1", label: "1 day" }, { value: "2", label: "2 days" }, { value: "3", label: "3 days" }, { value: "7", label: "7 days" }]} />} flush>
             {data.rows.length === 0 ? <div className="p-6"><EmptyState title="Nothing expires in this window">Every batch on the shelf keeps longer.</EmptyState></div> : (
               <>
               {/* On a phone each batch is a card; the table is for wider screens. */}
@@ -49,8 +50,8 @@ export function Expiring({ propertyId }: { propertyId: string }) {
                       <Badge tone={KIND[r.action.kind].tone}>{KIND[r.action.kind].label}</Badge>
                     </div>
                     <p className="mt-0.5 text-[13px] text-graphite"><span className={cn(r.daysLeft < 0 ? "font-medium text-neg" : r.daysLeft <= 1 ? "font-medium text-warn" : "text-ink")}>{when(r.daysLeft)}</span>, {fmtNum(r.left, r.left % 1 ? 1 : 0)} {r.unit}, {money(r.value)}</p>
-                    <p className="text-xs text-steel">Batch <span className="num">{r.batch}</span>. {r.useBy === "label" ? "From the label" : `Received plus ${r.shelfLifeDays} days shelf life`}</p>
-                    <p className="mt-1 text-[13px] text-graphite">{r.action.text}</p>
+                    <p className="text-xs text-steel">Batch <span className="num">{r.batch}</span></p>
+                    {r.action.kind !== "use_first" && <p className="mt-1 text-[13px] text-graphite">{r.action.text}</p>}
                     <ExpiryActions r={r} propertyId={propertyId} />
                   </li>
                 ))}
@@ -62,11 +63,11 @@ export function Expiring({ propertyId }: { propertyId: string }) {
                     {data.rows.map((r) => (
                       <tr key={`${r.ingredientId}|${r.batch}|${r.expiry}`} className={cn(rowClass, r.daysLeft < 0 && "bg-neg-soft/40")}>
                         <Td><span className="text-ink">{r.name}</span>{r.first && r.daysLeft >= 0 && r.action.kind !== "use_first" && <Badge tone="ink" className="ms-2">Use first</Badge>}</Td>
-                        <Td><span className="num text-graphite">{r.batch}</span><span className="block text-xs text-steel">Received {fmtDate(r.received, true)}, {r.source}</span></Td>
-                        <Td><span className={cn(r.daysLeft < 0 ? "font-medium text-neg" : r.daysLeft <= 1 ? "font-medium text-warn" : "text-ink")}>{when(r.daysLeft)}</span><span className="block text-xs text-steel">{fmtDate(r.expiry, true)}</span><span className="block text-xs text-steel">{r.useBy === "label" ? "From the label" : `Received plus ${r.shelfLifeDays} days shelf life`}</span></Td>
+                        <Td><span className="num text-graphite">{r.batch}</span><span className="block text-xs text-steel">{`Received ${fmtDate(r.received, true)}`}</span></Td>
+                        <Td><span className={cn(r.daysLeft < 0 ? "font-medium text-neg" : r.daysLeft <= 1 ? "font-medium text-warn" : "text-ink")}>{when(r.daysLeft)}</span><span className="block text-xs text-steel">{fmtDate(r.expiry, true)}</span></Td>
                         <Td align="right">{fmtNum(r.left, r.left % 1 ? 1 : 0)} {r.unit}</Td>
                         <Td align="right" className="num text-ink">{money(r.value)}</Td>
-                        <Td><Badge tone={KIND[r.action.kind].tone}>{KIND[r.action.kind].label}</Badge><span className="mt-1 block max-w-[340px] text-[13px] text-graphite">{r.action.text}</span><ExpiryActions r={r} propertyId={propertyId} /></Td>
+                        <Td><Badge tone={KIND[r.action.kind].tone}>{KIND[r.action.kind].label}</Badge>{r.action.kind !== "use_first" && <span className="mt-1 block max-w-[340px] text-[13px] text-graphite">{r.action.text}</span>}<ExpiryActions r={r} propertyId={propertyId} /></Td>
                       </tr>
                     ))}
                   </tbody>
@@ -74,7 +75,10 @@ export function Expiring({ propertyId }: { propertyId: string }) {
               </TableWrap>
               </>
             )}
-            <Note className="px-6 py-4">Batches come from deliveries: the use-by date recorded on receiving, or the item&rsquo;s shelf life from the delivery day. Stock is used first expiring, first out, so the batches still on the shelf are the ones that expire last. Suggestions follow fixed rules: normal use first, then a transfer to the outlet that uses it most, then a special, then the staff meal. Values at the hotel&rsquo;s valuation method. Simulated data.{data.noBatchItems ? ` ${data.noBatchItems} fresh ${data.noBatchItems === 1 ? "item has" : "items have"} more on the shelf than the recorded batches: check those by hand.` : ""}</Note>
+            {data.noBatchItems ? <Note className="px-6 pt-4">{`${data.noBatchItems} fresh ${data.noBatchItems === 1 ? "item has" : "items have"} more on the shelf than the recorded batches: check those by hand.`}</Note> : null}
+            <MoreDetail label="How this is worked out" className="px-6 py-4">
+              <Note>Batches come from deliveries: the use-by date recorded on receiving, or the item&rsquo;s shelf life from the delivery day. Stock is used first expiring, first out, so the batches still on the shelf are the ones that expire last. Suggestions follow fixed rules: normal use first, then a transfer to the outlet that uses it most, then a special, then the staff meal. Values at the hotel&rsquo;s valuation method.</Note>
+            </MoreDetail>
           </Panel>
         </>
       )}
@@ -93,7 +97,7 @@ function UseToday({ rows, money, propertyId }: { rows: ExpiryRow[]; money: (n: n
         <p className="text-sm text-graphite">{rows.length ? `${soon.length} to use by tomorrow${expired.length ? `, ${expired.length} expired` : ""}` : "Nothing urgent"}</p>
       </div>
       {rows.length === 0 ? (
-        <p className="mt-3 flex items-center gap-2 text-base text-ink"><CheckCircle2 size={20} className="shrink-0 text-pos" aria-hidden />Nothing needs using up today. Every batch keeps at least two more days.</p>
+        <p className="mt-3 flex items-center gap-2 text-base text-ink"><CheckCircle2 size={20} className="shrink-0 text-pos" aria-hidden />Nothing to use up today.</p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {rows.map((r) => {
@@ -107,8 +111,8 @@ function UseToday({ rows, money, propertyId }: { rows: ExpiryRow[]; money: (n: n
                     <span className="text-lg font-semibold text-ink">{r.name}</span>
                     <span className={cn("text-[15px] font-medium", gone ? "text-neg" : "text-ink")}>{gone ? when(r.daysLeft) : r.daysLeft === 0 ? "Use by today" : "Use by tomorrow"}</span>
                   </p>
-                  <p className="mt-0.5 text-[15px] text-graphite">{fmtNum(r.left, r.left % 1 ? 1 : 0)} {r.unit} left, worth {money(r.value)}. Batch <span className="num whitespace-nowrap">{r.batch}</span>.</p>
-                  <p className="mt-1 text-[15px] text-ink">{gone ? "Remove it from the shelf and log it as waste, reason Expired." : r.action.text}</p>
+                  <p className="mt-0.5 text-[15px] text-graphite">{`${fmtNum(r.left, r.left % 1 ? 1 : 0)} ${r.unit} left, ${money(r.value)}`}<span className="ms-2 text-[13px] text-steel">Batch <span className="num whitespace-nowrap">{r.batch}</span></span></p>
+                  <p className="mt-1 text-[15px] text-ink">{gone ? "Remove from the shelf and log as waste." : r.action.text}</p>
                   <ExpiryActions r={r} propertyId={propertyId} />
                 </div>
               </li>

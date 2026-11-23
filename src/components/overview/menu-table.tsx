@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Delta, EmptyState, Segmented, Select, TableWrap, Td, Th, cn, rowClass, useSort } from "@/components/ui";
+import { Badge, Delta, EmptyState, Segmented, Select, TableWrap, Td, Th, cn, rowClass, textLink, useSort } from "@/components/ui";
 import { itemById } from "@/lib/data/catalog";
 import type { ItemRow } from "@/lib/domain/metrics";
 import { fmtNum, fmtPct, pctChange } from "@/lib/util";
@@ -10,6 +10,8 @@ import { fmtNum, fmtPct, pctChange } from "@/lib/util";
 type Key = "name" | "units" | "revenue" | "price" | "unitCost" | "unitProfit" | "grossProfit" | "margin" | "marginMove" | "priceChange";
 type Show = "all" | "best" | "least" | "falling";
 
+/** The first rows show; the rest are one click away. */
+const FIRST = 10;
 const marginMove = (r: ItemRow) => (r.marginBefore === null ? 0 : (r.margin - r.marginBefore) * 100);
 
 export function MenuTable({ rows, money }: { rows: ItemRow[]; money: (n: number, o?: { compact?: boolean; decimals?: boolean }) => string }) {
@@ -18,6 +20,7 @@ export function MenuTable({ rows, money }: { rows: ItemRow[]; money: (n: number,
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("all");
   const [show, setShow] = useState<Show>("all");
+  const [every, setEvery] = useState(false);
   const categories = useMemo(() => [...new Set(rows.map((r) => itemById[r.itemId].category))].sort(), [rows]);
 
   const visible = useMemo(() => {
@@ -70,7 +73,7 @@ export function MenuTable({ rows, money }: { rows: ItemRow[]; money: (n: number,
               </tr>
             </thead>
             <tbody>
-              {visible.map((r) => {
+              {(every ? visible : visible.slice(0, FIRST)).map((r) => {
                 const it = itemById[r.itemId];
                 const move = marginMove(r);
                 return (
@@ -95,6 +98,8 @@ export function MenuTable({ rows, money }: { rows: ItemRow[]; money: (n: number,
           </table>
         </TableWrap>
       )}
+      {visible.length > FIRST && <p className="border-t border-hair px-5 py-3 sm:px-6"><button type="button" onClick={() => setEvery((v) => !v)} className={textLink}>{every ? "Show the first ten" : `Show all ${visible.length} items`}</button></p>}
+      <p className="px-5 pb-4 pt-2 text-xs text-steel sm:px-6">{"Margins use each item's recipe cost on the day it was sold."}</p>
     </div>
   );
 }

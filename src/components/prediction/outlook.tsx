@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Delta, EmptyState, KeyNumber, KeyNumbers, Panel, Segmented, Skeleton, StatusPill, TableWrap, Td, Th, WidgetError, cn, linkButton, rowClass } from "@/components/ui";
+import { Delta, EmptyState, KeyNumber, KeyNumbers, Panel, Segmented, Skeleton, TableWrap, Td, Th, WidgetError, cn, linkButton, rowClass } from "@/components/ui";
 import { itemById, outletById } from "@/lib/data/catalog";
 import { allowedProperties, can } from "@/lib/domain/access";
 import { useView } from "@/lib/hooks";
@@ -32,7 +32,7 @@ export function Outlook() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Segmented size="sm" label="Look ahead" value={when} onChange={(v) => router.replace(v === "7" ? "/forecast?tab=outlook&when=7" : "/forecast?tab=outlook")} options={[{ value: "tomorrow", label: "Tomorrow" }, { value: "7", label: "Next 7 days" }]} />
-        <p className="text-[13px] text-steel">{periodWords}. A prediction looks ahead, so the date range above does not change it.</p>
+        <p className="text-[13px] text-steel">{periodWords}</p>
       </div>
 
       {error ? <WidgetError>The prediction could not load.</WidgetError> : !o ? (
@@ -47,7 +47,7 @@ export function Outlook() {
           </KeyNumbers>
 
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-            <Panel title="What to prep" description="Portions of food, based on the same expected guests." flush action={can(user, "prep.plan") ? <Link href="/forecast?tab=prep" className={cn(linkButton(), "h-9 text-[13px]")}>Plan the prep</Link> : undefined}>
+            <Panel title="What to prep" flush action={can(user, "prep.plan") ? <Link href="/forecast?tab=prep" className={cn(linkButton(), "h-9 text-[13px]")}>Plan the prep</Link> : undefined}>
               {o.prep.length === 0 ? <div className="px-4 pb-6 sm:px-6"><EmptyState title="Nothing to prep">No food is expected to sell in this period.</EmptyState></div> : (
                 <>
                   <ul>
@@ -58,7 +58,7 @@ export function Outlook() {
                       </li>
                     ))}
                   </ul>
-                  {o.prep.length > PAGE && <div className="border-t border-hair px-4 py-3 sm:px-6"><button type="button" onClick={() => setAllPrep((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allPrep ? "Show fewer" : `Show all ${o.prep.length} dishes`}</button></div>}
+                  {o.prep.length > PAGE && <div className="border-t border-hair px-4 py-3 sm:px-6"><button type="button" onClick={() => setAllPrep((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allPrep ? "Show less" : `Show all ${o.prep.length} dishes`}</button></div>}
                 </>
               )}
             </Panel>
@@ -81,7 +81,8 @@ export function Outlook() {
                   </tbody>
                 </table>
               </TableWrap>
-              <p className="flex flex-wrap items-center gap-2 px-4 py-3 text-xs text-steel sm:px-6"><StatusPill rag={CONF[o.confidence.level].rag}>{CONF[o.confidence.level].word} confidence</StatusPill> Bookings come from the reservation book. Walk ins come from the same weekdays over the last 4 weeks.</p>
+              <p className="px-4 py-3 text-xs text-steel sm:px-6">Walk ins are an estimate from the last 4 weeks.</p>
+
             </Panel>
           </div>
         </>

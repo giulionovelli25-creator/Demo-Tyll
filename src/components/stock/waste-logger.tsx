@@ -3,6 +3,7 @@ import { useLanguage } from "@/components/shell/language";
 import { Apple, Beef, CalendarX, Check, ChevronLeft, CloudOff, Coffee, Delete, Fish, GlassWater, Hammer, HelpCircle, Milk, PackageX, Salad, Soup, Trash2, Wheat, Wine, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Field, Note, Panel, Select, cn, report, toast } from "@/components/ui";
+import { MoreDetail } from "@/components/disclosure";
 import { INGREDIENTS, ingredientById, itemById, outletById, outletLabel, propertyById } from "@/lib/data/catalog";
 import { can } from "@/lib/domain/access";
 import { wasteCost } from "@/lib/domain/inventory";
@@ -257,9 +258,9 @@ export function WasteLogger({ propertyId }: { propertyId: string }) {
       </div>
 
       <div className="space-y-5">
-        <Panel title="What your entries changed" description="Each entry lowers estimated stock and adds to the waste figures on the Overview, in Reports and in waste analytics.">
+        <Panel title="What your entries changed" description="Each entry lowers estimated stock.">
           {mine.length === 0 ? (
-            <p className="text-sm text-graphite">Nothing logged yet in this session. Unlock the app with the demo PIN and log an item to see stock and waste cost move.</p>
+            <p className="text-sm text-graphite">Nothing logged yet. Unlock with the demo PIN and log an item.</p>
           ) : (
             <>
               {lastRow && lastEntry?.synced && (
@@ -271,18 +272,18 @@ export function WasteLogger({ propertyId }: { propertyId: string }) {
               <ul className="divide-y divide-hair">
                 {mine.slice(0, 8).map((w) => <EntryRow key={w.id} w={w} money={money} />)}
               </ul>
-              <Note className="mt-3">A wrong entry is corrected, never deleted: the original and the correction both stay on record.</Note>
+              <Note className="mt-3">A wrong entry is corrected, never deleted.</Note>
             </>
           )}
         </Panel>
 
         {others.length > 0 && (
-          <Panel title="Recent entries at your outlets" description="Logged by your team, on any device. Saved on the Tyll server.">
+          <Panel title="Recent entries at your outlets" description="Logged by your team, on any device.">
             <ul className="divide-y divide-hair">{others.slice(0, 8).map((w) => <EntryRow key={w.id} w={w} money={money} />)}</ul>
           </Panel>
         )}
 
-        <Panel title="Working without a connection" description="Kitchens and stores often have no signal. Entries made offline are kept on the device and released when the connection returns.">
+        <Panel title="Working without a connection" description="Entries made offline sync when the connection returns.">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <label className="flex cursor-pointer items-center gap-3 text-sm">
               <input type="checkbox" className="h-5 w-5 accent-[var(--color-accent)]" checked={offline} onChange={(e) => setOffline(e.target.checked)} />
@@ -290,7 +291,9 @@ export function WasteLogger({ propertyId }: { propertyId: string }) {
             </label>
             <p className="num text-sm text-graphite">{pending} entr{pending === 1 ? "y" : "ies"} waiting to synchronise</p>
           </div>
-          <Note className="mt-3 max-w-[90ch]">Offline entries stay on this device, out of stock and reports, until the connection returns. They are then saved on the Tyll server once, so every device and manager sees the same entry. Two devices correcting the same entry are both recorded; the latest correction applies.</Note>
+          <MoreDetail label="Details" className="mt-3">
+            <Note className="max-w-[90ch]">Offline entries stay on this device, out of stock and reports, until the connection returns. They are then saved on the Tyll server once, so every device and manager sees the same entry. Two devices correcting the same entry are both recorded; the latest correction applies.</Note>
+          </MoreDetail>
         </Panel>
       </div>
     </div>

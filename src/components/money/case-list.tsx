@@ -126,7 +126,7 @@ export function CaseList({ embedded = false }: { embedded?: boolean } = {}) {
       />}
 
       <div id="case-list" className="scroll-mt-24" />
-      <Panel flush title={embedded ? "Cases" : undefined} description={embedded ? "Each flagged transaction, who is following it up, the deadline and what came of it. Overdue first, then the most money." : undefined} action={embedded ? exportButton : undefined}>
+      <Panel flush title={embedded ? "Cases" : undefined} action={embedded ? exportButton : undefined}>
         <div className="flex flex-wrap items-end gap-2 px-5 pb-4 sm:px-6">
           <Segmented label="Status" value={status} onChange={(v) => { setStatus(v); setShown(PAGE); if (v === "open") setOutcome("all"); }} options={[{ value: "open", label: "Open" }, { value: "closed", label: "Closed" }, { value: "all", label: "All" }]} />
           <Segmented label="Dates" value={inPeriod} onChange={setInPeriod} options={[{ value: "any", label: "Any date" }, { value: "period", label: fmtRange(sel.range) }]} />

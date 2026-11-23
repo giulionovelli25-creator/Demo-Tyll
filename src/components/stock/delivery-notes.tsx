@@ -68,13 +68,13 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
   const state = (k: CreditView) => (
     <>
       <Badge tone={STATUS[k.status]?.tone ?? "neutral"}>{STATUS[k.status]?.label ?? k.status}</Badge>
-      {(k.reminders?.length ?? 0) > 0 && <span className="mt-1 block text-xs text-steel">{k.reminders!.length} {k.reminders!.length === 1 ? "reminder" : "reminders"} sent</span>}
+      {(k.reminders?.length ?? 0) > (k.status === "reminder_sent" ? 1 : 0) && <span className="mt-1 block text-xs text-steel">{k.reminders!.length} {k.reminders!.length === 1 ? "reminder" : "reminders"} sent</span>}
       {k.closed && <span className="mt-1 block text-xs text-steel">{personName(k.closed.by)}, {fmtDate(k.closed.at.slice(0, 10))}{k.closed.note ? `: ${k.closed.note}` : ""}</span>}
     </>
   );
   const next = (k: CreditView) => (
     <>
-      {!isOpen(k) ? <span className="text-steel">No reminder</span> : k.stopped ? <span className="text-steel">Chasing stopped by {personName(k.stopped.by)}</span> : k.nextReminder ? <><span className="md:hidden">Next reminder </span>{fmtDate(k.nextReminder, true)}<span className="block text-xs text-steel">after {k.schedule!.join(", ")} days</span></> : <span className="text-steel">Schedule finished</span>}
+      {!isOpen(k) ? <span className="text-steel">No reminder</span> : k.stopped ? <span className="text-steel">Chasing stopped by {personName(k.stopped.by)}</span> : k.nextReminder ? <><span className="md:hidden">Next reminder </span>{fmtDate(k.nextReminder, true)}</> : <span className="text-steel">Schedule finished</span>}
       {isOpen(k) && c.mayChase && (
         <span className="mt-1.5 flex flex-wrap gap-x-4">
           {k.stopped
@@ -94,7 +94,7 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
   );
   return (
     <div id="credits" className="scroll-mt-24">
-      <Panel title="Credit requests" description="Money suppliers owe back, from the three way check and from delivery notes.">
+      <Panel title="Credit requests" description="Money suppliers owe back.">
         <div className="space-y-4">
           <p className="num text-[22px] leading-tight tracking-[-0.02em] text-ink">
             <span className="font-medium">{eur0(t.found)}</span> found, <span className="font-medium text-pos">{eur0(t.recovered)}</span> recovered, <span className="font-medium">{eur0(t.chasing)}</span> being chased
@@ -151,7 +151,7 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
               <li><strong className="font-medium text-ink">Not asked for:</strong> found, with no credit and no request yet. For deliveries this is the Overview&rsquo;s &ldquo;to query&rdquo;.</li>
             </ul>
           </Section>
-          <Note>Credit requests and reminders are simulated: nothing is sent to the supplier in this demo.</Note>
+          <Note>Simulated: nothing is sent to suppliers.</Note>
         </div>
       </Panel>
       <Drawer open={!!evidence} onClose={() => setEvidence(null)} title={evidence ? `Evidence for ${evidence.id}` : ""} description={evidence?.evidence?.what}>
@@ -173,9 +173,9 @@ export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; r
   useEffect(() => { if (window.location.hash === "#notes") document.getElementById("notes")?.scrollIntoView({ block: "start" }); }, []);
   return (
     <div id="notes" className="scroll-mt-24">
-      <Panel title="Delivery notes" description="Photograph the supplier's note when goods arrive. Tyll reads it, finds any difference and drafts the credit request." action={data.mayConfirm ? <Button variant="primary" size="sm" onClick={() => setDrawer({ requestId: data.waiting[0]?.id ?? null })}><FileImage size={15} aria-hidden /><span className="hidden md:inline">Use a sample delivery note</span><span className="md:hidden">Photograph delivery note</span></Button> : undefined}>
+      <Panel title="Delivery notes" description="Photograph the note; Tyll finds any difference." action={data.mayConfirm ? <Button variant="primary" size="sm" onClick={() => setDrawer({ requestId: data.waiting[0]?.id ?? null })}><FileImage size={15} aria-hidden /><span className="hidden md:inline">Use a sample delivery note</span><span className="md:hidden">Photograph delivery note</span></Button> : undefined}>
         <div className="space-y-4">
-          <FirstHint id="delivery-notes">Photograph the delivery note at the door: Tyll checks it against the order and the invoice; add a scale, damage or label photo on any line, and you confirm.</FirstHint>
+          <FirstHint id="delivery-notes">Add a scale, damage or label photo on any line, then confirm.</FirstHint>
           {data.mayConfirm && data.waiting.length > 0 && (
             <div>
               <h3 className="text-[13px] font-medium text-graphite">Waiting for a delivery note</h3>
@@ -333,7 +333,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
     setBusy(false);
     if (!res.ok) return toast.error(res.error);
     const n = res.data.credits.length;
-    toast.done(`Delivery confirmed. Stock, the goods receipt and the average cost are updated${n ? `; ${n} credit ${n === 1 ? "request" : "requests"} sent (simulated)` : ""}.`);
+    toast.done(`Delivery confirmed. Stock updated${n ? `; ${n} credit ${n === 1 ? "request" : "requests"} sent (simulated)` : ""}.`);
     onDone();
   };
 
@@ -368,7 +368,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
         </div>
       ) : (
         <div className="space-y-5">
-          {read.uploaded && <Note>This demo does not read photos. Tyll matched your photo to the sample note {read.sample.docNo}{read.request ? ` for ${read.request.po}` : ""} and shows what it reads from that sample.</Note>}
+          {read.uploaded && <Note>This demo does not read photos. Showing sample note {read.sample.docNo}{read.request ? ` for ${read.request.po}` : ""}.</Note>}
           <div className="grid gap-5 md:grid-cols-2">
             <NoteImage src={photo ?? read.sample.image} alt={read.uploaded ? "Your photo of the delivery note" : `Sample delivery note ${read.sample.docNo}`} />
             <div className="space-y-3">
@@ -380,7 +380,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
               ) : (
                 <>
                   <MatchLine read={read} onChoose={chooseOrder} />
-                  {read.lowConfidence > 0 && <p className="text-[13px] text-warn">{read.lowConfidence === 1 ? "One line was" : `${read.lowConfidence} lines were`} hard to read. Check {read.lowConfidence === 1 ? "it" : "them"} against the paper and correct if needed.</p>}
+                  {read.lowConfidence > 0 && <p className="text-[13px] text-warn">{read.lowConfidence === 1 ? "One line is" : `${read.lowConfidence} lines are`} hard to read. Check against the paper.</p>}
                   <ReadLines lines={read.sample.lines} priced={priced} edit={!!read.request} onEdit={edit} extra={read.request && data.mayConfirm ? (g, qty, unit) => <LinePhotos g={g} noteQty={qty} unit={unit} value={photos[g] ?? {}} onChange={(v) => setLinePhotos(g, v)} /> : undefined} />
                 </>
               )}
@@ -389,7 +389,6 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
           {read.request && (
             <div className="space-y-3">
               <h3 className="text-base text-ink">{differences.length === 0 ? "No difference" : `${differences.length} ${differences.length === 1 ? "difference" : "differences"}`}</h3>
-              {differences.length === 0 && <p className="text-sm text-graphite">What arrived matches the order and the invoice.</p>}
               {differences.map((d) => {
                 const c = credits[d.key] ?? { include: true };
                 return (
@@ -406,15 +405,15 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
                         {c.include && priced && <Field label="Amount" type="number" inputMode="decimal" min={0} step="0.01" defaultValue={d.value} onChange={(e) => setCredits({ ...credits, [d.key]: { ...c, amount: Number(e.target.value) } })} className="w-32" />}
                       </div>
                     )}
-                    {!c.include && d.type === "price_above_agreed" && <p className="mt-2 text-[13px] text-graphite">Not disputed: {eur(d.price)} becomes the price from now on, and the recipes that use it are worked out again.</p>}
+                    {!c.include && d.type === "price_above_agreed" && <p className="mt-2 text-[13px] text-graphite">Not disputed: {eur(d.price)} becomes the new price.</p>}
                   </div>
                 );
               })}
-              {asking.length > 0 && <p className="text-[13px] text-graphite">Reminders go {channel ? CHANNEL[channel] : ""} after 1, 3 and 7 days until the supplier credits it. Purchasing can stop them at any time.</p>}
+              {asking.length > 0 && <p className="text-[13px] text-graphite">Reminders go {channel ? CHANNEL[channel] : ""} after 1, 3 and 7 days.</p>}
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
                 <Button variant="primary" data-action="confirm-delivery" disabled={busy || photosLeft(photos) > 0} onClick={() => void confirm()}>Confirm delivery</Button>
                 {photosLeft(photos) > 0 && <p className="text-[13px] font-medium text-warn">Check highlighted fields ({photosLeft(photos)} left)</p>}
-                <p className="text-xs text-steel">Updates stock, the goods receipt, the invoice record and the average cost{asking.length ? `, and sends ${asking.length} credit ${asking.length === 1 ? "request" : "requests"}` : ""}. Recorded with your name and the time.</p>
+                <p className="text-xs text-steel">Updates stock{asking.length ? ` and sends ${asking.length} credit ${asking.length === 1 ? "request" : "requests"}` : ""}.</p>
               </div>
             </div>
           )}

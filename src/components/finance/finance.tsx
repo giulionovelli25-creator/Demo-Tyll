@@ -83,10 +83,10 @@ function InvoiceHome() {
           { label: "Amount to query", value: money(sum(toReview, (i) => i.overcharge)), tone: "money", compare: { text: "Above delivery or price", good: null }, onClick: () => focus("check") },
           { label: "Waiting for an invoice", value: data.toInvoice.length, compare: { text: data.toInvoice.length ? `${money(sum(data.toInvoice, (t) => t.receivedValue))} received` : "Nothing waiting", good: null } },
         ]}
-        trend={<StripTrend goodWhen="none" explain="Supplier invoices received each day." series={[{ id: "diff", label: "Difference to query", axis: "money", format: money, points: byDay(differ.filter((i) => i.date >= lastDays(13)[0]), (i) => i.date, (i) => i.overcharge, lastDays(13)), goodWhen: "down" as const, explain: "Invoiced beyond delivery or order price." }]} title="Invoices received per day, last 13 days" points={byDay(data.invoices.filter((i) => i.date >= lastDays(13)[0]), (i) => i.date, () => 1, lastDays(13))} format={(n) => `${n} ${n === 1 ? "invoice" : "invoices"}`} summary="Supplier invoices received per day. Deliveries and invoices are held for the last 13 days." note="13 days held" />}
+        trend={<StripTrend goodWhen="none" explain="Supplier invoices received each day." series={[{ id: "diff", label: "Difference to query", axis: "money", format: money, points: byDay(differ.filter((i) => i.date >= lastDays(13)[0]), (i) => i.date, (i) => i.overcharge, lastDays(13)), goodWhen: "down" as const, explain: "Invoiced beyond delivery or order price." }]} title="Invoices received per day, last 13 days" points={byDay(data.invoices.filter((i) => i.date >= lastDays(13)[0]), (i) => i.date, () => 1, lastDays(13))} format={(n) => `${n} ${n === 1 ? "invoice" : "invoices"}`} summary="Supplier invoices received per day. Only the last 13 days are held." note="13 days held" />}
       />
       {data.toInvoice.length > 0 && can(user, "finance.review") && (
-        <Panel title={`Delivered, waiting for the supplier's invoice (${data.toInvoice.length})`} description="Tyll orders that have been received. Enter the invoice when it arrives." flush>
+        <Panel title={`Delivered, waiting for the supplier's invoice (${data.toInvoice.length})`} description="Enter the invoice when it arrives." flush>
           <ul className="divide-y divide-hair border-t border-hair">
             {data.toInvoice.map((t) => (
               <li key={`${t.requestId}-${t.supplierId}`} className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-6">
@@ -98,7 +98,7 @@ function InvoiceHome() {
         </Panel>
       )}
       <div id="invoice-list" className="scroll-mt-24" />
-      <Panel title="Supplier invoices" description={`Compared with the purchase order and what was received. Largest difference first.${oneStatus && list[0] ? ` Every invoice here: ${INV_STATUS[list[0].status].label.toLowerCase()}.` : ""}`} action={<Segmented size="sm" label="Show" value={show} onChange={setShow} options={[{ value: "check", label: `To review (${check.length})` }, { value: "all", label: "All" }]} />} flush>
+      <Panel title="Supplier invoices" description={`Largest difference first.${oneStatus && list[0] ? ` Every invoice here: ${INV_STATUS[list[0].status].label.toLowerCase()}.` : ""}`} action={<Segmented size="sm" label="Show" value={show} onChange={setShow} options={[{ value: "check", label: `To review (${check.length})` }, { value: "all", label: "All" }]} />} flush>
         {list.length === 0 ? <p className="px-6 pb-6 text-sm text-steel">Nothing to review.</p> : (
           <TableWrap>
             <table className="w-full text-sm">
@@ -119,7 +119,7 @@ function InvoiceHome() {
         )}
         {list.length > 5 && <div className="border-t border-hair px-6 py-3"><button type="button" onClick={() => setEverything((v) => !v)} className={textLink}>{everything ? "Show the five largest" : `Show all ${list.length} invoices`}</button></div>}
       </Panel>
-      <Note>Invoices for earlier orders come from the demo dataset; matching ones were recorded before Tyll. A difference is a fact to check with the supplier, not proof of wrongdoing. Tyll does not record payments.</Note>
+      <Note>A difference is a fact to check with the supplier, not proof of wrongdoing. Tyll does not record payments.</Note>
     </div>
   );
 }
@@ -190,7 +190,7 @@ function InvoiceDetail({ id }: { id: string }) {
               {i.status !== "approved" && <Button variant="primary" onClick={() => act({ action: "approve" }, "Invoice approved.")}>{differs ? "Approve with the difference accepted" : "Approve invoice"}</Button>}
               {i.status === "approved" && <Button variant="primary" onClick={() => act({ action: "post" }, "Recorded as an expense.")}>Record as expense</Button>}
             </div>
-            {differs && <Note>Differences remain. Approving needs a note of at least 10 characters saying why the difference is accepted.</Note>}
+            {differs && <Note>To approve with a difference, add a note of 10 characters or more.</Note>}
           </div>
         )}
         {!reviewer && <Note className="mt-4">Read only. Accounting reviews invoices.</Note>}
@@ -214,7 +214,7 @@ function RecordInvoice({ requestId, supplierId }: { requestId: string; supplierI
   const vals = lines ?? Object.fromEntries(mine.map((l) => [l.ingredientId, { qty: String(l.qty), unitPrice: String(l.unitPrice) }]));
   const currency = propertyById[data.request.propertyId].currency;
   return (
-    <Panel title={`Record supplier invoice for ${data.request.poNumber ?? data.request.id}`} description="Enter the figures from the supplier's invoice. Simulated in this demo: no invoice arrives electronically.">
+    <Panel title={`Record supplier invoice for ${data.request.poNumber ?? data.request.id}`} description="Enter the figures from the supplier's invoice.">
       <form className="space-y-4" onSubmit={async (e) => {
         e.preventDefault();
         const r = await mutate<{ invoice: { id: string } }>("/api/finance/invoices", { requestId, supplierId, supplierRef: ref, lines: mine.map((l) => ({ ingredientId: l.ingredientId, qty: Number(vals[l.ingredientId].qty), unitPrice: Number(vals[l.ingredientId].unitPrice) })) });

@@ -96,7 +96,7 @@ export function WhatToPrep() {
           <>
             <Panel
               title={`${fmtDate(prep.period.from, true)}${prep.period.to !== prep.period.from ? ` to ${fmtDate(prep.period.to, true)}` : ""}: ${MEAL_LABEL[prep.meal].toLowerCase()} at ${outletById[prep.outletId].name}`}
-              description={prep.plan ? `Saved by ${personName(prep.plan.updatedBy)}. Change any portion count and save again.` : "Tyll's suggestion from past sales, bookings and occupancy. Adjust anything you know better."}
+              description={prep.plan ? `Saved by ${personName(prep.plan.updatedBy)}. Change any portion count and save again.` : "Tyll's suggestion. Adjust anything you know better."}
               action={<Button variant="ghost" size="sm" onClick={() => update({ step: 1 })}><ArrowLeft size={15} /> Change period</Button>}
             >
               <div className="grid gap-6 lg:grid-cols-2">
@@ -130,7 +130,7 @@ export function WhatToPrep() {
 
             {prep.events.length > 0 && <EventPortions events={prep.events} mayPlan={mayPlan} />}
 
-            <Panel title="Ingredients needed" description="Updates as you change portions. Available stock is what this kitchen can use after other outlets' share of the storeroom, plus deliveries already due.">
+            <Panel title="Ingredients needed" description="Updates as you change portions.">
               {shortages.length > 0 ? (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warn/25 bg-warn-soft px-5 py-4">
                   <p className="text-sm text-ink">{shortages.length} ingredient{shortages.length === 1 ? " is" : "s are"} short for this plan.</p>
@@ -155,7 +155,7 @@ export function WhatToPrep() {
                   );
                 })}
               </ul>
-              <Note className="mt-3">Shortages also count what the kitchen will use for other meals and drinks in the same period.</Note>
+              <Note className="mt-3">Available means this kitchen&rsquo;s share of the storeroom plus deliveries due. Shortages include other meals and drinks in the period.</Note>
             </Panel>
 
             {mayPlan && (
@@ -223,7 +223,8 @@ function EventPortions({ events, mayPlan }: { events: PrepOut["events"]; mayPlan
   const mutate = useMutate();
   const [edits, setEdits] = useState<Record<string, Record<string, number>>>({});
   return (
-    <Panel title="Events" description="Confirmed events this kitchen prepares. Their ingredients are reserved separately, so they are not in the figures below. Saving the plan adds them to the checklist.">
+    <Panel title="Events" description="Ingredients are reserved separately, not in the figures below.">
+
       <div className="space-y-4">
         {events.map((e) => (
           <div key={e.id}>

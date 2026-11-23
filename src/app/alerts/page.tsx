@@ -42,8 +42,6 @@ export default function AlertsPage() {
   const list = useMemo(() => (view === "open" ? feed.open : view === "snoozed" ? feed.snoozed : feed.resolved).filter((a) => inFilter(a.kind, filter)), [feed, view, filter]);
   const atRisk = sum(feed.open.filter((a) => inFilter(a.kind, filter)), (a) => a.amount ?? 0);
   const atRiskLoss = sum(feed.open.filter((a) => inFilter(a.kind, filter) && a.amountWord !== "to order"), (a) => a.amount ?? 0);
-  const red = feed.open.filter((a) => a.rag === "red" && inFilter(a.kind, filter)).length;
-  const amber = feed.open.filter((a) => a.rag === "amber" && inFilter(a.kind, filter)).length;
 
   const first = useMemo(() => topAlerts(feed.open, FIRST), [feed.open]);
   const totalRed = feed.open.filter((a) => a.rag === "red").length;
@@ -51,7 +49,7 @@ export default function AlertsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Alerts" question="What needs a decision?" lead="Stock, money and waste together. Simulated data." />
+      <PageHeader title="Alerts" lead="Simulated data." />
       <SummaryBar
         items={[
           { label: "Act today", value: totalRed, tone: totalRed ? "neg" : "pos", compare: { text: totalRed ? "Waiting longer costs money" : "Nothing urgent", good: totalRed ? false : true }, href: "/alerts?view=open" },
@@ -69,12 +67,12 @@ export default function AlertsPage() {
           {first.map((a) => <AlertRow key={a.id} compact alert={a} money={(n) => money(n)} />)}
         </ul>
       )}
-      <Section id="alerts.all" forceOpen={raw !== null || rawView !== null} title={`Show all ${feed.open.length} alerts`} summary={`${feed.snoozed.length} snoozed, ${feed.resolved.length} resolved. Largest amount of money first.`}>
+      <Section id="alerts.all" forceOpen={raw !== null || rawView !== null} title={`Show all ${feed.open.length} alerts`} summary="Largest amount first.">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Tabs value={view} onChange={(v) => go({ view: v })} tabs={[{ value: "open", label: "Open", count: feed.open.length }, { value: "snoozed", label: "Snoozed", count: feed.snoozed.length }, { value: "resolved", label: "Resolved", count: feed.resolved.length }]} />
           <Segmented size="sm" label="Show alerts about" value={filter} onChange={(v) => go({ kind: v })} options={FILTERS} />
         </div>
-        <p className="text-[13px] text-steel">{red} act today, {amber} this week. {money(atRiskLoss)} at risk, plus {money(atRisk - atRiskLoss)} of orders to place.</p>
+        <p className="text-[13px] text-steel">{money(atRiskLoss)} at risk, plus {money(atRisk - atRiskLoss)} of orders to place.</p>
         {list.length === 0 ? (
           <EmptyState title={view === "open" ? "Nothing needs you here" : view === "snoozed" ? "Nothing is snoozed" : "Nothing resolved yet"}>
             {view === "open" ? "Try another filter." : "Alerts you set aside show up here, and you can bring them back at any time."}

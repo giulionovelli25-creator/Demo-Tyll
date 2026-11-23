@@ -40,6 +40,15 @@ Stages 1–7 are complete. Stage 7 was the final planned stage: integration, not
 - Visual rules (17 November 2026 review): amber and red only inside status badges and warnings, never on ordinary money; figures in tables are ink, emphasised by weight. One badge style (`Badge`: a 22px tinted pill with a dot; `ink` is indigo tint, never solid). Charts: straight lines, never curves; the main line in the section colour, comparisons in grey (`--chart-b`); counts as bars; axis labels on one line. Cards never nest more than two deep: a card inside an open `Section` loses its frame. Number rows: labels may take two lines but every figure shares one line and is never cut off. Whole euros for amounts, decimals only for unit prices. Litres are written L (`unitLabel`). In dark mode the primary stays indigo (#5A5FC8, white text) and the wave stays faint.
 - Motion is 150 to 200 ms and only answers a person's action. The one exception is the slow background wave, which the owner asked for; it stops with reduced motion and while the tab is hidden. No dashes as punctuation in copy.
 
+## Words on screen (23 November 2026, branch feature/simplify)
+The owner found the app too wordy: a manager or buyer must see what matters in seconds and click straight to it, or they go back to doing it by hand.
+- Each page answers in three seconds: is anything wrong, how much, what to do next. The figure and the action button come first.
+- Under a heading or figure: at most one short line. Method, history and "why" text go in a closed "How this is worked out" (`Section`/`MoreDetail`), never in the main view.
+- `PageHeader` no longer shows `question` (it repeated the title); `lead` is one short line, usually "Simulated data."
+- No unlabelled mini charts on cards. Long lists show the first rows with "Show all".
+- Keep "estimate" (one word is enough), the never-blame wording, and the two selling points (stock prediction, over pouring) up front.
+- Every new or changed English string needs its DE, IT and AR line (`scripts/i18n-add.py`).
+
 ## Stock prediction and Pour Control
 - Item lists sit under hotel categories (`STOCK_GROUPS`, `groupByStock` in `lib/data/locations.ts`). Stock, Predictions and Log waste are split into Food, Beverage and Inventory (`stockAreaOf` in `lib/data/locations.ts`). Inventory is glassware, china and hotel supplies. Waste and breakage share one record system; only the views are separate. Build order still makes one draft across all three.
 - `monthPlanFor` in `lib/server/purchasing.ts` is the one plan to month end. Overview, Stock and All alerts all read it through `lib/alert-feed.tsx`, so they agree. `buildMonthOrder` turns it into one draft request.

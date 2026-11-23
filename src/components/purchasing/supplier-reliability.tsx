@@ -79,7 +79,7 @@ export function SupplierReliability({ tabs }: { tabs?: ReactNode }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Supplier reliability" question="Which suppliers deliver late?" lead={`${propertyById[pid].name}. From the arrival time goods in records for each delivery, against the window the supplier promised. Late means more than 15 minutes after the window. Simulated data.`} />
+      <PageHeader title="Supplier reliability" question="Which suppliers deliver late?" lead={`${propertyById[pid].name}. Simulated data.`} />
       {error ? <WidgetError>Supplier reliability could not load.</WidgetError> : !data ? <Skeleton className="h-64 w-full" /> : (
         <>
           <SummaryBar
@@ -92,7 +92,8 @@ export function SupplierReliability({ tabs }: { tabs?: ReactNode }) {
             trend={<StripTrend goodWhen="up" title="On time per week, all suppliers" points={overall} format={fmt} summary={`Share of deliveries on time each week over ${data.weeks} weeks, all suppliers with a record.`} note="percent" footer={(() => { const v = overall.filter((p) => p.value !== null); const last = v.at(-1)?.value, avg = v.length ? Math.round(v.reduce((t, p) => t + (p.value ?? 0), 0) / v.length) : null; return last != null && avg != null ? <>Last week <span className="num font-medium text-graphite">{last}%</span> on time, {data.weeks} week average {avg}%</> : null; })()} series={known.slice(0, 2).map((r) => ({ id: r.supplierId, label: r.name, points: weekly(r), format: fmt, axis: "main", explain: `${r.name}: share of its deliveries on time each week.`, goodWhen: "up" as const }))} />}
           />
           {tabs}
-          <Panel title="Least reliable first" description="Each supplier's on time rate, how late it is when it is late, and the weekdays it runs late. Deliveries likely to be late show on Predictions under Deliveries at risk." action={<Segmented label="Period" size="sm" value={weeks} onChange={setWeeks} options={[{ value: "4", label: "4 weeks" }, { value: "12", label: "12 weeks" }]} />}>
+          <Panel title="Least reliable first" description="Late means more than 15 minutes after the window." action=
+{<Segmented label="Period" size="sm" value={weeks} onChange={setWeeks} options={[{ value: "4", label: "4 weeks" }, { value: "12", label: "12 weeks" }]} />}>
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{rows.slice(0, TOP).map((r) => <SupplierCard key={r.supplierId} r={r} />)}</ul>
           </Panel>
           {rows.length > TOP && (

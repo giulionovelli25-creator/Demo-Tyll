@@ -15,6 +15,8 @@ import { fmtDate, fmtMoney, fmtPct } from "@/lib/util";
 
 const ORDERS_BY: Record<SendChannel, string> = { email: "Orders by email, with the PDF", whatsapp: "Orders on WhatsApp, with the PDF", portal: "Orders through the supplier's ordering system", manual: "Orders by phone" };
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const LINES = 20;
+
 const daysText = (d: number[]) => (d.length === 7 ? "Every day" : d.length === 6 && !d.includes(0) ? "Monday to Saturday" : d.map((x) => DAY[x]).join(", "));
 
 function usePid() {
@@ -105,18 +107,21 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
   const [sup, setSup] = useState<string>("all");
   const [q, setQ] = useState("");
   const [onlyAbove, setOnlyAbove] = useState(false);
-  const catalogue = useMemo(() => (data?.catalogue ?? []).filter((c) => (sup === "all" || c.supplierId === sup) && (!onlyAbove || c.aboveAgreed) && (!q.trim() || `${c.name} ${c.code} ${c.barcode}`.toLowerCase().includes(q.trim().toLowerCase()))), [data, sup, q, onlyAbove]);
+  const [allLines, setAllLines] = useState(false);
+  // Lines invoiced above the agreed price come first; a long catalogue starts with the top lines.
+  const catalogue = useMemo(() => (data?.catalogue ?? []).filter((c) => (sup === "all" || c.supplierId === sup) && (!onlyAbove || c.aboveAgreed) && (!q.trim() || `${c.name} ${c.code} ${c.barcode}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => Number(b.aboveAgreed) - Number(a.aboveAgreed)), [data, sup, q, onlyAbove]);
+  const filtered = sup !== "all" || onlyAbove || !!q.trim();
   const suppliers = data?.suppliers ?? [];
   const above = (data?.catalogue ?? []).filter((c) => c.aboveAgreed);
   return (
     <div className="space-y-6">
-      <PageHeader title={view === "suppliers" ? "Suppliers" : "Catalogue and prices"} question={view === "suppliers" ? "Who do we buy from, and on what terms?" : "What does each supplier sell us, and at what price?"} lead={`${propertyById[pid].name}. Fictional suppliers, addresses and prices. Simulated data.`} />
+      <PageHeader title={view === "suppliers" ? "Suppliers" : "Catalogue and prices"} question={view === "suppliers" ? "Who do we buy from, and on what terms?" : "What does each supplier sell us, and at what price?"} lead={`${propertyById[pid].name}. Simulated data.`} />
       {error ? <WidgetError>Suppliers could not load.</WidgetError> : !data ? <Skeleton className="h-64 w-full" /> : (
         <>
           <SummaryBar items={[
             { label: "Suppliers", value: suppliers.filter((s) => s.active).length, compare: { text: `${suppliers.filter((s) => !s.items).length ? `${suppliers.filter((s) => !s.items).length} without a catalogue` : "Each with its catalogue"}`, good: null } },
-            { label: "Catalogue lines", value: data.catalogue.length, compare: { text: `${new Set(data.catalogue.map((c) => c.ingredientId)).size} items, most with a second supplier`, good: null } },
-            { label: "Invoiced above agreed", value: above.length, tone: above.length ? "warn" : "pos", compare: { text: above.length ? "Last invoice price above the contract" : "Every last price within the contract", good: above.length ? false : true }, onClick: () => { setOnlyAbove(true); } },
+            { label: "Catalogue lines", value: data.catalogue.length, compare: { text: `${new Set(data.catalogue.map((c) => c.ingredientId)).size} items`, good: null } },
+            { label: "Invoiced above agreed", value: above.length, tone: above.length ? "warn" : "pos", compare: { text: above.length ? "Check with the supplier" : "Every last price within the contract", good: above.length ? false : true }, onClick: () => { setOnlyAbove(true); } },
             { label: "Open orders", value: suppliers.reduce((n, s) => n + s.openOrders, 0), compare: { text: `${money(suppliers.reduce((n, s) => n + s.openValue, 0))} before VAT`, good: null }, href: "/forecast?tab=approvals&queue=all" },
           ]} />
           {tabs}
@@ -141,7 +146,6 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                   </tbody>
                 </table>
               </TableWrap>
-              <Note className="px-6 py-4">Suppliers are kept per hotel: the same company can deliver to two hotels on different days, terms and prices, and a hotel can buy the same item from another supplier.</Note>
             </Panel>
           ) : (
             <Panel flush>
@@ -158,7 +162,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                   <table className="w-full min-w-[980px] text-table">
                     <thead><tr><Th>Item</Th><Th>Supplier</Th><Th>Pack</Th><Th align="right">Agreed price</Th><Th align="right">Last invoiced</Th><Th align="right">VAT</Th><Th><span className="sr-only">Prices</span></Th></tr></thead>
                     <tbody>
-                      {catalogue.map((c) => (
+                      {(filtered || allLines ? catalogue : catalogue.slice(0, LINES)).map((c) => (
                         <Fragment key={`${c.supplierId}|${c.ingredientId}`}>
                           <tr className={rowClass}>
                             <Td><span className="text-ink">{c.name}</span><span className="num block text-xs text-steel">{c.code} · {c.barcode}</span></Td>
@@ -175,7 +179,8 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                   </table>
                 </TableWrap>
               )}
-              <Note className="px-6 py-4">Agreed prices are per kg, litre or unit, before VAT. The barcode is on the supplier&rsquo;s pack, so a stock take can be counted by scanning.</Note>
+              {!filtered && catalogue.length > LINES && <div className="border-t border-hair px-5 py-3 sm:px-6"><button type="button" onClick={() => setAllLines((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allLines ? "Show less" : `Show all ${catalogue.length}`}</button></div>}
+              <Note className="px-6 py-4">Agreed prices, before VAT.</Note>
             </Panel>
           )}
         </>

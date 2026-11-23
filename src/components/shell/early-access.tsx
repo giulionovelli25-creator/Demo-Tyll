@@ -114,13 +114,13 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
     // The offer is one line at the top of the Overview, the first page a visitor sees.
     if (!offer) return null;
     return (
-      <div className="no-print mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-3">
+      <div className="no-print mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5">
         <Compass size={18} strokeWidth={1.6} className="shrink-0 text-graphite" aria-hidden />
-        <p className="min-w-[200px] flex-1 text-sm text-graphite"><span className="text-ink">New here?</span> Follow a {GUIDED_PATH.length} step guided path through what Tyll does today. It starts from a fresh copy of the demo.</p>
+        <p className="min-w-[160px] flex-1 text-sm text-ink">New here? Take a short tour.</p>
         <span className="flex items-center gap-1">
-          <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing tour, {PURCHASING_TOUR.length} steps</button>
-          <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photo tour, {PHOTO_TOUR.length} steps</button>
-          <Button size="sm" variant="primary" onClick={() => void startGuidedPath(true)}>Start guided path</Button>
+          <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing</button>
+          <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photos</button>
+          <Button size="sm" variant="primary" onClick={() => void startGuidedPath(true)}>Start the tour</Button>
           <button type="button" onClick={close} aria-label="Close the guided path offer" className="rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
         </span>
       </div>

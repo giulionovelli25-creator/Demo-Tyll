@@ -11,7 +11,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { MODULE_ICON, MODULE_TONE } from "@/components/theme";
 import { Drawer, EmptyState, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
 import { StripTrend } from "@/components/charts";
-import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, yearly, type LeakRow } from "@/lib/domain/trends";
+import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
 import { useDailyTotals, useDeliveryChecks, useUnexplained } from "@/lib/strip-data";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { outletById, propertyById } from "@/lib/data/catalog";
@@ -20,41 +20,13 @@ import { topAlerts } from "@/lib/domain/top-alerts";
 import { inBillsLedger, isEstimateFlag } from "@/lib/domain/detect";
 import { can, type ModuleId } from "@/lib/domain/access";
 import { useCtx, useInvestigations, useView } from "@/lib/hooks";
-import { DEMO_NOW_MIN, DEMO_TODAY, addDays, diffDays, fmtDate, fmtMoney, fmtPct, fmtTime, fxRate, pctChange, presetRange, sum } from "@/lib/util";
+import { DEMO_NOW_MIN, DEMO_TODAY, addDays, diffDays, fmtDate, fmtMoney, fmtPct, fxRate, pctChange, presetRange, sum } from "@/lib/util";
 
 
 type Tone = "neg" | "warn" | "pos" | "money" | undefined;
 const TONE: Record<string, string> = { neg: "text-neg", warn: "text-warn", pos: "text-pos", money: "text-money" };
 
-/** Each card's small picture: the shape behind its number. The line of text beside it says the same in words. */
-function Spark({ values }: { values: number[] }) {
-  const top = Math.max(...values, 1);
-  const low = Math.min(...values);
-  const span = top - low || 1;
-  const points = values.map((v, i) => `${(i / Math.max(values.length - 1, 1)) * 100},${26 - ((v - low) / span) * 22}`).join(" ");
-  return <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="h-5 w-full" aria-hidden><polyline points={points} fill="none" stroke="var(--color-accent-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" /></svg>;
-}
-
-function Bars({ values }: { values: number[] }) {
-  const top = Math.max(...values, 1);
-  return (
-    <div className="flex h-5 items-end gap-1" aria-hidden>
-      {values.map((v, i) => <span key={i} className={cn("flex-1 rounded-t-[3px]", i === values.length - 1 ? "bg-money" : "bg-money/30")} style={{ height: `${Math.max((v / top) * 100, 6)}%` }} />)}
-    </div>
-  );
-}
-
-function Split({ parts }: { parts: { n: number; className: string }[] }) {
-  return (
-    <div className="flex h-5 items-center" aria-hidden>
-      <div className="flex h-2 w-full gap-0.5">
-        {parts.filter((p) => p.n > 0).map((p, i) => <span key={i} className={cn("rounded-full", p.className)} style={{ flexGrow: p.n, flexBasis: 0 }} />)}
-      </div>
-    </div>
-  );
-}
-
-function Card({ module, title, number, tone, line, cta, href, picture, loading, action }: { module: ModuleId; title: string; number: ReactNode; tone?: Tone; line: ReactNode; cta: string; href: string; picture?: ReactNode; loading?: boolean; action?: ReactNode }) {
+function Card({ module, title, number, tone, line, cta, href, loading, action }: { module: ModuleId; title: string; number: ReactNode; tone?: Tone; line: ReactNode; cta: string; href: string; loading?: boolean; action?: ReactNode }) {
   const Icon = MODULE_ICON[module];
   return (
     <section aria-label={title} data-mod={MODULE_TONE[module]} className="relative flex min-w-0 items-center gap-3 rounded-panel border border-line bg-paper p-3 shadow-panel transition-shadow duration-200 ease-tyll hover:shadow-lift sm:flex-col sm:items-stretch sm:gap-0 sm:p-4">
@@ -65,8 +37,7 @@ function Card({ module, title, number, tone, line, cta, href, picture, loading, 
         ) : (
           <>
             <p className={cn("num mt-0.5 whitespace-nowrap text-[24px] font-medium leading-tight tracking-[-0.02em] sm:mt-1.5 sm:text-[28px] xl:text-[25px]", tone ? TONE[tone] : "text-ink")}>{number}</p>
-            <p className="text-[13px] leading-snug text-graphite sm:mt-1 sm:min-h-[3.9em]">{line}</p>
-            {picture && <div className="mt-2 hidden sm:block">{picture}</div>}
+            <p className="text-[13px] leading-snug text-graphite sm:mt-1 sm:min-h-[2.6em]">{line}</p>
           </>
         )}
       </div>
@@ -127,12 +98,12 @@ function LedgerBars({ rows, lost, saved, money, before }: { rows: LeakRow[]; los
           </li>
         ))}
       </ul>
-      <Note>Saved is money recovered on closed cases, credits from suppliers, and any loss that ran below the daily pace of the 30 days before, which is an estimate. Drinks not billed are an estimate, and open flags count at their value until checked.</Note>
+      <Note>Saved: money recovered, supplier credits, and losses below the pace of the month before (an estimate).</Note>
     </div>
   );
 }
 
-const signed = (change: number | null) => (change === null ? "" : `${change >= 0 ? "up" : "down"} ${fmtPct(Math.abs(change))}`);
+const signed = (change: number | null) => (change === null ? "" : `${change >= 0 ? "up" : "down"} ${fmtPct(Math.abs(change), 0)}`);
 
 export function Home() {
   const { user, sel, money, propertyId } = useView();
@@ -215,28 +186,22 @@ export function Home() {
   const ordersMine = ordersWaiting.filter((r) => r.status === myQueue);
   const ordersOnWay = (orders ?? []).filter(awaitingDelivery);
   const ordersLate = ordersOnWay.filter((r) => orderStage(r) === "late");
-  const STEP_WHO: Record<string, string> = { purchasing: "Purchasing", accounting: "Accounting", fnb: "the F&B director", manager: "the general manager" };
-  // The step most of them wait at, named once: one short sentence, the same in every language.
-  const waitingMost = Object.entries(STEP_WHO).map(([st, who]) => [who, ordersWaiting.filter((r) => r.status === st).length] as const).sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
   const items = plan?.items ?? [];
   // Predictions: what Tyll's model says to buy to month end, and when each part is due (the Predictions card).
   const toOrder = items.filter((i) => i.orderQty > 0);
   const nextDate = toOrder.map((i) => i.orderBy ?? "").filter(Boolean).sort()[0];
-  const dueToday = sum(toOrder.filter((i) => i.orderBy === DEMO_TODAY), (i) => i.cost);
-  const dueWeek = sum(toOrder.filter((i) => i.orderBy && i.orderBy > DEMO_TODAY && i.orderBy <= addDays(DEMO_TODAY, 7)), (i) => i.cost);
-  const dueLater = sum(toOrder, (i) => i.cost) - dueToday - dueWeek;
+  const held = autoOrder?.run ? autoOrder.orders.filter((r) => r.auto?.decision === "held").length : 0;
   const local = (n: number) => fmtMoney(n, propertyById[plan?.propertyId ?? "lis"].currency, { compact: true });
   const critical = items.filter((i) => i.health === "critical");
   const low = items.filter((i) => i.health === "low");
   const net = week.now.net;
-  const profit = week.now.operatingProfit;
   const place = sel.outletIds.length === 1 ? outletById[sel.outletIds[0]].name : propertyId ? propertyById[propertyId].name : "All hotels";
   const top = topAlerts(open);
   const greeting = DEMO_NOW_MIN < 720 ? "Good morning" : DEMO_NOW_MIN < 1020 ? "Good afternoon" : "Good evening";
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`${greeting}, ${user.name.split(" ")[0]}`} question={top.length ? `${top.length === 1 ? "One thing needs" : `${top.length} things need`} you today.` : "Nothing needs you right now."} lead={`${place}. Updated ${fmtTime(DEMO_NOW_MIN)}, simulated data.`}>
+      <PageHeader title={`${greeting}, ${user.name.split(" ")[0]}`} lead={`${place}. Simulated data.`}>
         <button type="button" onClick={() => setBrief(true)} className={cn(linkButton("secondary"), "max-sm:hidden")}><Sunrise size={16} aria-hidden /> Morning brief</button>
       </PageHeader>
 
@@ -248,8 +213,8 @@ export function Home() {
         <section aria-label="Money lost and saved, last 30 days" className="min-w-0 rounded-panel border border-line bg-paper shadow-panel lg:col-span-2">
           <div className="grid grid-cols-2 gap-2 px-3 pb-3 pt-4 sm:gap-4 sm:px-4 sm:pt-5">
             {([
-              { id: "lost" as const, label: "Money lost, last 30 days", value: money(ledger.lost), tone: "text-ink", note: `Since ${fmtDate(ledger.from)}, six kinds of loss, some of them estimates` },
-              { id: "saved" as const, label: "Money saved, last 30 days", value: money(ledger.saved), tone: "text-pos", note: `${fmtPct(ledger.share)} of what was lost` },
+              { id: "lost" as const, label: "Money lost, last 30 days", value: money(ledger.lost), tone: "text-ink", note: "Includes estimates" },
+              { id: "saved" as const, label: "Money saved, last 30 days", value: money(ledger.saved), tone: "text-pos", note: `${fmtPct(ledger.share, 0)} of the loss` },
             ]).map((b, i) => (
               <button key={b.id} type="button" onClick={() => setBreakdown(b.id)} aria-haspopup="dialog"
                 className={cn("group min-w-0 rounded-[var(--radius-control)] px-2 py-2 text-start transition-colors duration-150 hover:bg-cloud sm:px-3", i === 1 && "relative before:absolute before:-start-1 before:top-2 before:bottom-2 before:border-s before:border-hair sm:before:-start-2")}>
@@ -270,7 +235,7 @@ export function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="today-title" className="flex min-w-0 flex-col rounded-panel border border-line bg-paper shadow-panel">
+        <section aria-labelledby="today-title" className="order-first flex min-w-0 flex-col rounded-panel lg:order-none border border-line bg-paper shadow-panel">
           <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-5">
             <h2 id="today-title" className="text-[17px] font-medium text-ink">Needs you today</h2>
             <Link href="/alerts" prefetch={false} className={textLink}>All alerts</Link>
@@ -299,45 +264,43 @@ export function Home() {
       {/* Four cards, each one thing to act on, in plain words. Revenue reporting stays on Revenue and Reports. */}
       <div data-tour="kpis" className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
         <Card
-          module="stock" title="Stock levels" picture={<Split parts={[{ n: critical.length, className: "bg-neg" }, { n: low.length, className: "bg-warn" }, { n: items.length - critical.length - low.length, className: "bg-pos" }]} />} number={critical.length ? `${critical.length} critical` : "Nothing urgent"} tone={critical.length ? "neg" : "pos"} loading={!plan && loading}
-          line={critical.length ? `${critical.length === 1 ? "Runs" : "Run"} out before a later order could arrive${critical.every((i) => i.nextQty === 0 && i.incoming > 0) ? ", already on order" : ""}. ${low.length} more low.` : `${low.length} low and ${items.length - low.length} fine.`}
+          module="stock" title="Stock levels" number={critical.length ? `${critical.length} critical` : "Nothing urgent"} tone={critical.length ? "neg" : "pos"} loading={!plan && loading}
+          line={critical.length ? `${critical.every((i) => i.nextQty === 0 && i.incoming > 0) ? "Already on order. " : ""}${low.length} more running low` : `${low.length} running low`}
           cta="Check stock" href="/stock"
           action={plan && can(user, "purchase.create") && orderable([...critical, ...low]).length ? <OrderNowButton items={[...critical, ...low]} propertyId={plan.propertyId} variant="primary" size="md" /> : undefined}
         />
         <Card
-          module="drinks" title="Drinks not billed" picture={<Bars values={pourDaily.slice(-7).map((d) => d.value)} />} number={money(lostWeek.drinks, { compact: true })}
-          line={`Poured but not billed in the last 7 days, ${versus(lostWeek.drinks, lostWeek.drinksBefore, "down").text.toLowerCase()}. An estimate.`}
+          module="drinks" title="Drinks not billed" number={money(lostWeek.drinks, { compact: true })}
+          line={`Last 7 days${signed(pctChange(lostWeek.drinks, lostWeek.drinksBefore)) ? `, ${signed(pctChange(lostWeek.drinks, lostWeek.drinksBefore))}` : ""}. Estimate.`}
           cta="See over pouring" href="/drinks"
         />
         <Card
-          module="forecast" title="Predictions" picture={<Split parts={[{ n: dueToday, className: "bg-money" }, { n: dueWeek, className: "bg-money/50" }, { n: dueLater, className: "bg-money/20" }]} />} number={local(sum(toOrder, (i) => i.cost))} loading={!plan && loading}
-          line={autoOrder?.run && autoOrder.orders.length
-            ? `Ordered automatically at ${autoOrder.run.time}: ${autoOrder.orders.length} ${autoOrder.orders.length === 1 ? "order" : "orders"}, ${local(sum(autoOrder.orders, (r) => sum(r.lines, (l) => l.qty * l.unitPrice)))}. ${autoOrder.orders.filter((r) => r.auto?.decision === "held").length} waiting for approval.`
-            : `Buying planned to ${plan ? fmtDate(plan.period.to) : "month end"}: ${toOrder.length} items.${nextDate ? ` Next order ${nextDate === DEMO_TODAY ? "today" : fmtDate(nextDate, true)}.` : ""}`}
-          cta={autoOrder?.run && autoOrder.orders.length ? "See automatic orders" : "See what to order"} href={autoOrder?.run && autoOrder.orders.length ? "/forecast?tab=auto" : "/forecast"}
+          module="forecast" title="Predictions" number={local(sum(toOrder, (i) => i.cost))} loading={!plan && loading}
+          line={[`To buy by ${plan ? fmtDate(plan.period.to) : "month end"}`, held ? `${held} automatic ${held === 1 ? "order" : "orders"} to approve` : nextDate ? `Next order ${nextDate === DEMO_TODAY ? "today" : fmtDate(nextDate, true)}` : ""].filter(Boolean).join(". ")}
+          cta={held ? "See automatic orders" : "See what to order"} href={held ? "/forecast?tab=auto" : "/forecast"}
         />
         <Card
-          module="forecast" title="Orders" picture={<Split parts={[{ n: ordersMine.length, className: "bg-money" }, { n: ordersWaiting.length - ordersMine.length, className: "bg-money/50" }, { n: ordersOnWay.length, className: "bg-money/20" }]} />}
+          module="forecast" title="Orders"
           number={ordersMine.length ? `${ordersMine.length} to approve` : `${ordersWaiting.length} waiting`} tone={ordersMine.length ? "warn" : undefined} loading={!orders}
-          line={`${ordersMine.length ? `Waiting for your approval, ${ordersWaiting.length} in all.` : ordersWaiting.length ? `None at your step; most wait for ${waitingMost}.` : "Nothing waiting for approval."} ${ordersOnWay.length} on the way${ordersLate.length ? `, ${ordersLate.length} late` : ""}.`}
+          line={`${ordersOnWay.length} on the way${ordersLate.length ? `, ${ordersLate.length} late` : ""}`}
           cta={approves && ordersMine.length ? "Review orders" : "See orders"} href={`/forecast?tab=approvals${approves && myQueue ? `&queue=${myQueue}` : ""}`}
         />
         {featureOn("overviewRevenue") ? (
         <Card
-          module="money" title="Revenue" picture={<Spark values={dailyRevenue.slice(-7).map((d) => d.value)} />} number={money(net, { compact: true })}
-          line={`Last 7 days, ${signed(pctChange(net, week.before.net))}. ${money(profit ?? week.now.grossProfit, { compact: true })} ${profit !== null ? "profit, estimate" : "gross profit"}.`}
+          module="money" title="Revenue" number={money(net, { compact: true })}
+          line={`Last 7 days, ${signed(pctChange(net, week.before.net))}`}
           cta="See revenue" href="/money"
         />
         ) : (
         <Card
-          module="stock" title="Supplier invoices" picture={<Bars values={checks.perDay.slice(-7).map((d) => d.value ?? 0)} />} number={`${money(checks.toQuery, { compact: true })} to query`} tone={checks.toQuery > 0 ? "warn" : "pos"}
-          line={checks.toQueryCount ? `Invoiced for goods not delivered or above the agreed price, on ${checks.toQueryCount} ${checks.toQueryCount === 1 ? "delivery" : "deliveries"}. Not yet credited.` : "Every invoice matches what arrived."}
+          module="stock" title="Supplier invoices" number={`${money(checks.toQuery, { compact: true })} to query`} tone={checks.toQuery > 0 ? "warn" : "pos"}
+          line={checks.toQueryCount ? `Overcharged on ${checks.toQueryCount} ${checks.toQueryCount === 1 ? "delivery" : "deliveries"}` : "Every invoice matches what arrived."}
           cta="Check deliveries" href="/deliveries"
         />
         )}
       </div>
 
-      <Drawer open={breakdown === "lost" || breakdown === "saved"} onClose={() => setBreakdown(null)} title={breakdown === "saved" ? "Money saved, last 30 days" : "Money lost, last 30 days"} description={`Since ${fmtDate(ledger.from)}, by kind of loss. ${money(yearly(ledger.lost))} lost and ${money(yearly(ledger.saved))} saved a year at this rate, estimates. Simulated data.`}>
+      <Drawer open={breakdown === "lost" || breakdown === "saved"} onClose={() => setBreakdown(null)} title={breakdown === "saved" ? "Money saved, last 30 days" : "Money lost, last 30 days"} description={`By kind of loss, since ${fmtDate(ledger.from)}.`}>
         <LedgerBars rows={breakdown === "saved" ? [...ledger.rows].sort((a, b) => b.saved - a.saved) : ledger.rows} lost={ledger.lost} saved={ledger.saved} money={money} before={ledger.before} />
         <button type="button" onClick={() => setBreakdown("value")} className="mt-4 flex w-full items-baseline justify-between gap-3 rounded-[var(--radius-control)] border border-line px-4 py-3 text-start text-sm transition-colors duration-150 hover:bg-cloud">
           <span><span className="block font-medium text-ink">Tyll value this year</span><span className="text-xs text-graphite">Losses stopped, less over-ordering and {value.hoursWeek} hours a week saved. Estimate.</span></span>

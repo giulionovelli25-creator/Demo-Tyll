@@ -82,7 +82,7 @@ export function MissingDrinks() {
         </div>
       )}
       <div className="space-y-2 border-t border-hair px-4 py-3 sm:px-6">
-        <Note>A difference can have several explanations, such as complimentary drinks, waste not logged or a late delivery. Check before concluding. Simulated data.</Note>
+        <Note>Possible causes: complimentary drinks, waste not logged, a late delivery. Simulated data.</Note>
         <p><Link href="/stock?tab=where" className={textLink}>See all missing stock</Link></p>
       </div>
     </>

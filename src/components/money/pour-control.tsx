@@ -125,13 +125,12 @@ export function PatternDetail({ flag }: { flag: PourFlag }) {
   const team = flag.team;
   const named = team?.people.some((p) => p.name);
   const roles = team ? Object.entries(team.people.reduce<Record<string, number>>((m, p) => ({ ...m, [p.role]: (m[p.role] ?? 0) + 1 }), {})) : [];
-  const regulars = team ? team.people.filter((p) => p.shifts >= Math.max(2, team.shifts - 1)).length : 0;
   return (
     <div className="grid gap-4 rounded-[var(--radius-control)] bg-cloud p-4 text-[13px] lg:grid-cols-3">
       {team && (
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 font-medium text-ink"><Users size={15} aria-hidden /> Team on this shift</p>
-          <p className="mt-1 text-graphite">{fmtNum(team.perShift, team.perShift % 1 ? 1 : 0)} {team.perShift === 1 ? "person" : "people"} on a typical {DAY[flag.weekday]} {SHIFT_WORD[flag.shift]}, {team.people.length} different people over the last {team.shifts} weeks. {regulars ? `${regulars} on most of them.` : "Nobody on most of them."}</p>
+          <p className="mt-1 text-graphite">{`${fmtNum(team.perShift, team.perShift % 1 ? 1 : 0)} on a typical shift, ${team.people.length} different people in ${team.shifts} weeks.`}</p>
           <p className="mt-1 text-steel">{roles.map(([r, n]) => `${n} ${ROLE_WORD[r]?.toLowerCase() ?? r}${n === 1 ? "" : "s"}`).join(", ")}</p>
           {named && (
             names ? (
@@ -148,7 +147,7 @@ export function PatternDetail({ flag }: { flag: PourFlag }) {
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-medium text-ink"><Lightbulb size={15} aria-hidden /> Possible reasons</p>
             <ul className="mt-1 list-disc space-y-1 ps-4 text-graphite">{flag.reasons.likely.map((r) => <li key={r}>{r}</li>)}</ul>
-            <p className="mt-1 text-xs text-steel">Worked out from the figures by fixed rules. To check, not proven.</p>
+            <p className="mt-1 text-xs text-steel">To check, not proven.</p>
           </div>
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-medium text-ink"><ListChecks size={15} aria-hidden /> How to help</p>
@@ -232,7 +231,7 @@ export function WhoWasOn() {
         {picked && <button type="button" onClick={() => setPerson(null)} className={textLink}>Show the costliest days again</button>}
       </div>
       <p className="px-4 pt-3 text-[13px] text-graphite sm:px-6">
-        {leader ? <><span className="font-medium text-ink">{leader.name}</span> stands out: {money(leader.avgOn)} not billed on an average shift they work, against {money(leader.avgOff)} when they are off. On {leader.inTop} of the 5 costliest days.</> : "Nobody stands out here: the differences between people are within what a changing rota produces by chance."}
+        {leader ? <><span className="font-medium text-ink">{leader.name}</span> stands out: {money(leader.avgOn)} not billed on an average shift they work, against {money(leader.avgOff)} when they are off.</> : "Nobody stands out: the differences are within chance."}
       </p>
       <figure className="px-2 pt-2 sm:px-4">
         <p className="px-2 text-xs text-steel">{pour.currency} not billed per day</p>
@@ -281,7 +280,7 @@ export function WhoWasOn() {
           </tbody>
         </table>
       </TableWrap>
-      <p className="px-4 py-3 text-xs text-steel sm:px-6">Rota simulated in this demo; a live version reads it from your scheduling system. Being on shift is not proof of who poured: someone who always works the busiest shifts can stand out for that alone. Use it to decide who to coach first, then confirm with a count on their next shift.</p>
+      <p className="px-4 py-3 text-xs text-steel sm:px-6">Rota simulated. Being on shift is not proof of who poured. Confirm with a count on their next shift.</p>
     </div>
   );
 }

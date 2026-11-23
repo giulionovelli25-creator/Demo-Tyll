@@ -15,6 +15,7 @@ import type { ParRow } from "@/lib/server/procurement";
 import type { PurchaseRequest } from "@/lib/types";
 import { fmtDate, fmtMoney, fmtNum, sum } from "@/lib/util";
 
+const TOP_UPS = 8;
 const qtyText = (n: number) => fmtNum(n, Math.abs(n % 1) < 1e-9 ? 0 : 1);
 
 function usePid() {
@@ -33,6 +34,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<{ orders: PurchaseRequest[]; warnings: string[] } | null>(null);
   const [showCovered, setShowCovered] = useState(false);
+  const [allIssue, setAllIssue] = useState(false);
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const below = rows.filter((r) => r.action === "order");
   // Items already covered by open orders need nothing; they are listed only on request.
@@ -59,20 +61,20 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Below minimum" question="What is below its minimum, and how much brings it back to the maximum?" lead="From par levels and stock on hand, less what is already on order. Simulated data." />
+      <PageHeader title="Below minimum" question="What is below its minimum, and how much brings it back to the maximum?" lead="Simulated data." />
       {error ? <WidgetError>To order could not load.</WidgetError> : !data ? <div className="space-y-4" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div> : (
         <>
           <SummaryBar
             items={[
               { label: "Below minimum", value: below.length, tone: below.length ? "warn" : "pos", compare: { text: coveredCount ? `${coveredCount} already covered by open orders` : below.length ? "Nothing on order for them yet" : "Every item is above its minimum", good: below.length ? null : true }, onClick: () => setShowCovered(true) },
               { label: "To order", value: money(sum(picked, (r) => qtyOf(r) * r.unitPrice)), tone: "money", compare: { text: `${picked.length} ${picked.length === 1 ? "item" : "items"} from ${new Set(picked.map((r) => r.supplierId)).size} ${new Set(picked.map((r) => r.supplierId)).size === 1 ? "supplier" : "suppliers"}, before VAT`, good: null } },
-              { label: "Outlet top-ups", value: issue.length, compare: { text: issue.length ? "From the main store, see below" : "Every outlet is above its minimum", good: issue.length ? null : true }, onClick: () => document.getElementById("top-ups")?.scrollIntoView({ block: "start", behavior: "smooth" }) },
+              { label: "Outlet top-ups", value: issue.length, compare: { text: issue.length ? "From the main store" : "Every outlet is above its minimum", good: issue.length ? null : true }, onClick: () => document.getElementById("top-ups")?.scrollIntoView({ block: "start", behavior: "smooth" }) },
             ]}
             action={data.mayCreate ? <Button variant="primary" onClick={create} disabled={busy || !picked.length}>{busy ? "Creating…" : !picked.length ? "Nothing to order" : `${picked.every((r) => r.inDraft) ? "Update" : "Create"} ${new Set(picked.map((r) => r.supplierId)).size === 1 ? "purchase order" : `${new Set(picked.map((r) => r.supplierId)).size} purchase orders`}`}</Button> : undefined}
           />
           {tabs}
-          <Panel title="Order from suppliers" description="Grouped by supplier, the way orders are placed. Quantities are in the supplier's packs; untick a line to leave it out." flush>
-            {coveredCount > 0 && <p className="px-5 pb-2 text-[13px] text-graphite sm:px-6">{coveredCount} more {coveredCount === 1 ? "item is" : "items are"} below the minimum but already covered by open orders. <button type="button" className="font-medium text-accent-ink underline-offset-4 hover:underline" onClick={() => setShowCovered(!showCovered)}>{showCovered ? "Hide them" : "Show them"}</button></p>}
+          <Panel title="Order from suppliers" description="Untick a line to leave it out." flush>
+            {coveredCount > 0 && <p className="px-5 pb-2 text-[13px] text-graphite sm:px-6">{`${coveredCount} more covered by open orders.`} <button type="button" className="font-medium text-accent-ink underline-offset-4 hover:underline" onClick={() => setShowCovered(!showCovered)}>{showCovered ? "Hide them" : "Show them"}</button></p>}
             {order.length === 0 ? <div className="p-6"><EmptyState title="Nothing to order">{coveredCount ? "Open orders cover every item below its minimum." : "Stock covers every par level in the main store."}</EmptyState></div> : (<>
               <ul className="md:hidden">
                 {groups.map((g) => (
@@ -128,16 +130,16 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
                 </table>
               </TableWrap>
             </>)}
-            <Note className="px-6 py-4">Prices are the agreed catalogue prices, before VAT. A supplier&rsquo;s minimum order and delivery days are checked when the drafts are made. Nothing goes to a supplier until a draft is approved and sent.</Note>
+            <Note className="px-6 py-4">Agreed prices, before VAT. Nothing is sent until a draft is approved.</Note>
           </Panel>
           <section id="top-ups" className="scroll-mt-24">
-            <Panel title="Top up outlets from the main store" description="Outlet working stock against each outlet's own par level, from the last count at close." flush>
+            <Panel title="Top up outlets from the main store" description="Issue before service, from each outlet's last count." flush>
               {issue.length === 0 ? <div className="p-6"><EmptyState title="No outlet needs a top-up">Every outlet is above its minimum at its last count.</EmptyState></div> : (
                 <TableWrap>
                   <table className="w-full min-w-[720px] text-table">
                     <thead><tr><Th>Outlet</Th><Th>Item</Th><Th align="right">At last count</Th><Th align="right">Min / max</Th><Th align="right">Issue</Th></tr></thead>
                     <tbody>
-                      {issue.map((r) => (
+                      {(allIssue ? issue : issue.slice(0, TOP_UPS)).map((r) => (
                         <tr key={`${r.location}|${r.ingredientId}`} className={rowClass}>
                           <Td>{r.locationName}</Td>
                           <Td className="text-ink">{r.name}</Td>
@@ -150,7 +152,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
                   </table>
                 </TableWrap>
               )}
-              <Note className="px-6 py-4">Issue these from the main store before service. The main store&rsquo;s own levels above decide what is bought.</Note>
+              {issue.length > TOP_UPS && <div className="border-t border-hair px-5 py-3 sm:px-6"><button type="button" onClick={() => setAllIssue((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allIssue ? "Show less" : `Show all ${issue.length}`}</button></div>}
             </Panel>
           </section>
         </>
@@ -209,14 +211,14 @@ export function ParLevels({ tabs }: { tabs?: ReactNode }) {
   };
   return (
     <div className="space-y-6">
-      <PageHeader title="Par levels" question="How much of each item should each location keep?" lead="Minimum and maximum per item and location. Below the minimum, an item goes to To order with the quantity back to the maximum. Simulated data." />
+      <PageHeader title="Par levels" question="How much of each item should each location keep?" lead="Below the minimum, an item goes to To order. Simulated data." />
       {error ? <WidgetError>Par levels could not load.</WidgetError> : !data ? <Skeleton className="h-64 w-full" /> : (
         <>
           <SummaryBar
             items={[
               { label: "Items with a par level", value: rows.filter((r) => r.location === where).length, compare: { text: locations.find(([id]) => id === where)?.[1] ?? "", good: null } },
               { label: "Below minimum", value: rows.filter((r) => r.location === where && r.below).length, tone: rows.some((r) => r.location === where && r.below) ? "warn" : "pos", compare: { text: "Listed in To order", good: null }, onClick: () => setOnlyBelow(true) },
-              { label: "Set by hand", value: rows.filter((r) => r.location === where && r.source === "set").length, compare: { text: `${rows.filter((r) => r.location === where && r.source === "suggested").length} from the prediction's suggestion`, good: null } },
+              { label: "Set by hand", value: rows.filter((r) => r.location === where && r.source === "set").length, compare: { text: `${rows.filter((r) => r.location === where && r.source === "suggested").length} from the suggestion`, good: null } },
             ]}
             action={data.mayEdit ? <Button disabled={busy || !shown.length} onClick={() => { if (window.confirm(`Replace the levels of these ${shown.length} items with the suggested ones?`)) applyAll(); }}>Use suggested levels for these {shown.length}</Button> : undefined}
           />
@@ -254,7 +256,7 @@ export function ParLevels({ tabs }: { tabs?: ReactNode }) {
                 </table>
               </TableWrap>
             )}
-            <Note className="px-6 py-4">The suggestion comes from the prediction: average daily use over four weeks, times the supplier&rsquo;s lead time plus one day of safety for the minimum, plus one delivery cycle for the maximum. Outlets: one day of use, topped up to two and a half. Par levels work on their own; the suggestion changes nothing until someone uses it.</Note>
+            <details className="px-6 py-4"><summary className="cursor-pointer text-xs font-medium text-graphite">How this is worked out</summary><Note className="mt-2">The suggestion comes from the prediction: average daily use over four weeks, times the supplier&rsquo;s lead time plus one day of safety for the minimum, plus one delivery cycle for the maximum. Outlets: one day of use, topped up to two and a half. Par levels work on their own; the suggestion changes nothing until someone uses it.</Note></details>
           </Panel>
         </>
       )}

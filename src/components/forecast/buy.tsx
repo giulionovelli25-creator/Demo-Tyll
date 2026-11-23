@@ -117,7 +117,7 @@ function OutletBuy() {
       )}
 
       {draft.step === 2 && (
-        <Panel title="Expected demand" description="Tyll starts from bookings, occupancy and the same weekdays in the last four weeks. Change any figure you know better.">
+        <Panel title="Expected demand" description="Change any figure you know better.">
           {!plan || !values || !sources ? <EmptyState title={error ?? "Working out the forecast"} /> : (
             <div className="space-y-5">
               <DemandInputs baseline={plan.baseline} values={values} sources={sources} onChange={(patch) => update({ assumptions: { ...draft.assumptions, ...patch }, picks: {} })} />
@@ -164,7 +164,7 @@ function OutletBuy() {
                 <Button variant="primary" disabled={busy} onClick={() => create(true)}>Send to Purchasing</Button>
                 <Button disabled={busy} onClick={() => create(false)}>Save draft</Button>
               </div>
-              <Note>Send to Purchasing starts the approval. Save draft keeps it to yourself. Stock rises only when the delivery is recorded; nothing goes to a supplier from this demo.</Note>
+              <Note>In this demo nothing is sent to a supplier.</Note>
             </div>
           </Panel>
         </>
@@ -286,7 +286,7 @@ function EventBuy({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" onClick={() => router.push(`/events?tab=events&event=${eventId}&step=3`)}><ArrowLeft size={15} /> Back to the event</Button>
-      <Panel title="What to buy for this event" description="The event's ingredients, less stock already issued to it, after the outlets' own forecast use of the shared storeroom." flush>
+      <Panel title="What to buy for this event" description="Less stock already issued to the event." flush>
         {!data ? <div className="px-6 pb-6"><EmptyState title={error ?? "Working out the event's needs"} /></div> : lines.length === 0 ? <div className="px-6 pb-6"><EmptyState title="Nothing to buy">Stock covers this event.</EmptyState></div> : (
           <ul className="divide-y divide-hair border-t border-hair">
             {lines.map((x) => <BuyRow key={x.l.ingredientId} x={x} money={money} open={open === x.l.ingredientId} onOpen={() => setOpen(open === x.l.ingredientId ? null : x.l.ingredientId)} onPick={(p) => setPicks({ ...picks, [x.l.ingredientId]: { ...picks[x.l.ingredientId], selected: picks[x.l.ingredientId]?.selected ?? x.selected, ...p } })} />)}
@@ -300,7 +300,8 @@ function EventBuy({ eventId }: { eventId: string }) {
           <p className="text-sm text-graphite"><span className="num text-[22px] text-ink">{money(chosen.reduce((t, x) => t + x.qty * x.quote.unitPrice, 0))}</span><span className="ms-2">for {chosen.length} item{chosen.length === 1 ? "" : "s"}</span></p>
           <TextArea className="mt-3" label="Comment for purchasing" value={comment} onChange={(e) => setComment(e.target.value)} />
           <div className="mt-3 flex flex-wrap gap-2"><Button variant="primary" disabled={busy} onClick={() => create(true)}>Send to Purchasing</Button><Button disabled={busy} onClick={() => create(false)}>Save draft</Button></div>
-          <Note className="mt-3">Stock rises only when the delivery is received. Nothing is sent to a supplier from this demo.</Note>
+          <Note className="mt-3">In this demo nothing is sent to a supplier.</Note>
+
         </Panel>
       )}
     </div>

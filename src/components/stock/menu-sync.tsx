@@ -53,7 +53,7 @@ export function MenuSyncLine({ menu, onNewDishes }: { menu: MenuOut; onNewDishes
 export function NewDishes({ menu, onPhoto, unit }: { menu: MenuOut; onPhoto?: (posId: string) => void; unit?: (g: string) => number }) {
   if (!menu.newDishes.length) return null;
   return (
-    <Panel title="New dishes" description="From Simphony or a menu photo. Each is costed at a standard share of its price until its recipe is confirmed. Check the suggested recipe, change what is different, and confirm, or photograph the recipe card." >
+    <Panel title="New dishes" description="Standard cost until the recipe is confirmed." >
       <div id="new-dishes" className="scroll-mt-24 space-y-4">
         {menu.newDishes.map((d) => <NewDish key={d.posId} d={d} mayConfirm={menu.mayConfirm} onPhoto={onPhoto} unit={unit} />)}
       </div>
@@ -136,7 +136,7 @@ function NewDish({ d, mayConfirm, onPhoto, unit = (g: string) => ingredientCostA
 /** Modifier rules, and what last night's modifiers from the till did to the recipe. */
 export function Modifiers({ menu }: { menu: MenuOut }) {
   return (
-    <Panel title="Modifiers" description="What a modifier rung on the till does to the recipe, so stock use follows what was served.">
+    <Panel title="Modifiers" description="How a till modifier changes the recipe.">
       <ul className="space-y-1 text-sm">
         {menu.modifiers.map((m) => <li key={m.id}><span className="font-medium text-ink">{m.name}</span><span className="text-graphite">: {m.effect.toLowerCase()} ({m.ingredients.map((g) => ingredientById[g].name).join(", ")})</span></li>)}
       </ul>

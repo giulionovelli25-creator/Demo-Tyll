@@ -38,11 +38,11 @@ type Tab = "flags" | "mistakes" | "pour" | "outlets" | "orders" | "rooms" | "tip
 const SUB_PAGE: Partial<Record<Tab, string>> = { orders: "All transactions", rooms: "Room charge check", tips: "Tips (preview)", cash: "Cash on hand against cash sales", waiters: "Drinks per guest by waiter", till: "Till rule check", covers: "Booked against billed covers", guests: "Hotel guests against outlet charges" };
 const SUB_QUESTION: Partial<Record<Tab, [question: string, lead: string]>> = {
   cash: ["Does the cash in the drawer match the cash the till took?", "Per outlet and shift. Simulated data."],
-  waiters: ["Who needs coaching, and where are drinks going missing?", "Each waiter against colleagues at the same outlet on the same shift, so a busy night counts for no one. A low figure is a prompt to coach, not proof. Simulated data."],
-  till: ["Did the till charge what was served?", "Bills reopened after payment, cheaper items rung up, open items and prices set by hand, and items rung twice. A flag is a prompt to check, not proof. Simulated data."],
-  covers: ["Did every seated table get a bill?", "Each booking the host marked seated in the reservation book, matched with the bills at its table, per outlet and service. A table with no bill is a prompt to check, not proof. Simulated data."],
-  guests: ["Are in-house guests' meals being charged?", "Each room the breakfast host ticked in against its rate in the PMS and the breakfast bills, and each outlet's sales against the guests in house. Guests whose rate includes breakfast are never flagged. A flag is a prompt to check, not proof. Simulated data."],
-  rooms: ["Did every room charge reach the guest's bill?", "Each bill signed to a room, and each minibar, spa and laundry charge, matched with the guest folio in the PMS. A difference is a prompt to check, not proof. Simulated data."],
+  waiters: ["Who needs coaching, and where are drinks going missing?", "A low figure is a prompt to coach, not proof. Simulated data."],
+  till: ["Did the till charge what was served?", "A flag is a prompt to check, not proof. Simulated data."],
+  covers: ["Did every seated table get a bill?", "A table with no bill is a prompt to check, not proof. Simulated data."],
+  guests: ["Are in-house guests' meals being charged?", "A flag is a prompt to check, not proof. Simulated data."],
+  rooms: ["Did every room charge reach the guest's bill?", "A difference is a prompt to check, not proof. Simulated data."],
 };
 const RevenueProfitChart = dynamic(() => import("@/components/home/chart").then((m) => m.RevenueProfitChart), { ssr: false, loading: () => <div className="h-[264px] animate-pulse rounded-[var(--radius-control)] bg-mist" /> });
 
@@ -92,6 +92,7 @@ export default function MoneyPage() {
   const best = [...weekOutlets].sort((x, y) => y.now.net - x.now.net)[0];
   const weakest = [...weekOutlets].filter((o) => o.before.net > 0).sort((x, y) => x.now.net / x.before.net - y.now.net / y.before.net)[0];
   const changeWords = (o: (typeof weekOutlets)[number]) => versus(o.now.net, o.before.net, "up", "the week before").text.toLowerCase();
+  const [mealOpen, setMealOpen] = useState(false);
   const openOutlets = () => document.getElementById("outlets")?.scrollIntoView({ block: "start", behavior: "smooth" });
 
   // Pour Control moved to Drinks control. Old links still land in the right place.
@@ -115,14 +116,14 @@ export default function MoneyPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={tab === "outlets" ? "Outlet performance" : onFlags ? "Flagged transactions" : "Revenue"} question={onFlags ? "Where is money going missing, and what came back?" : tab === "outlets" ? "Which outlets are doing better or worse?" : "How much did we make?"} lead={onFlags ? "Voids, refunds, discounts, items removed from bills, bills changed at the till and room charges that broke a rule. A flag is a prompt to check, not a finding. Simulated data." : "Last 7 days against the 7 before. Profit is an estimate. Simulated data."} />
+      <PageHeader title={tab === "outlets" ? "Outlet performance" : onFlags ? "Flagged transactions" : "Revenue"} question={onFlags ? "Where is money going missing, and what came back?" : tab === "outlets" ? "Which outlets are doing better or worse?" : "How much did we make?"} lead={onFlags ? "A flag is a prompt to check, not a finding. Simulated data." : "Last 7 days against the 7 before. Profit is an estimate. Simulated data."} />
       {onFlags ? (
         <SummaryBar
           items={[
             { label: "Open flags", value: flags.length, tone: flags.length ? "warn" : "pos", compare: { text: `${pastDeadline} past their deadline`, good: pastDeadline ? false : true }, href: "/money?tab=flags&status=open#cases" },
-            { label: "Value at risk", value: money(flagValue, { compact: true }), tone: "money", compare: { text: flagEstimate > 0 ? `Open flags, until checked. ${money(flagEstimate, { compact: true })} of it estimates` : "Open flags, until checked", good: null }, href: "/money?tab=flags&status=open#cases" },
+            { label: "Value at risk", value: money(flagValue, { compact: true }), tone: "money", compare: { text: flagEstimate > 0 ? `${money(flagEstimate, { compact: true })} of it estimates` : "Until checked", good: null }, href: "/money?tab=flags&status=open#cases" },
             { label: "Confirmed losses", value: money(sum(inSel.filter((i) => i.status === "closed"), (i) => i.confirmedLoss * fxRate(propertyById[i.propertyId].currency, sel.currency)), { compact: true }), compare: { text: `All time. ${inSel.filter((i) => i.status === "closed" && i.outcome === "legitimate").length} of ${inSel.filter((i) => i.status === "closed").length} closed were legitimate`, good: null }, href: "/money?tab=flags&status=closed&outcome=confirmed_loss#cases" },
-            { label: "Recovered", value: money(sum(inSel.filter((i) => i.status === "closed"), (i) => i.recovered * fxRate(propertyById[i.propertyId].currency, sel.currency)), { compact: true }), tone: "pos", compare: { text: "All time, on closed cases", good: null }, href: "/money?tab=flags&status=closed&outcome=recovered#cases" },
+            { label: "Recovered", value: money(sum(inSel.filter((i) => i.status === "closed"), (i) => i.recovered * fxRate(propertyById[i.propertyId].currency, sel.currency)), { compact: true }), tone: "pos", compare: { text: "All time", good: null }, href: "/money?tab=flags&status=closed&outcome=recovered#cases" },
           ]}
           trend={<StripTrend goodWhen="down" title="Flagged value per day, last 30 days" points={flagDaily} format={(n) => money(n)} explain="The value of transactions that broke a rule, by the day they happened." series={[{ id: "count", label: "Flags raised", axis: "count", goodWhen: "down", format: (n) => `${Math.round(n)}`, points: byDay(dated, (i) => i.date, () => 1), explain: "How many transactions were flagged each day." }]} summary={`Value of flagged transactions by the day they happened. Open now ${money(flagValue)}.`} note="by the day it happened" />}
           action={<a href="#cases" className={linkButton("primary")}>Review {flags.length} flags</a>}
@@ -154,34 +155,34 @@ export default function MoneyPage() {
         <>
           {/* The cases and their follow up (formerly the Money Back List), then the rules and patterns behind them. */}
           <div id="cases" className="scroll-mt-24"><CaseList key={params.toString()} embedded /></div>
-          <Section id="revenue.flagged" forceOpen={tab === "mistakes"} title="What Tyll checks, by type and outlet" summary={`Rules for voids, refunds, removed items, till rules and room charges, with a worked example. ${flags.length} ${flags.length === 1 ? "flag" : "flags"} open.`}>
-            <Mistakes />
+          <Section id="revenue.flagged" forceOpen={tab === "mistakes"} title="What Tyll checks, by type and outlet" summary="The rules, flags by outlet and a worked example.">
+            <Mistakes onMealNoDrink={() => setMealOpen(true)} />
           </Section>
-          <div id="meal-no-drink" className="scroll-mt-24"><MealNoDrink /></div>
-          {can(user, "till.view") && <SectionLink href="/money?tab=till" title="Till rule check" summary="Bills reopened after payment, cheaper items rung up, open items and prices set by hand, and items rung twice." />}
-          <SectionLink href="/money?tab=cash" title="Cash on hand against cash sales" summary="Each outlet's drawer at the end of the shift against the bills paid in cash. Card payments are reconciled by the payment provider." />
-          <SectionLink href="/money?tab=rooms" title="Room charge check" summary="Each bill signed to a room against the guest folio: missing, a different amount, the wrong room or after check-out." />
-          {can(user, "guests.view") && <SectionLink href="/money?tab=guests" title="Hotel guests against outlet charges" summary="Each room ticked in at breakfast against its rate and the breakfast bills, and each outlet's sales against the guests in house." />}
+          <div id="meal-no-drink" className="scroll-mt-24"><MealNoDrink open={mealOpen} /></div>
+          {can(user, "till.view") && <SectionLink href="/money?tab=till" title="Till rule check" summary="Bills reopened, prices set by hand, items rung twice." />}
+          <SectionLink href="/money?tab=cash" title="Cash on hand against cash sales" summary="Each drawer against the bills paid in cash." />
+          <SectionLink href="/money?tab=rooms" title="Room charge check" summary="Each room charge against the guest folio." />
+          {can(user, "guests.view") && <SectionLink href="/money?tab=guests" title="Hotel guests against outlet charges" summary="Breakfasts and outlet sales against the guests in house." />}
         </>
       ) : (
         <>
-          <Section id="revenue.chart" title={`Revenue and ${monthC.now.operatingProfit !== null ? "estimated operating contribution" : "gross profit"}, last ${days.length} days`} summary={`${money(weekC.now.net, { compact: true })} revenue in the last 7 days, ${money(weekC.now.operatingProfit ?? weekC.now.grossProfit, { compact: true })} ${profitName.toLowerCase()}. ${fmtDate(DEMO_TODAY)} is today so far.`}>
+          <Section id="revenue.chart" title={`Revenue and ${monthC.now.operatingProfit !== null ? "estimated operating contribution" : "gross profit"}, last ${days.length} days`} summary={`Day by day. ${fmtDate(DEMO_TODAY)} is today so far.`}>
             <RevenueProfitChart points={points} format={(n) => money(n)} axisFormat={fmtShort} profitName={profitName} summary={`Revenue and ${profitName} per day for the last ${days.length} days, in euros.`} />
           </Section>
-          <div id="outlets" className="scroll-mt-24"><Section id="revenue.outlets" forceOpen={tab === "outlets"} title="Outlet performance" summary={outlets[0] ? `${outlets.length} ${outlets.length === 1 ? "outlet" : "outlets"}, ${fmtRange(sel.range)}. ${outletLabel(outlets[0].outletId)} leads with ${money(outlets[0].now.net, { compact: true })}.` : "No outlets in your selection"}>
+          <div id="outlets" className="scroll-mt-24"><Section id="revenue.outlets" forceOpen={tab === "outlets"} title="Outlet performance" summary={outlets[0] ? `${outletLabel(outlets[0].outletId)} leads with ${money(outlets[0].now.net, { compact: true })}.` : "No outlets in your selection"}>
             <Period />
             <OutletFinance />
           </Section></div>
-          {can(user, "covers.view") && <SectionLink href="/money?tab=covers" title="Booked against billed covers" summary="Each table seated from the reservation book against the bills at that table, per outlet and service." />}
-          {can(user, "waiters.view") && <SectionLink href="/money?tab=waiters" title="Drinks per guest by waiter" summary="Each waiter against colleagues on the same outlet and shift, with the tables that had food and no drink." />}
-          <SectionLink href="/money?tab=orders" title="All transactions" summary={`${fmtNum(t.orders)} transactions, ${fmtRange(sel.range)}. Filter by day and search.`} />
+          {can(user, "covers.view") && <SectionLink href="/money?tab=covers" title="Booked against billed covers" summary="Seated bookings against the bills." />}
+          {can(user, "waiters.view") && <SectionLink href="/money?tab=waiters" title="Drinks per guest by waiter" summary="Each waiter against colleagues on the same shift." />}
+          <SectionLink href="/money?tab=orders" title="All transactions" summary={`${fmtNum(t.orders)} transactions, ${fmtRange(sel.range)}.`} />
         </>
       )}
     </div>
   );
 }
 
-function Mistakes() {
+function Mistakes({ onMealNoDrink }: { onMealNoDrink: () => void }) {
   const router = useRouter();
   const { sel, money, currency, user } = useView();
   const ctx = useCtx();
@@ -218,7 +219,7 @@ function Mistakes() {
     { id: "duplicate", types: ["duplicate_ring"], text: <>The same item rung twice within {POLICY.duplicateSeconds} seconds, or {POLICY.quantityMin} or more of one item at more than {POLICY.quantityPerGuest} a guest.</> },
     { id: "seated", types: ["seated_no_bill"], text: <>Tables the host marked seated from a booking with no bill at that table, nor for the same party nearby. Valued at the outlet&rsquo;s spend per guest, an estimate.</> },
     { id: "breakfast", types: ["breakfast_not_charged"], text: <>Rooms ticked in at breakfast whose guests the room rate does not cover, with no breakfast charged to the room or paid at the table. Guests whose rate includes breakfast are never flagged.</> },
-    { id: "nodrink", types: [], text: <><span className="font-medium text-ink">Meal with no drink:</span> food bills for 2 or more guests with no drink billed. A chance to offer a drink, not a loss, and never by waiter name.{noDrink ? <> <a href="#meal-no-drink" className={textLink}>{noDrink.tables} in the last 7 days, about {money(noDrink.total)} possible</a></> : null}</> },
+    { id: "nodrink", types: [], text: <><span className="font-medium text-ink">Meal with no drink:</span> food bills for 2 or more guests with no drink billed. A chance to offer a drink, not a loss, and never by waiter name.{noDrink ? <> <a href="#meal-no-drink" onClick={onMealNoDrink} className={textLink}>{noDrink.tables} in the last 7 days, about {money(noDrink.total)} possible</a></> : null}</> },
     { id: "bought", types: ["bought_not_used"], text: <>Items bought over 30 days beyond what sales, recipes and logged waste account for: more than the last delivery, at least {Math.round(BOUGHT_USED_RULES.minShare * 100)}% of use, and {money(BOUGHT_USED_RULES.minValue)} beyond the last delivery, which is the amount at risk. An estimate until a count.</> },
   ];
   const ruleValue = (r: (typeof rules)[number]) => sum(byType.filter((t) => r.types.includes(t.type)), (t) => t.value);
@@ -238,7 +239,7 @@ function Mistakes() {
     <div className="space-y-6">
       {hero && canSeeOutlet(user, "lis-terrace") && (
         <Section id="flags.example" title="Worked example: a Coke removed after it was sent to the bar" summary="Tonight at Mercado. How one flag is found, step by step.">
-        <Panel title="Tonight at Mercado: an item removed after it was sent to the bar" description="A worked example of what Tyll looks for. The order below is in tonight's records." action={<Badge tone={hero.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[hero.status]}</Badge>}>
+        <Panel title="Tonight at Mercado: an item removed after it was sent to the bar" action={<Badge tone={hero.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[hero.status]}</Badge>}>
           <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {steps.map(([time, title, detail], i) => (
               <li key={time} className={cn("relative rounded-2xl border p-4", i === 2 ? "border-warn/40 bg-warn-soft" : "border-line")}>
@@ -249,7 +250,7 @@ function Mistakes() {
             ))}
           </ol>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-[70ch] text-sm text-graphite">Tyll flags that the Coke was removed after its ticket went to the bar. It does not conclude why. The investigation shows the evidence and what to check.</p>
+            <p className="max-w-[70ch] text-sm text-graphite">Tyll does not conclude why. The investigation shows the evidence and what to check.</p>
             <Button onClick={() => router.push(`/investigations/${HERO_EXCEPTION_ID}`)}>Open the investigation <ArrowRight size={15} /></Button>
           </div>
         </Panel>
@@ -257,7 +258,7 @@ function Mistakes() {
       )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <Panel title="Flagged by type" description="Value involved in the period. Choose a type to see its cases.">
+        <Panel title="Flagged by type" description="Choose a type to see its cases.">
           {byType.length === 0 ? <EmptyState title="Nothing flagged in this period" /> : (
             <>
               <BarList format={(n) => money(n)} rows={(allTypes ? byType : byType.slice(0, 5)).map((t) => ({ key: t.type, label: TYPE_LABEL[t.type], sub: `${t.n} case${t.n === 1 ? "" : "s"}`, value: t.value, onClick: () => router.push(`/money?tab=flags&type=${t.type}&status=all#cases`) }))} />
@@ -268,7 +269,7 @@ function Mistakes() {
         <Panel title="Flags per 1,000 orders, by outlet" description="So busy and quiet outlets compare fairly.">
           <BarList format={(n) => n.toFixed(1)} rows={[...rows].sort((a, b) => adjustmentRate(b.now) - adjustmentRate(a.now)).map((r) => ({ key: r.outletId, outletId: r.outletId, label: outletLabel(r.outletId), sub: `${r.now.adjustments} of ${fmtNum(r.now.orders)} orders`, value: adjustmentRate(r.now) }))} />
         </Panel>
-        <Panel title="What Tyll checks" description="Rules agreed with the hotel, those with the most flagged in this period first. A flag means a rule was met, nothing more.">
+        <Panel title="What Tyll checks" description="A flag means a rule was met, nothing more.">
           <ul className="space-y-3 text-sm text-graphite">
             {(allRules ? rulesShown : rulesShown.slice(0, 5)).map((r) => <li key={r.id}>{r.text}</li>)}
           </ul>
@@ -340,13 +341,13 @@ function Orders() {
       .sort((a, b) => b.o.openMin - a.o.openMin);
   }, [fetched, sel.outletIds, only, onlyChanged, q]);
   return (
-    <Panel title="Order history" description="The complete record of each order: created, items entered, tickets sent, changes, final bill and payment." flush>
+    <Panel title="Order history" description="Open an order to see its full record." flush>
       <div className="flex flex-wrap items-end gap-2 px-5 pb-4 sm:px-6">
         <Select label="Business date" hideLabel className="w-[170px]" value={day} onChange={(e) => { setDate(e.target.value); setShown(40); }}>
           {days.map((d) => <option key={d} value={d}>{fmtDate(d, true)}{d === DEMO_TODAY ? " (today)" : ""}</option>)}
         </Select>
         <label className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 text-sm">
-          <input type="checkbox" className="accent-[var(--color-accent)]" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} /> Only orders whose bill differs from the order
+          <input type="checkbox" className="accent-[var(--color-accent)]" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} /> Only bills that changed
         </label>
         <div className="relative ms-auto w-full sm:w-[260px]">
           <Search size={15} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-steel" aria-hidden />

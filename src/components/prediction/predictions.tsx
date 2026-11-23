@@ -263,7 +263,7 @@ export function Predictions({ tabs }: { tabs?: ReactNode } = {}) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Predictions" question="What do I need to order?" lead="Tyll's own forecasting model works out every quantity from sales history, bookings, events, hotel occupancy and current stock. No AI chooses a quantity. Simulated data." />
+      <PageHeader title="Predictions" question="What do I need to order?" lead="Simulated data." />
       {error ? <WidgetError>The stock prediction could not load.</WidgetError> : !plan ? (
         <div className="space-y-4" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div>
       ) : (
@@ -286,10 +286,9 @@ export function Predictions({ tabs }: { tabs?: ReactNode } = {}) {
           {tabs}
           {autoOrder?.settings.on && (
             <p className="rounded-panel border border-line bg-paper px-5 py-3 text-[13px] text-graphite shadow-panel sm:px-6">
-              <span className="font-medium text-ink">Automatic ordering is on.</span> Every morning at {autoOrder.settings.time} Tyll orders the items due that day or the next{autoOrder.orders.length ? `; this morning it placed ${autoOrder.orders.length} ${autoOrder.orders.length === 1 ? "order" : "orders"}, so they no longer show here` : ""}. Find them under Automatic ordering in the menu.
+              <span className="font-medium text-ink">Automatic ordering is on.</span> {autoOrder.orders.length ? `${autoOrder.orders.length} ${autoOrder.orders.length === 1 ? "order" : "orders"} placed at ${autoOrder.settings.time}; those items are not listed here.` : `Runs every morning at ${autoOrder.settings.time}.`} <Link prefetch={false} href="/forecast?tab=auto" className="font-medium text-accent-ink underline-offset-4 hover:underline">Open automatic ordering</Link>
             </p>
           )}
-          <DeliveriesAtRisk plan={plan} />
           <section id="order" className="scroll-mt-24">
             <Panel title={dueToday.length ? `Order today: ${dueToday.length} ${dueToday.length === 1 ? "item" : "items"}, ${local(sum(dueToday, (r) => r.nextCost))}` : "Order these first"} flush>
               {rows.length === 0 ? <div className="px-4 pb-6 sm:px-6"><EmptyState title="Nothing to order">Stock covers the month.</EmptyState></div> : (
@@ -304,8 +303,9 @@ export function Predictions({ tabs }: { tabs?: ReactNode } = {}) {
               <AllRecommended rows={rows} plan={plan} edit={mayBuild} />
             </Section></div>
           )}
+          <DeliveriesAtRisk plan={plan} />
           <Section id="predictions.how" title="How this is calculated" summary={`${plan.inputs.occupancy.nights ? `${fmtNum(plan.inputs.occupancy.minGuests)} to ${fmtNum(plan.inputs.occupancy.maxGuests)} in-house guests a night, ` : ""}${fmtNum(plan.inputs.covers)} forecast covers, ${plan.inputs.events.length} ${plan.inputs.events.length === 1 ? "event" : "events"}, last 4 weeks of usage. Confidence ${CONF[plan.inputs.confidence].word.toLowerCase()}.`}>
-            <p className="text-[13px] text-steel">Predicted use from hotel occupancy, forecast covers and events, plus a safe buffer of 2 days, less what you have and what is on the way. Simulated data. Build order puts food, drinks and inventory into one draft.</p>
+            <p className="text-[13px] text-steel">Tyll&rsquo;s own forecasting model works out every quantity: predicted use from sales history, bookings, events and hotel occupancy, plus a safe buffer of 2 days, less what you have and what is on the way. No AI chooses a quantity.</p>
             <Inputs plan={plan} />
             <Panel title="Monthly view" description="Where predicted use passes stock, the shelf is empty without a new order. The dashed line is the date to order by.">
               <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-graphite">

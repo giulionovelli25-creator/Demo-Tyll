@@ -161,8 +161,8 @@ export function BoughtUsed({ propertyId, tabs }: { propertyId: string; tabs?: Re
     <div className="space-y-6">
       <SummaryBar
         items={[
-          { label: "More bought than used", value: money(openValue), tone: openValue > 0 ? "warn" : "pos", compare: { text: !flagged.length ? "No item stands out" : allOpen ? "Open flags, beyond the last delivery, an estimate" : `Open flags, of ${money(data.summary.flaggedValue)} flagged. An estimate`, good: null }, onClick: () => focus("bought-check") },
-          { label: "Largest flagged gap", value: top ? itemWords(top.ingredientId) : "None", compare: { text: top ? `${q(top, top.excess)} beyond the last delivery, ${money(top.excessValue)}` : "Nothing flagged", good: null }, onClick: top ? () => setOpen(top.ingredientId) : undefined },
+          { label: "More bought than used", value: money(openValue), tone: openValue > 0 ? "warn" : "pos", compare: { text: !flagged.length ? "No item stands out" : allOpen ? "Open flags, an estimate" : `Open flags, of ${money(data.summary.flaggedValue)} flagged. An estimate`, good: null }, onClick: () => focus("bought-check") },
+          { label: "Largest flagged gap", value: top ? itemWords(top.ingredientId) : "None", compare: { text: top ? `${q(top, top.excess)}, ${money(top.excessValue)}, an estimate` : "Nothing flagged", good: null }, onClick: top ? () => setOpen(top.ingredientId) : undefined },
           { label: "Checked", value: `${data.summary.checkedFlagged} of ${flagged.length}`, compare: { text: !flagged.length ? "Nothing to check" : toCheckCount > 0 ? `${toCheckCount} ${toCheckCount === 1 ? "item" : "items"} to check` : awaitingCount > 0 ? `${awaitingCount} waiting for a manager` : "All checked by a manager", good: flagged.length ? toCheckCount + awaitingCount === 0 : null }, onClick: () => focus("bought-check") },
           { label: "Items compared", value: data.summary.checked, compare: { text: `${money(data.summary.boughtValue)} bought in 30 days`, good: null }, onClick: () => focus("bought-all") },
         ]}
@@ -178,10 +178,9 @@ export function BoughtUsed({ propertyId, tabs }: { propertyId: string; tabs?: Re
         ) : undefined}
       />
       {tabs}
-      <p className="px-1 text-[13px] text-steel">What came in from suppliers over the last 30 days against what the till sold, by recipe, and the waste logged. Deliveries arrive for the whole of {propertyById[propertyId].name}, so this covers all its outlets. No count is needed: stock still on the shelf is part of a gap until a count confirms it.</p>
 
       <div id="bought-check" className="scroll-mt-24" />
-      <Panel title="Items to check" description="Largest first. Count the item, then mark what you found. Everyone with access sees it." flush>
+      <Panel title="Items to check" description="Largest first. Count it, then mark what you found." flush>
         {toCheck.length === 0 ? <div className="px-6 pb-6"><EmptyState title="Nothing to check">No item was bought well beyond its use in the last 30 days.</EmptyState></div> : (
           <ul className="divide-y divide-hair border-t border-hair">
             {(showAll ? toCheck : toCheck.slice(0, TOP)).map((r) => {
@@ -190,8 +189,8 @@ export function BoughtUsed({ propertyId, tabs }: { propertyId: string; tabs?: Re
               return (
                 <li key={r.ingredientId} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
                   <button type="button" onClick={() => setOpen(r.ingredientId)} className="min-w-0 flex-1 text-start">
-                    <span className="block text-[15px] text-ink underline-offset-4 hover:underline">{itemWords(r.ingredientId)}: {q(r)} more bought than used, {q(r, r.excess)} beyond the last delivery</span>
-                    <span className="num mt-0.5 block text-xs text-steel">Bought {q(r, r.bought + r.movedIn)}, used {q(r, r.used)}, {pct(r.share)} of use</span>
+                    <span className="block text-[15px] text-ink underline-offset-4 hover:underline">{`${itemWords(r.ingredientId)}: ${q(r)} more bought than used`}</span>
+                    <span className="num mt-0.5 block text-xs text-steel">{`Bought ${q(r, r.bought + r.movedIn)}, used ${q(r, r.used)}, ${q(r, r.excess)} beyond the last delivery`}</span>
                   </button>
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
                     <span className="num text-[15px] font-medium text-ink">{money(r.excessValue)}<span className="block text-xs font-normal text-steel">estimate</span></span>
@@ -206,23 +205,23 @@ export function BoughtUsed({ propertyId, tabs }: { propertyId: string; tabs?: Re
         {toCheck.length > TOP && <div className="border-t border-hair px-6 py-3"><button type="button" className={textLink} onClick={() => setShowAll((v) => !v)}>{showAll ? "Show the five largest" : `Show all ${toCheck.length} flagged items`}</button></div>}
       </Panel>
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title="Largest gaps beyond the last delivery" description="At the price paid, an estimate. Grey items are below the rules, so not flagged. The kind filter applies to this chart." action={<Segmented label="Kind" size="sm" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "food", label: "Food" }, { value: "beverage", label: "Beverage" }]} />}>
+        <Panel title="Largest gaps beyond the last delivery" description="At the price paid, an estimate. Grey: not flagged." action={<Segmented label="Kind" size="sm" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "food", label: "Food" }, { value: "beverage", label: "Beverage" }]} />}>
           {bars.length === 0 ? <EmptyState title="Nothing bought beyond use">Every item was used about as fast as it came in.</EmptyState>
             : <BarList format={money} rows={bars.map((r) => ({ key: r.ingredientId, label: itemWords(r.ingredientId), sub: r.flagged ? `${q(r, r.excess)}, ${pct(r.share)} of use` : `Not flagged: ${notFlaggedWhy(r, data.rules, money).toLowerCase()}`, value: r.excessValue, muted: !r.flagged, onClick: () => setOpen(r.ingredientId) }))} />}
         </Panel>
-        <Panel title="When Tyll flags a gap" description="Rules agreed with the hotel. A flag is a prompt to count, not proof.">
-          <ul className="space-y-3 text-sm text-graphite">
+        <Section id="bought.rules" title="When Tyll flags a gap" summary="A flag is a prompt to count, not proof.">
+          <p className="text-sm text-graphite">{`What came in from suppliers over the last 30 days against what the till sold, by recipe, and the waste logged. Deliveries arrive for the whole of ${propertyById[propertyId].name}, so this covers all its outlets. No count is needed: stock still on the shelf is part of a gap until a count confirms it.`}</p>
+          <p className="text-sm font-medium text-ink">Rules agreed with the hotel</p>
+          <ul className="list-disc space-y-3 ps-4 text-sm text-graphite">
             <li>More came in than sales and logged waste account for, by more than the last delivery could leave on the shelf.</li>
             <li>The gap is at least {pct(data.rules.minShare)} of what was used, and the part beyond the last delivery is worth at least {money(data.rules.minValue)}. That part is the amount at risk.</li>
             <li>Moves between the hotel&rsquo;s own outlets are left out: the check covers the whole hotel.</li>
             <li>Using more than was bought is not flagged here. It means stock went down, and a count shows it.</li>
           </ul>
-        </Panel>
-      </div>
+        </Section>
 
       <div id="bought-all" className="scroll-mt-24" />
-      <Section id="bought.all" flush title={`All ${rows.length} items compared`} summary={`${rows.filter((r) => r.gap > 0).length} with more bought than used, ${rows.filter((r) => r.gap < 0).length} used more than bought. Largest gap first.`}>
+      <Section id="bought.all" flush title={`All ${rows.length} items compared`} summary={`${rows.filter((r) => r.gap > 0).length} with more bought than used, ${rows.filter((r) => r.gap < 0).length} used more than bought`}>
         <TableWrap>
           <table className="w-full min-w-[760px] text-table">
             <thead><tr><Th>Item</Th><Th align="right">Bought</Th><Th align="right">Used</Th><Th align="right">Gap</Th><Th align="right">Beyond last delivery</Th><Th>Status</Th></tr></thead>

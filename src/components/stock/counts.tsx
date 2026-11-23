@@ -63,7 +63,7 @@ export function Counts({ propertyId }: { propertyId: string }) {
     <div className="space-y-5">
       <CountReview propertyId={propertyId} />
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
-        <Panel title="Today's spot checks" description="Five priority items each day. Count first: the expected quantity is shown only after you record yours, so the count is not led by the number on screen.">
+        <Panel title="Today's spot checks" description="Five priority items a day. The expected figure shows after you count.">
           {!mayCount ? <Note>Your role cannot record counts. Outlet and kitchen accounts can.</Note> : (
             <ul className="divide-y divide-hair">
               {due.map((g) => {
@@ -99,7 +99,7 @@ export function Counts({ propertyId }: { propertyId: string }) {
           )}
         </Panel>
 
-        <Panel title="Glassware by dishwasher rack" description="Count full racks instead of single glasses. Tyll multiplies by the rack size and adds the loose ones.">
+        <Panel title="Glassware by dishwasher rack" description="Count full racks, then the loose pieces.">
           <form
             className="grid grid-cols-2 gap-3"
             onSubmit={(e) => {
@@ -123,12 +123,12 @@ export function Counts({ propertyId }: { propertyId: string }) {
             <p className="num col-span-2 text-sm text-graphite">Total: {(Number(racks) || 0) * PER_RACK[rackItem] + (Number(loose) || 0)} pieces</p>
             <Button type="submit" className="col-span-2" disabled={!mayCount}>Record glassware count</Button>
           </form>
-          <Note className="mt-3">Optional. Breakage trends, linen and expiry tracking are planned.</Note>
+
         </Panel>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1fr_1.4fr]">
-        <Panel title="Missing stock, week by week" description="Value of priority items missing at each weekly count, at the cost on the day.">
+        <Panel title="Missing stock, week by week" description="Priority items, at cost on the day.">
           <div className="mb-4 grid grid-cols-2 gap-4">
             <Stat label={`Missing on ${lastFull ? fmtDate(lastFull) : "None"}`} tone="warn" value={money(byWeek[byWeek.length - 1]?.value ?? 0)} />
             <Stat label="Four weeks earlier" value={money(byWeek[byWeek.length - 5]?.value ?? 0)} />
@@ -136,7 +136,7 @@ export function Counts({ propertyId }: { propertyId: string }) {
           <ColumnChart data={byWeek} format={(n) => fmtMoney(n, property.currency)} axisFormat={fmtShort} name="Missing at count" summary="Value of priority stock missing at each weekly count." highlight={(i) => i === byWeek.length - 1} />
         </Panel>
 
-        <Panel title={`Last full count, ${lastFull ? fmtDate(lastFull, true) : ""}`} description="Expected against actual, largest shortfall first." flush>
+        <Panel title={`Last full count, ${lastFull ? fmtDate(lastFull, true) : ""}`} description="Largest shortfall first." flush>
           {lastRows.length === 0 ? <div className="px-6 pb-6"><EmptyState title="No count recorded" /></div> : (
             <div className="scroll-thin max-h-[440px] overflow-y-auto">
               <TableWrap>
@@ -161,7 +161,7 @@ export function Counts({ propertyId }: { propertyId: string }) {
               </TableWrap>
             </div>
           )}
-          <Note className="px-6 py-4">A shortfall is stock that left without a sale, a waste entry or a transfer. It says something is unexplained. It does not say what happened.</Note>
+          <Note className="px-6 py-4">A shortfall is unexplained, not proof of what happened.</Note>
         </Panel>
       </div>
 
@@ -188,7 +188,7 @@ export function Counts({ propertyId }: { propertyId: string }) {
               </tbody>
             </table>
           </TableWrap>
-          <Note className="px-6 py-4">Each count becomes the new starting point for that item&rsquo;s estimated stock, and its difference is added to unexplained stock variance on the Overview.</Note>
+          <Note className="px-6 py-4">Each count resets the item&rsquo;s estimated stock.</Note>
         </Panel>
       )}
     </div>

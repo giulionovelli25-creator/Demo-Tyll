@@ -165,7 +165,7 @@ export default function InvestigationPage() {
 
           {usage ? <UsageCaseBody p={usage} /> : (<>
 
-          <Panel title={<span id="evidence" className="scroll-mt-24">Evidence</span>} description={stockCase ? "Taken directly from the stock count. Nothing here is inferred." : bought ? "Taken from supplier deliveries, till sales with their recipes, and the waste log. No stock count is used, so the gap is an estimate." : mix ? "Taken from the bottles issued to the bar and the till sales of the same week. No count of the open bottles is used, so the gap is an estimate." : booking ? "Taken from the reservation book and the bills of the same day. The value is an estimate at the outlet's spend per guest." : breakfast ? "Taken from the breakfast list, last night's in-house list in the PMS and the breakfast bills of that morning." : "Taken directly from the recorded transaction. Nothing here is inferred."}>
+          <Panel title={<span id="evidence" className="scroll-mt-24">Evidence</span>} description={stockCase ? "From the stock count." : bought ? "From deliveries, till sales with recipes, and the waste log. An estimate." : mix ? "From bottles issued and the week's till sales. An estimate." : booking ? "From the reservation book and the day's bills. An estimate." : breakfast ? "From the breakfast list, the PMS and the breakfast bills." : "From the recorded transaction."}>
             {orderStatus === "loading" && <p className="text-sm text-steel">Loading the order records.</p>}
             {order && (
               <div className="space-y-6">

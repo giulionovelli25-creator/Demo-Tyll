@@ -22,7 +22,7 @@ export default function DeliveriesPage() {
   if (invoices) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Deliveries and invoices" question="Which supplier invoices need checking before they are paid?" lead="Simulated data." />
+        <PageHeader title="Deliveries and invoices" lead="Simulated data." />
         <PurchasingTabs here="invoices" />
         <Invoices />
       </div>
@@ -30,7 +30,7 @@ export default function DeliveriesPage() {
   }
   return (
     <div className="space-y-6">
-      <PageHeader title="Deliveries and invoices" question="Did we get, and pay for, what we ordered?" lead="Simulated data.">
+      <PageHeader title="Deliveries and invoices" lead="Simulated data.">
         {propertyId || props.length === 1 ? null : <Segmented label="Hotel" value={picked} onChange={setPicked} options={props.map((p) => ({ value: p, label: propertyById[p].name }))} />}
       </PageHeader>
       <Suppliers propertyId={pid} tabs={user.role === "employee" ? null : <PurchasingTabs here="deliveries" />} />

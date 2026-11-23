@@ -83,7 +83,7 @@ export function BookedCovers() {
     <div className="space-y-6">
       <SummaryBar
         items={[
-          { label: "Seated from bookings", value: fmtNum(t.tables), compare: { text: `${guests(t.booked)}. ${fmtNum(t.noShows)} no-shows are not counted`, good: null }, onClick: () => scrollTo("covers-services") },
+          { label: "Seated from bookings", value: fmtNum(t.tables), compare: { text: guests(t.booked), good: null }, onClick: () => scrollTo("covers-services") },
           { label: "Booked guests billed", value: share(t.billed, t.booked), compare: t.booked && data.before?.booked ? shareVersus(t.billed / t.booked, data.before.billed / data.before.booked, period) : undefined, note: `${fmtNum(t.billed)} of ${guests(t.booked)}`, onClick: () => scrollTo("covers-services") },
           { label: "Tables with no bill", value: fmtNum(t.noBillTables), tone: t.noBillTables ? "warn" : "pos", compare: data.before ? versus(t.noBillTables, data.before.noBillTables, "down", period) : undefined, note: t.noBillTables ? `${guests(t.noBill)}, about ${money(t.value)}, an estimate` : "Every seated table had a bill", onClick: () => scrollTo("covers-list") },
           { label: "Open to check", value: money(openValue), tone: "money", compare: { text: `${open.length} open ${open.length === 1 ? "flag" : "flags"}, until checked`, good: null }, href: "/money?tab=flags&type=seated_no_bill&status=open" },
@@ -111,67 +111,41 @@ export function BookedCovers() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Segmented size="sm" label="Period" value={String(days) as "7" | "30"} onChange={(v) => setParam({ days: v === "30" ? null : v })} options={[{ value: "7", label: "7 days" }, { value: "30", label: "30 days" }]} />
-        <span className="text-[13px] text-steel">{fmtDate(data.from)} to {fmtDate(data.to)}. Services are checked once they close.</span>
-        {unlisted && <span className="w-full text-[13px] text-steel">{data.unlisted.period + data.unlisted.before === 0 ? "Checked tables not in this demo’s list of flags are left out of the 30 day trend." : `Checked tables not in this demo’s list of flags are left out of these figures${data.before ? "." : ", so the period before is not compared."}`}</span>}
+        <span className="text-[13px] text-steel">{fmtDate(data.from)} to {fmtDate(data.to)}</span>
       </div>
 
-      {story && (
-        <Section id="covers.example" forceOpen={params.get("open") === "example"} title="Worked example: a table seated with no bill" summary={`Last night at ${outletLabel(story.outletId)}. How one flag is found, step by step.`}>
-          <Panel title={`Last night at ${outletLabel(story.outletId)}: a booking for ${story.party} with no bill`} description="A worked example of what Tyll looks for. The booking below is in last night's reservation book." action={storyCase && <Badge tone={storyCase.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[storyCase.status]}</Badge>}>
-            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                [fmtTime(story.bookedFor), `A booking for ${story.party} at ${fmtTime(story.bookedFor)}`, `Made ${VIA_LABEL[story.via]}${story.room ? `, by the guest in room ${story.room}` : ""}`],
-                [fmtTime(story.seatedMin), `Seated at ${story.table}`, "Marked seated by the host"],
-                [`${fmtTime(story.from)} to ${fmtTime(story.to)}`, `No bill at ${story.table}`, `And no unmatched bill for ${partyRange(story.party)} nearby`],
-                [story.leftMin !== undefined ? fmtTime(story.leftMin) : "", "Table marked finished", story.leftMin !== undefined ? `${fmtStay(story.leftMin - story.seatedMin)} after seating, about ${money(story.value)} at the ${SERVICE_LABEL[story.service].toLowerCase()} spend per guest` : `About ${money(story.value)}`],
-              ].map(([time, title, detail], i) => (
-                <li key={i} className={cn("relative rounded-2xl border p-4", i === 2 ? "border-warn/40 bg-warn-soft" : "border-line")}>
-                  <p className="num text-[13px] text-steel">{time}</p>
-                  <p className="mt-1 text-[15px] leading-snug text-ink">{title}</p>
-                  {detail && <p className="mt-1 text-xs text-steel">{detail}</p>}
-                </li>
-              ))}
-            </ol>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="max-w-[70ch] text-sm text-graphite">Tyll flags a table the host marked seated with no bill at that table, nor an unmatched bill for a party of that size nearby. It does not conclude why. The case shows the booking, the bills around it and what to check: whether the party paid on another table&rsquo;s bill{story.room ? ", and whether the meal can go on the guest's room" : ""}.</p>
-              {storyCase && <Button onClick={() => router.push(`/investigations/${story.caseId}`)}>Open the investigation <ArrowRight size={15} className="rtl:rotate-180" /></Button>}
-            </div>
-          </Panel>
-        </Section>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr] [&>*]:min-w-0">
-        <Panel
-          title={`${SERVICE_LABEL[meal]}: booked guests not billed, per day`}
-          description={`${fmtNum(mealSum.booked)} booked guests seated, ${fmtNum(mealSum.billed)} billed, a gap of ${fmtNum(mealSum.gap)} in the last ${days} days.`}
-          action={<Segmented size="sm" label="Service" value={meal} onChange={(v) => setParam({ service: v === "dinner" ? null : v })} options={[{ value: "dinner", label: "Dinner" }, { value: "lunch", label: "Lunch" }]} />}
-        >
-          <ColumnChart
-            data={chartDays.map((d) => ({ label: fmtDate(d.date), value: d[meal].noBill }))}
-            highlight={() => true}
-            stack={{ name: "Left before ordering", values: chartDays.map((d) => d[meal].leftEarly) }}
-            format={(n) => guests(n)}
-            axisFormat={(n) => fmtNum(n)}
-            name="At a table with no bill"
-            tickGap={days === 7 ? 4 : 24}
-            whole
-            height={260}
-            summary={`${SERVICE_LABEL[meal]}: booked guests not billed each day for the last ${days} days. ${fmtNum(mealSum.noBillTables)} ${mealSum.noBillTables === 1 ? "table" : "tables"} with no bill, ${fmtNum(mealSum.leftEarly)} guests left before ordering.`}
-          />
-          <Note className="mt-3">Coloured: guests at a table with no bill, to check. Grey: guests who left before ordering, not flagged. Together they are the gap.</Note>
-        </Panel>
-        <Panel title="What Tyll checks" description="Rules agreed with the hotel. A table with no bill is a prompt to check, not proof of anyone's mistake.">
-          <ul className="space-y-3 text-sm text-graphite">
-            <li>{`Each booking the host marks seated is matched with the bill opened at its table, from ${R.beforeSeat} minutes before seating until the table is finished.`}</li>
-            <li>{`Not flagged: a party that joined another booking at its table and paid on that bill, a party that left within ${R.leftEarly} minutes, before ordering, and a party seated elsewhere, when a bill for the same party, give or take one guest, not matched to another booking, was opened within ${R.moved} minutes.`}</li>
-            <li>No-shows and cancellations never sat down, so they are not counted. Breakfast is hotel guests walking in, with no bookings.</li>
-            <li>{`A table with no bill is valued at the outlet's spend per guest at that service over the ${R.spendDays} days before. An estimate.`}</li>
-          </ul>
+      <div id="covers-list" className="scroll-mt-24">
+        <Panel title="Tables to check" action={<Link prefetch={false} href="/money?tab=flags&type=seated_no_bill&status=all" className="flex items-center gap-1 text-[13px] text-steel hover:text-ink">Flagged cases <ArrowRight size={14} className="rtl:rotate-180" /></Link>} flush>
+          {rows.length === 0 ? <div className="px-5 pb-6 sm:px-6"><EmptyState title="Every seated table in this period had a bill" /></div> : (
+            <>
+              <ul className="divide-y divide-hair border-t border-hair">
+                {shown.map((r) => {
+                  const st = statusOf(r);
+                  return (
+                    <li key={r.caseId}>
+                      <Link prefetch={false} href={`/investigations/${r.caseId}`} className="flex flex-col gap-1.5 px-5 py-3.5 transition-colors duration-150 hover:bg-cloud sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+                        <span className="min-w-0">
+                          <span className="block text-sm text-ink">{r.headline}</span>
+                          <span className="block text-xs text-steel">{outletLabel(r.outletId)}, {SERVICE_LABEL[r.service].toLowerCase()} · {fmtDate(r.date)}, {fmtTime(r.min)}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                          <Badge tone={st === "closed" ? "neutral" : st === "new" ? "warn" : "ink"}>{st === "closed" ? "Checked" : STATUS_LABEL[st]}</Badge>
+                          <span className="num text-sm font-medium text-ink">{money(r.atStake)}<span className="block text-end text-xs font-normal text-steel">an estimate</span></span>
+                          <span className={textLink}>{st === "closed" ? "View" : "Review"}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {rows.length > TOP && <div className="border-t border-hair px-6 py-3"><button type="button" onClick={() => setEverything((v) => !v)} className={textLink}>{everything ? "Show the five largest" : `Show all ${rows.length} tables`}</button></div>}
+            </>
+          )}
         </Panel>
       </div>
 
       <div id="covers-services" className="scroll-mt-24">
-        <Panel title="By outlet and service" description={`Guests on seated bookings, the last ${days} days. Billed: their table had a bill. The gap is booked minus billed.`} flush>
+        <Panel title="By outlet and service" description={`Seated bookings, last ${days} days.`} flush>
           <ul className="divide-y divide-hair border-t border-hair sm:hidden">
             {data.rows.map((r) => (
               <li key={`${r.outletId}-${r.service}`} className="px-5 py-4">
@@ -218,41 +192,67 @@ export function BookedCovers() {
             </table>
           </TableWrap>
           <div className="space-y-1.5 border-t border-hair px-5 py-3 sm:px-6">
-            <Note>{`The bills of these tables count ${guests(t.billCovers)}: ${fmtNum(t.sizeChanged)} parties grew or shrank at the table, which is not a gap.`}</Note>
-            {data.walkIn.length > 0 && <Note>{data.walkIn.map(outletLabel).join(", ")} take no table bookings, so there is nothing to compare. Breakfast is hotel guests walking in.</Note>}
+            {data.walkIn.length > 0 && <Note>{data.walkIn.map(outletLabel).join(", ")} take no table bookings.</Note>}
           </div>
         </Panel>
       </div>
 
-      <div id="covers-list" className="scroll-mt-24">
-        <Panel title="Tables to check" description="Open first, largest amount first. Checked ones follow." action={<Link prefetch={false} href="/money?tab=flags&type=seated_no_bill&status=all" className="flex items-center gap-1 text-[13px] text-steel hover:text-ink">Flagged cases <ArrowRight size={14} className="rtl:rotate-180" /></Link>} flush>
-          {rows.length === 0 ? <div className="px-5 pb-6 sm:px-6"><EmptyState title="Every seated table in this period had a bill" /></div> : (
-            <>
-              <ul className="divide-y divide-hair border-t border-hair">
-                {shown.map((r) => {
-                  const st = statusOf(r);
-                  return (
-                    <li key={r.caseId}>
-                      <Link prefetch={false} href={`/investigations/${r.caseId}`} className="flex flex-col gap-1.5 px-5 py-3.5 transition-colors duration-150 hover:bg-cloud sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
-                        <span className="min-w-0">
-                          <span className="block text-sm text-ink">{r.headline}</span>
-                          <span className="block text-xs text-steel">{outletLabel(r.outletId)}, {SERVICE_LABEL[r.service].toLowerCase()} · {fmtDate(r.date)}, {fmtTime(r.min)}</span>
-                        </span>
-                        <span className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                          <Badge tone={st === "closed" ? "neutral" : st === "new" ? "warn" : "ink"}>{st === "closed" ? "Checked" : STATUS_LABEL[st]}</Badge>
-                          <span className="num text-sm font-medium text-ink">{money(r.atStake)}<span className="block text-end text-xs font-normal text-steel">an estimate</span></span>
-                          <span className={textLink}>{st === "closed" ? "View" : "Review"}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              {rows.length > TOP && <div className="border-t border-hair px-6 py-3"><button type="button" onClick={() => setEverything((v) => !v)} className={textLink}>{everything ? "Show the five largest" : `Show all ${rows.length} tables`}</button></div>}
-            </>
-          )}
+      <Section id="covers.daily" title="Booked guests not billed, per day" summary={`${SERVICE_LABEL[meal]}: ${fmtNum(mealSum.booked)} seated, ${fmtNum(mealSum.billed)} billed, a gap of ${fmtNum(mealSum.gap)}.`}>
+        <Panel
+          title={SERVICE_LABEL[meal]}
+          description={`Last ${days} days.`}
+          action={<Segmented size="sm" label="Service" value={meal} onChange={(v) => setParam({ service: v === "dinner" ? null : v })} options={[{ value: "dinner", label: "Dinner" }, { value: "lunch", label: "Lunch" }]} />}
+        >
+          <ColumnChart
+            data={chartDays.map((d) => ({ label: fmtDate(d.date), value: d[meal].noBill }))}
+            highlight={() => true}
+            stack={{ name: "Left before ordering", values: chartDays.map((d) => d[meal].leftEarly) }}
+            format={(n) => guests(n)}
+            axisFormat={(n) => fmtNum(n)}
+            name="At a table with no bill"
+            tickGap={days === 7 ? 4 : 24}
+            whole
+            height={260}
+            summary={`${SERVICE_LABEL[meal]}: booked guests not billed each day for the last ${days} days. ${fmtNum(mealSum.noBillTables)} ${mealSum.noBillTables === 1 ? "table" : "tables"} with no bill, ${fmtNum(mealSum.leftEarly)} guests left before ordering.`}
+          />
+          <Note className="mt-3">Coloured: no bill, to check. Grey: left before ordering, not flagged.</Note>
         </Panel>
-      </div>
+      </Section>
+
+      {story && (
+        <Section id="covers.example" forceOpen={params.get("open") === "example"} title="Worked example: a table seated with no bill" summary={`Last night at ${outletLabel(story.outletId)}. How one flag is found, step by step.`}>
+          <Panel title={`Last night at ${outletLabel(story.outletId)}: a booking for ${story.party} with no bill`} action={storyCase && <Badge tone={storyCase.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[storyCase.status]}</Badge>}>
+            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                [fmtTime(story.bookedFor), `A booking for ${story.party} at ${fmtTime(story.bookedFor)}`, `Made ${VIA_LABEL[story.via]}${story.room ? `, by the guest in room ${story.room}` : ""}`],
+                [fmtTime(story.seatedMin), `Seated at ${story.table}`, "Marked seated by the host"],
+                [`${fmtTime(story.from)} to ${fmtTime(story.to)}`, `No bill at ${story.table}`, `And no unmatched bill for ${partyRange(story.party)} nearby`],
+                [story.leftMin !== undefined ? fmtTime(story.leftMin) : "", "Table marked finished", story.leftMin !== undefined ? `${fmtStay(story.leftMin - story.seatedMin)} after seating, about ${money(story.value)} at the ${SERVICE_LABEL[story.service].toLowerCase()} spend per guest` : `About ${money(story.value)}`],
+              ].map(([time, title, detail], i) => (
+                <li key={i} className={cn("relative rounded-2xl border p-4", i === 2 ? "border-warn/40 bg-warn-soft" : "border-line")}>
+                  <p className="num text-[13px] text-steel">{time}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-ink">{title}</p>
+                  {detail && <p className="mt-1 text-xs text-steel">{detail}</p>}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="max-w-[70ch] text-sm text-graphite">Tyll does not conclude why. The case shows the booking, the bills around it and what to check: whether the party paid on another table&rsquo;s bill{story.room ? ", and whether the meal can go on the guest's room" : ""}.</p>
+              {storyCase && <Button onClick={() => router.push(`/investigations/${story.caseId}`)}>Open the investigation <ArrowRight size={15} className="rtl:rotate-180" /></Button>}
+            </div>
+          </Panel>
+        </Section>
+      )}
+
+      <Section id="covers.rules" title="What Tyll checks" summary="The rules agreed with the hotel.">
+        <ul className="space-y-3 text-sm text-graphite">
+          <li>{`Each booking the host marks seated is matched with the bill opened at its table, from ${R.beforeSeat} minutes before seating until the table is finished.`}</li>
+          <li>{`Not flagged: a party that joined another booking at its table and paid on that bill, a party that left within ${R.leftEarly} minutes, before ordering, and a party seated elsewhere, when a bill for the same party, give or take one guest, not matched to another booking, was opened within ${R.moved} minutes.`}</li>
+          <li>No-shows and cancellations never sat down, so they are not counted. Breakfast is hotel guests walking in, with no bookings.</li>
+          <li>{`A table with no bill is valued at the outlet's spend per guest at that service over the ${R.spendDays} days before. An estimate.`}</li>
+        </ul>
+        {unlisted && <Note>{data.unlisted.period + data.unlisted.before === 0 ? "Checked tables not in this demo’s list of flags are left out of the 30 day trend." : `Checked tables not in this demo’s list of flags are left out of these figures${data.before ? "." : ", so the period before is not compared."}`}</Note>}
+      </Section>
 
       <Section id="covers.matched" flush title="Not flagged, and why" summary={`${tables(elsewhere)} matched another way, ${fmtNum(t.noShows)} no-shows, in the last ${days} days.`}>
         <ul className="divide-y divide-hair">

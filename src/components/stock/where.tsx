@@ -4,6 +4,7 @@ import { ArrowLeft, ListChecks } from "lucide-react";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Badge, Button, EmptyState, Note, Panel, Segmented, SummaryBar, TableWrap, Td, Th, cn, report, rowClass, useSort } from "@/components/ui";
 import { StripTrend } from "@/components/charts";
+import { MoreDetail } from "@/components/disclosure";
 import { byDay } from "@/lib/domain/trends";
 import { ingredientById, outletById, propertyById } from "@/lib/data/catalog";
 import { STOCK_AREAS, groupByStock } from "@/lib/data/locations";
@@ -81,13 +82,12 @@ export function WhereDidItGo({ propertyId, tabs }: { propertyId: string; tabs?: 
             { label: "Missing, needing a look", value: fmtMoney(flaggedValue, propertyById[propertyId].currency), tone: flaggedValue > 0 ? "warn" : "pos", compare: { text: `${flagged.length} ${flagged.length === 1 ? "item" : "items"} to check`, good: flagged.length ? false : true }, onClick: () => { setShow("flagged"); focusList(); } },
             { label: "Largest gap", value: largest ? ingredientById[largest.p.ingredientId].name : "None", compare: { text: largest ? `${fmtMoney(largest.v.value, propertyById[propertyId].currency)} at ${outletById[largest.p.outletId].name}` : "Nothing short", good: null }, onClick: largest ? () => open(largest.p.id) : undefined },
             { label: "Being looked into", value: looking, compare: { text: `of ${flagged.length} that need a look`, good: null }, href: "/money?tab=flags&status=open" },
-            { label: "Items counted", value: rows.length, compare: { text: "Each outlet counts its own stock", good: null }, onClick: () => { setShow("all"); focusList(); } },
+            { label: "Items counted", value: rows.length, onClick: () => { setShow("all"); focusList(); } },
           ]}
           trend={<StripTrend goodWhen="down" title="Missing at each count, last 30 days" points={byCount} format={money} summary={`Stock used without a sale or waste to explain it, by the date of the closing count. ${money(flaggedValue)} in total.`} note="days without a point had no gap" />}
         />
       )}
       {tabs}
-      <p className="px-1 text-[13px] text-steel">Each outlet counts its own bar and kitchen stock. Tyll compares what left between two counts with what the till sold and what was logged as waste.</p>
 
       <div id="counted-items" className="scroll-mt-24" />
       <Panel flush>
@@ -137,7 +137,11 @@ export function WhereDidItGo({ propertyId, tabs }: { propertyId: string; tabs?: 
                 </table>
               </TableWrap>
             )}
-        <Note className="px-6 py-4">Should have used is units sold, including complimentary ones, times the recipe quantity. Actually used is the opening count, plus stock received, less the closing count. A difference does not show what happened to the stock.</Note>
+        <Note className="px-6 pt-4">A difference does not show what happened to the stock.</Note>
+        <MoreDetail label="How this is worked out" className="px-6 py-4">
+          <Note>Each outlet counts its own bar and kitchen stock. Tyll compares what left between two counts with what the till sold and what was logged as waste.</Note>
+          <Note>Should have used is units sold, including complimentary ones, times the recipe quantity. Actually used is the opening count, plus stock received, less the closing count.</Note>
+        </MoreDetail>
       </Panel>
     </div>
   );
@@ -158,7 +162,7 @@ function PeriodDetail({ p, existing, onBack }: { p: UsagePeriod; existing?: Inve
       </div>
       <Panel title={`${ingredientById[p.ingredientId].name}, ${outletById[p.outletId].name}`} action={<CaseAction p={p} v={v} existing={existing} />}>
         <p className="max-w-[80ch] text-[15px] leading-relaxed text-ink">{summaryFor(p, v)}</p>
-        <p className="mt-1 text-xs text-steel">Written by Tyll&rsquo;s rules from the records below. No language model is used.</p>
+        <p className="mt-1 text-xs text-steel">Written by fixed rules from the records below.</p>
         <div className="mt-6"><UsageFigures p={p} v={v} /></div>
       </Panel>
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.3fr_1fr]">
@@ -173,7 +177,7 @@ function PeriodDetail({ p, existing, onBack }: { p: UsagePeriod; existing?: Inve
         <Panel title="What happened, in order"><UsageTimeline p={p} v={v} /></Panel>
         <Panel title="What the records show"><UsageRecords p={p} v={v} /></Panel>
       </div>
-      <Panel title="Check and correct" description="Corrections are added to the records and never replace them. The figures above update straight away."><UsageTools p={p} /></Panel>
+      <Panel title="Check and correct" description="Corrections are added; records are never replaced."><UsageTools p={p} /></Panel>
     </div>
   );
 }

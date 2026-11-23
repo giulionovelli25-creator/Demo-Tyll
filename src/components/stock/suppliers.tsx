@@ -15,10 +15,10 @@ import { fmtDate, fmtMoney, fmtQty, sum } from "@/lib/util";
 import { CreditRequests, DeliveryNotes, useDeliveryNotes } from "./delivery-notes";
 
 const ISSUE_LABEL: Record<MatchIssue, string> = {
-  short_delivery: "Delivered less than ordered",
-  invoiced_not_delivered: "Invoiced for goods not delivered",
-  price_above_po: "Invoice price above the order price",
-  over_delivery: "Delivered more than ordered",
+  short_delivery: "Short delivery",
+  invoiced_not_delivered: "Invoiced, not delivered",
+  price_above_po: "Price above order",
+  over_delivery: "Over delivery",
 };
 
 export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: ReactNode }) {
@@ -67,10 +67,10 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
           { label: "With a difference", value: withIssues.length, tone: withIssues.length ? "warn" : "pos", compare: versus(weekIssues.now, weekIssues.before, "down", "the week before"), onClick: () => show(true) },
           // One line for money owed back: found, recovered, being chased (the list is under Credit requests). What is not
           // asked for yet is the Overview's "to query".
-          { label: "Found with suppliers", value: !priced ? "Not shown" : fmtMoney(totals?.found ?? ds.found, property.currency), tone: priced ? "money" : undefined, compare: { text: !priced ? "Prices not shown to your role" : totals ? `${fmtMoney(totals.recovered, property.currency)} recovered, ${fmtMoney(totals.chasing, property.currency)} being chased` : "Invoiced beyond delivery or the agreed price", good: null }, onClick: () => document.getElementById(credits ? "credits" : "deliveries")?.scrollIntoView({ block: "start", behavior: "smooth" }) },
-          { label: "Confirmed for tomorrow", value: expected.length, compare: { text: expected.length === 1 ? "1 delivery" : `${expected.length} deliveries`, good: null } },
+          { label: "Found with suppliers", value: !priced ? "Not shown" : fmtMoney(totals?.found ?? ds.found, property.currency), tone: priced ? "money" : undefined, compare: { text: !priced ? "Prices not shown to your role" : `${fmtMoney(totals?.notRequested ?? ds.notRequested, property.currency)} not asked for yet`, good: null }, onClick: () => document.getElementById(credits ? "credits" : "deliveries")?.scrollIntoView({ block: "start", behavior: "smooth" }) },
+          { label: "Confirmed for tomorrow", value: expected.length },
         ]}
-        trend={<StripTrend goodWhen="down" title={priced ? "Amount to query per delivery day, last 30 days" : "Deliveries with a difference, last 30 days"} points={perDay} explain="What suppliers invoiced beyond what arrived or the agreed price, by delivery day." series={priced ? [{ id: "count", label: "Deliveries with a difference", axis: "count", format: (n) => `${Math.round(n)}`, points: byDay(withIssues, (x) => x.d.date, () => 1, lastDays(13)), goodWhen: "down" as const, explain: "Short, over, or invoiced above the order price." }] : []} format={priced ? money : (n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`} summary={`Invoiced beyond delivery or agreed price, by delivery date. Deliveries are only held for the last 13 days.`} note="13 days held" />}
+        trend={<StripTrend goodWhen="down" title={priced ? "Amount to query per delivery day, last 30 days" : "Deliveries with a difference, last 30 days"} points={perDay} explain="What suppliers invoiced beyond what arrived or the agreed price, by delivery day." series={priced ? [{ id: "count", label: "Deliveries with a difference", axis: "count", format: (n) => `${Math.round(n)}`, points: byDay(withIssues, (x) => x.d.date, () => 1, lastDays(13)), goodWhen: "down" as const, explain: "Short, over, or invoiced above the order price." }] : []} format={priced ? (n) => fmtMoney(n, property.currency) : (n) => `${n} ${n === 1 ? "delivery" : "deliveries"}`} summary="Invoiced beyond delivery or agreed price. Only the last 13 days are held." note="13 days held" />}
       />
 
       {tabs}
@@ -93,7 +93,7 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
                     <tr key={d.id} className={cn(rowClass, "cursor-pointer", isOpen && "bg-cloud")} onClick={() => setOpen(isOpen ? null : d.id)}>
                       <Td>
                         <button type="button" aria-expanded={isOpen} className="flex items-center gap-2 text-start text-ink" onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? null : d.id); }}>
-                          <ChevronDown size={15} className={cn("shrink-0 text-steel transition-transform duration-200 ease-tyll", isOpen && "rotate-180")} aria-hidden /><span>{supplierById[d.supplierId].name}<span className="num block text-xs text-steel">Delivered {fmtDate(d.date, true)}</span></span>
+                          <ChevronDown size={15} className={cn("shrink-0 text-steel transition-transform duration-200 ease-tyll", isOpen && "rotate-180")} aria-hidden /><span>{supplierById[d.supplierId].name}<span className="num block text-xs text-steel md:hidden">{fmtDate(d.date, true)}</span></span>
                         </button>
                       </Td>
                       <Td className="num text-graphite">{fmtDate(d.date, true)}</Td>
@@ -104,7 +104,7 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
                       <tr key={`${d.id}-lines`} className="border-t border-hair bg-cloud">
                         <td colSpan={4} className="px-6 pb-5 pt-2">
                           <table className="w-full text-[13px]">
-                            <thead><tr className="text-start text-xs text-steel"><th className="py-1.5 font-medium">Item</th><th className="py-1.5 text-end font-medium">Ordered</th><th className="py-1.5 text-end font-medium">Delivered</th><th className="py-1.5 text-end font-medium">Invoiced</th><th className="py-1.5 text-end font-medium">Order price</th><th className="py-1.5 text-end font-medium">Invoice price</th><th className="py-1.5 text-end font-medium">Invoiced, not delivered</th><th className="py-1.5 text-end font-medium">To query</th></tr></thead>
+                            <thead><tr className="text-start text-xs text-steel"><th className="py-1.5 font-medium">Item</th><th className="py-1.5 text-end font-medium">Ordered</th><th className="py-1.5 text-end font-medium">Delivered</th><th className="py-1.5 text-end font-medium">Invoiced</th><th className="py-1.5 text-end font-medium">Order price</th><th className="py-1.5 text-end font-medium">Invoice price</th><th className="py-1.5 text-end font-medium">To query</th></tr></thead>
                             <tbody>
                               {lines.map(({ line, issues: li, overcharge }) => {
                                 const g = ingredientById[line.ingredientId];
@@ -119,7 +119,6 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
                                     <td className={cn("py-1.5 text-end", li.includes("invoiced_not_delivered") && "font-semibold text-ink")}>{fmtQty(line.invoiced, g.unit)}</td>
                                     <td className="py-1.5 text-end">{money(line.poPrice)}</td>
                                     <td className={cn("py-1.5 text-end", li.includes("price_above_po") && "font-semibold text-ink")}>{money(line.invoicePrice)}</td>
-                                    <td className={cn("py-1.5 text-end", line.invoiced > line.delivered ? "font-semibold text-ink" : "text-steel")}>{line.invoiced > line.delivered ? fmtQty(line.invoiced - line.delivered, g.unit) : "None"}</td>
                                     <td className={cn("py-1.5 text-end", overcharge > 0 ? "font-semibold text-ink" : "text-steel")}>{overcharge > 0 ? money(overcharge) : "None"}</td>
                                   </tr>
                                 );
@@ -138,7 +137,7 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
           </TableWrap>
         )}
         {visible.length > 5 && <div className="border-t border-hair px-6 py-3"><button type="button" onClick={() => setEverything((v) => !v)} className={textLink}>{everything ? "Show the five largest" : `Show all ${visible.length} deliveries`}</button></div>}
-        <Note className="px-6 py-4">Only the delivered quantity is added to estimated stock. Deliveries and invoices are simulated. A live version would read them from the purchasing system.</Note>
+        <Note className="px-6 py-4">Stock counts what was delivered, not what was invoiced.</Note>
       </Panel>
       </div>
       {credits && totals && <CreditRequests c={credits} totals={totals} refresh={notes.refresh} />}
@@ -200,10 +199,7 @@ function CreditDraft({ delivery, onClose, money, hotel, from }: { delivery: { d:
     <Drawer open onClose={onClose} title={`Credit request to ${supplier}`} description="Ready to paste into your email. Tyll does not send it.">
       <div className="space-y-4">
         <pre className="whitespace-pre-wrap rounded-[var(--radius-control)] border border-line bg-cloud p-4 font-sans text-sm leading-relaxed text-ink">{text}</pre>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" onClick={copy}><Copy size={15} aria-hidden /> {copied ? "Copied" : "Copy the text"}</Button>
-          <span className="text-xs text-steel">Asking is not accusing: the note leaves room for a mistake on our side.</span>
-        </div>
+        <Button variant="primary" onClick={copy}><Copy size={15} aria-hidden /> {copied ? "Copied" : "Copy the text"}</Button>
       </div>
     </Drawer>
   );

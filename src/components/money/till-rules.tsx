@@ -63,7 +63,7 @@ export function TillRuleCheck() {
     <div className="space-y-6">
       <SummaryBar
         items={[
-          { label: "Bills checked", value: fmtNum(data.bills), compare: { text: "Every bill in the period, at the outlets in view", good: null }, onClick: () => scrollTo("till-rules") },
+          { label: "Bills checked", value: fmtNum(data.bills), compare: { text: "At the outlets in view", good: null }, onClick: () => scrollTo("till-rules") },
           { label: "Rule met", value: fmtNum(data.rows.length), tone: data.rows.length ? "warn" : "pos", compare: { text: data.rows.length ? `${money(flaggedValue)} involved` : "Every bill followed the till rules", good: data.rows.length ? false : true }, onClick: () => scrollTo("till-list") },
           { label: "Open to check", value: money(openValue), tone: "money", compare: { text: `${open.length} open ${open.length === 1 ? "flag" : "flags"}, until checked`, good: null }, href: "/money?tab=flags&type=till&status=open" },
           { label: "Reopened after payment", value: fmtNum(reopen.seen), compare: { text: `${reopen.flagged} closed lower with no approval`, good: reopen.flagged ? false : true }, onClick: () => scrollTo("till-rules") },
@@ -83,53 +83,8 @@ export function TillRuleCheck() {
         action={open.length > 0 ? <Link prefetch={false} href="/money?tab=flags&type=till&status=open" className={linkButton("primary")}>Review {open.length} open</Link> : undefined}
       />
 
-      {story && (
-        <Section id="till.example" forceOpen={openExample} title="Worked example: a bill reopened after the guests paid" summary={`Last night at ${outletLabel(story.outletId)}. How one flag is found, step by step.`}>
-          <Panel title={`Last night at ${outletLabel(story.outletId)}: a bill changed after payment`} description="A worked example of what Tyll looks for. The bill below is in last night's records." action={storyCase && <Badge tone={storyCase.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[storyCase.status]}</Badge>}>
-            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                [fmtTime(story.paidMin), `A table of ${story.covers} pays ${money(story.paid)} by ${story.payment}`, story.removed[0]?.readyMin !== undefined ? `The kitchen marked the lamb chops ready at ${fmtTime(story.removed[0].readyMin)}` : ""],
-                [fmtTime(story.reopenMin), "The paid bill is reopened", "Under the login that rang it"],
-                [fmtTime(story.reopenMin + 1), `${removedWords} taken off`, `${money(removedValue)}, no reason, no approval`],
-                [fmtTime(story.closedMin), `Closed again at ${money(story.after)}`, `${money(story.paid - story.after)} less than the guests paid`],
-              ].map(([time, title, detail], i) => (
-                <li key={i} className={cn("relative rounded-2xl border p-4", i === 2 ? "border-warn/40 bg-warn-soft" : "border-line")}>
-                  <p className="num text-[13px] text-steel">{time}</p>
-                  <p className="mt-1 text-[15px] leading-snug text-ink">{title}</p>
-                  {detail && <p className="mt-1 text-xs text-steel">{detail}</p>}
-                </li>
-              ))}
-            </ol>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="max-w-[70ch] text-sm text-graphite">Tyll flags that a paid bill was reopened and closed lower with no manager&rsquo;s approval. It does not conclude why. The case shows the bill before and after, and what to check: whether the dish was sent back, and whether the cash count for the shift matched what the guests paid.</p>
-              {storyCase && <Button onClick={() => router.push(`/investigations/${story.caseId}`)}>Open the investigation <ArrowRight size={15} className="rtl:rotate-180" /></Button>}
-            </div>
-          </Panel>
-        </Section>
-      )}
-
-      <div id="till-rules" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">
-        <Panel title="Flagged by rule" description={`${fmtRange(sel.range)}. Value involved. Choose a rule to see its cases.`}>
-          <BarList
-            format={(n) => money(n)}
-            rows={[...data.rules].sort((a, b) => b.value - a.value || b.flagged - a.flagged).map((r) => ({
-              key: r.type, label: TYPE_LABEL[r.type], sub: `${r.flagged} of ${fmtNum(r.seen)} ${words(r.type, r.seen)}`, value: r.value,
-              onClick: () => router.push(`/money?tab=flags&type=${r.type}&status=all`),
-            }))}
-          />
-        </Panel>
-        <Panel title="What Tyll checks" description="Rules agreed with the hotel. A flag is a prompt to check the bill, not proof of anyone's mistake.">
-          <ul className="space-y-3 text-sm text-graphite">
-            <li>A bill reopened after payment and closed lower, with no manager&rsquo;s approval.</li>
-            <li>A cheaper item rung up: premium bottles going out faster than they are billed while the cheaper serve is billed, such as house wine for the reserve red or singles for doubles. At least {MIX_RULES.minGapBottles} bottles and {Math.round(MIX_RULES.minShare * 100)}% of what they give, over {MIX_RULES.days} days. An estimate.</li>
-            <li>Open items, the misc button and prices changed by hand, more than {Math.round(POLICY.priceBelowShare * 100)}% below the menu price of the item on the ticket, with no approval.</li>
-            <li>The same item rung twice within {POLICY.duplicateSeconds} seconds with more of it on the bill than guests at the table, or {POLICY.quantityMin} or more of one item at more than {POLICY.quantityPerGuest} a guest.</li>
-          </ul>
-        </Panel>
-      </div>
-
       <div id="till-list" className="scroll-mt-24">
-        <Panel title="Bills to check" description="Open first, largest amount first. Checked ones follow." action={<Link prefetch={false} href="/money?tab=flags&type=till&status=all" className="flex items-center gap-1 text-[13px] text-steel hover:text-ink">Flagged cases <ArrowRight size={14} className="rtl:rotate-180" /></Link>} flush>
+        <Panel title="Bills to check" action={<Link prefetch={false} href="/money?tab=flags&type=till&status=all" className="flex items-center gap-1 text-[13px] text-steel hover:text-ink">Flagged cases <ArrowRight size={14} className="rtl:rotate-180" /></Link>} flush>
           {rows.length === 0 ? <div className="px-5 pb-6 sm:px-6"><EmptyState title="Every bill in this period followed the till rules" /></div> : (
             <>
               {/* Phones get one card per bill, so the amount, status and action are never off screen. */}
@@ -159,7 +114,7 @@ export function TillRuleCheck() {
                       const st = statusOf(r);
                       return (
                         <tr key={r.caseId} className={cn(rowClass, "cursor-pointer")} onClick={() => router.push(`/investigations/${r.caseId}`)}>
-                          <Td><span className="text-ink">{r.headline}</span><span className="mt-0.5 block text-xs text-steel">{TYPE_LABEL[r.type]}{r.estimate ? ", an estimate" : ""}</span><span className="mt-0.5 line-clamp-2 max-w-[460px] text-xs text-graphite">{r.comparedWith}</span></Td>
+                          <Td><span className="text-ink">{r.headline}</span><span className="mt-0.5 block text-xs text-steel">{TYPE_LABEL[r.type]}{r.estimate ? ", an estimate" : ""}</span></Td>
                           <Td>{outletLabel(r.outletId)}</Td>
                           <Td className="num whitespace-nowrap text-graphite">{fmtDate(r.date)}, {fmtTime(r.min)}</Td>
                           <Td align="right" className="font-medium text-ink">{money(r.atStake)}</Td>
@@ -177,8 +132,20 @@ export function TillRuleCheck() {
         </Panel>
       </div>
 
+      <div id="till-rules" className="scroll-mt-24">
+        <Panel title="Flagged by rule" description={`${fmtRange(sel.range)}. Choose a rule to see its cases.`}>
+          <BarList
+            format={(n) => money(n)}
+            rows={[...data.rules].sort((a, b) => b.value - a.value || b.flagged - a.flagged).map((r) => ({
+              key: r.type, label: TYPE_LABEL[r.type], sub: `${r.flagged} of ${fmtNum(r.seen)} ${words(r.type, r.seen)}`, value: r.value,
+              onClick: () => router.push(`/money?tab=flags&type=${r.type}&status=all`),
+            }))}
+          />
+        </Panel>
+      </div>
+
       {data.bottles.length > 0 && (
-        <Section id="till.bottles" forceOpen={opened === "bottles"} flush title="Premium bottles against what was billed" summary={`The ${MIX_RULES.days} days to ${fmtDate(data.bottles[0].to)}. ${data.bottles.filter((b) => b.flagged).length} of ${data.bottles.length} bottles beyond the rule, an estimate.`}>
+        <Section id="till.bottles" forceOpen={opened === "bottles"} flush title="Premium bottles against what was billed" summary={`${data.bottles.filter((b) => b.flagged).length} of ${data.bottles.length} bottles beyond the rule, ${MIX_RULES.days} days to ${fmtDate(data.bottles[0].to)}, an estimate.`}>
           <ul className="divide-y divide-hair">
             {data.bottles.map((b) => {
               const l = mixLabelById[b.labelId];
@@ -199,10 +166,44 @@ export function TillRuleCheck() {
             })}
           </ul>
           <div className="space-y-2 px-6 py-4">
-            <Note className="max-w-[95ch]">Bottles issued are the full bottles the bar takes from the cellar for each empty it hands back. Simulated, as are the bills. One open bottle can always be part used, so a gap under {MIX_RULES.minGapBottles} bottles is never flagged.</Note>
+            <Note className="max-w-[95ch]">Bottles issued are full bottles taken from the cellar for each empty handed back. Simulated, as are the bills. A gap under {MIX_RULES.minGapBottles} bottles is never flagged.</Note>
           </div>
         </Section>
       )}
+
+      {story && (
+        <Section id="till.example" forceOpen={openExample} title="Worked example: a bill reopened after the guests paid" summary={`Last night at ${outletLabel(story.outletId)}. How one flag is found, step by step.`}>
+          <Panel title={`Last night at ${outletLabel(story.outletId)}: a bill changed after payment`} action={storyCase && <Badge tone={storyCase.status === "closed" ? "neutral" : "warn"}>{STATUS_LABEL[storyCase.status]}</Badge>}>
+            <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                [fmtTime(story.paidMin), `A table of ${story.covers} pays ${money(story.paid)} by ${story.payment}`, story.removed[0]?.readyMin !== undefined ? `The kitchen marked the lamb chops ready at ${fmtTime(story.removed[0].readyMin)}` : ""],
+                [fmtTime(story.reopenMin), "The paid bill is reopened", "Under the login that rang it"],
+                [fmtTime(story.reopenMin + 1), `${removedWords} taken off`, `${money(removedValue)}, no reason, no approval`],
+                [fmtTime(story.closedMin), `Closed again at ${money(story.after)}`, `${money(story.paid - story.after)} less than the guests paid`],
+              ].map(([time, title, detail], i) => (
+                <li key={i} className={cn("relative rounded-2xl border p-4", i === 2 ? "border-warn/40 bg-warn-soft" : "border-line")}>
+                  <p className="num text-[13px] text-steel">{time}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-ink">{title}</p>
+                  {detail && <p className="mt-1 text-xs text-steel">{detail}</p>}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="max-w-[70ch] text-sm text-graphite">Tyll does not conclude why. The case shows the bill before and after, and what to check: whether the dish was sent back, and whether the cash count for the shift matched what the guests paid.</p>
+              {storyCase && <Button onClick={() => router.push(`/investigations/${story.caseId}`)}>Open the investigation <ArrowRight size={15} className="rtl:rotate-180" /></Button>}
+            </div>
+          </Panel>
+        </Section>
+      )}
+
+      <Section id="till.rules" title="What Tyll checks" summary="The rules agreed with the hotel.">
+        <ul className="space-y-3 text-sm text-graphite">
+          <li>A bill reopened after payment and closed lower, with no manager&rsquo;s approval.</li>
+          <li>A cheaper item rung up: premium bottles going out faster than they are billed while the cheaper serve is billed, such as house wine for the reserve red or singles for doubles. At least {MIX_RULES.minGapBottles} bottles and {Math.round(MIX_RULES.minShare * 100)}% of what they give, over {MIX_RULES.days} days. An estimate.</li>
+          <li>Open items, the misc button and prices changed by hand, more than {Math.round(POLICY.priceBelowShare * 100)}% below the menu price of the item on the ticket, with no approval.</li>
+          <li>The same item rung twice within {POLICY.duplicateSeconds} seconds with more of it on the bill than guests at the table, or {POLICY.quantityMin} or more of one item at more than {POLICY.quantityPerGuest} a guest.</li>
+        </ul>
+      </Section>
     </div>
   );
 }

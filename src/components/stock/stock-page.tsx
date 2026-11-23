@@ -12,7 +12,7 @@ import { OnOrder, OrderNowButton } from "@/components/stock/order-now";
 import { EmptyState, PageHeader, Panel, Segmented, Skeleton, StatusPill, SummaryBar, TableWrap, Tabs, Td, Th, WidgetError, cn, linkButton, rowClass, textLink, useSort, type Rag } from "@/components/ui";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { ingredientById, propertyById } from "@/lib/data/catalog";
-import { STOCK_AREAS, STOCK_GROUPS, groupByStock, stockAreaOf, stockGroupOf, type StockArea } from "@/lib/data/locations";
+import { STOCK_AREAS, groupByStock, stockAreaOf, type StockArea } from "@/lib/data/locations";
 import { can } from "@/lib/domain/access";
 import { countVariance, countVarianceValue } from "@/lib/domain/inventory";
 import { VARIANCE_RULES } from "@/lib/domain/variance";
@@ -29,8 +29,10 @@ const RANK: Record<StockHealth, number> = { critical: 0, low: 1, fine: 2 };
 
 const name = (i: { ingredientId: string }) => ingredientById[i.ingredientId].name;
 /** Why an item is not fine, in words, so a status never stands alone. */
-const why = (r: PlanItem) => (r.health === "critical" ? "Runs out before an order placed today can arrive" : r.health === "low" ? (r.par > 0 && r.onHand < r.par / 2 ? "Under half of target stock" : r.orderBy ? `Order by ${r.orderBy === DEMO_TODAY ? "today" : fmtDate(r.orderBy, true)} to avoid running out` : "Order soon") : "");
+const why = (r: PlanItem) => (r.health === "critical" ? "Runs out before an order arrives" : r.health === "low" ? (r.par > 0 && r.onHand < r.par / 2 ? "Under half of target stock" : r.orderBy ? `Order by ${r.orderBy === DEMO_TODAY ? "today" : fmtDate(r.orderBy, true)}` : "Order soon") : "");
 const daysWords = (i: PlanItem, end: string) => (i.daysUntilOut === null ? (i.predicted > 0 ? `Lasts past ${fmtDate(end)}` : "Not used lately") : i.daysUntilOut === 0 ? "Today" : `${i.daysUntilOut} day${i.daysUntilOut === 1 ? "" : "s"}`);
+/** A critical row in one phrase. A critical item with no run-out date is already empty (an open order covers the month), so it says "Out of stock" rather than gluing "runs out in" to "lasts past". */
+const criticalWords = (i: PlanItem) => (i.onHand <= 0 ? "Out of stock" : i.daysUntilOut === null ? `${fmtQty(i.onHand, i.unit)} left` : i.daysUntilOut === 0 ? `${fmtQty(i.onHand, i.unit)} left, runs out today` : `${fmtQty(i.onHand, i.unit)} left, runs out in ${i.daysUntilOut} day${i.daysUntilOut === 1 ? "" : "s"}`);
 
 /** Only what is about to run out, split the way the stores are: food, drinks, inventory. */
 function CriticalItems({ plan }: { plan: MonthPlanOut }) {
@@ -46,7 +48,7 @@ function CriticalItems({ plan }: { plan: MonthPlanOut }) {
               <li key={r.ingredientId} className="flex items-center gap-3 border-t border-hair pe-4 sm:pe-6">
                 <Link href={`/stock?tab=inventory&item=${r.ingredientId}`} className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-2.5 transition-colors duration-150 hover:bg-cloud sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
                   <span className="text-sm font-medium text-ink">{name(r)}</span>
-                  <span className="num text-table text-graphite">{STOCK_GROUPS.find((g) => g.id === stockGroupOf(r.ingredientId))!.name}, {fmtQty(r.onHand, r.unit)} left, runs out in {daysWords(r, plan.period.to).toLowerCase()}</span>
+                  <span className={cn("num text-table", r.onHand <= 0 ? "font-medium text-neg" : "text-graphite")}>{criticalWords(r)}</span>
                 </Link>
                 <OrderNowButton items={[r]} propertyId={plan.propertyId} /><OnOrder item={r} />
               </li>
@@ -84,7 +86,7 @@ function AllItems({ plan, area, initialShow = "all" }: { plan: MonthPlanOut; are
   const count = (h: StockHealth) => plan.items.filter((i) => i.health === h).length;
   return (
     <>
-      <p className="px-4 pt-4 text-[13px] text-steel sm:px-6">{area === "inventory" ? "Glassware, china and hotel supplies, which are reused until they break or run out. On hand is an estimate from the last count, deliveries and breakage." : "On hand is an estimate from the last count, deliveries and sales. Critical means an order placed today would arrive too late."}</p>
+      <p className="px-4 pt-4 text-[13px] text-steel sm:px-6">{area === "inventory" ? "Glassware, china and supplies. On hand and value are estimates." : "On hand and value are estimates."}</p>
       <div className="flex flex-wrap items-center gap-2 px-4 py-4 sm:px-6">
         <Segmented size="sm" label="Show items" value={show} onChange={setShow} options={[{ value: "all", label: `All ${plan.items.length}` }, { value: "critical", label: `Critical ${count("critical")}` }, { value: "low", label: `Low ${count("low")}` }, { value: "fine", label: `Fine ${count("fine")}` }]} />
         <div className="relative ms-auto w-full sm:w-[220px]">
@@ -162,7 +164,7 @@ function ExpectedVsActual({ propertyId, area }: { propertyId: string; area: Stoc
   return (
     <Panel
       title="Expected vs actual"
-      description={`What should be left based on sales, against what was counted. Highlighted when the gap is over ${fmtPct(VARIANCE_RULES.minShare, 0)} and worth at least ${money(VARIANCE_RULES.minValue)}. ${flagged.length} highlighted, ${money(-sum(flagged, (r) => r.value))} in total.`}
+      description={`${flagged.length} highlighted, ${money(-sum(flagged, (r) => r.value))} in total. Highlighted: over ${fmtPct(VARIANCE_RULES.minShare, 0)} and ${money(VARIANCE_RULES.minValue)}.`}
       flush
     >
       {rows.length === 0 ? <div className="px-4 pb-6 sm:px-6"><EmptyState title="No counts yet">Start a stock count to compare it with sales.</EmptyState></div> : (
@@ -235,12 +237,11 @@ export function StockPage() {
   const planned = new Set(plan?.items.map((i) => i.ingredientId) ?? []);
   const onHandValue = valued ? sum(valued.rows.filter((r) => planned.has(r.ingredientId)), (r) => r.value) : plan ? sum(plan.items, (i) => i.onHand * i.unitPrice) : 0;
   const parValue = plan ? sum(plan.items, (i) => i.par * i.unitPrice) : 0;
-  const halfPar = plan?.items.filter((i) => i.par > 0 && i.onHand < i.par / 2).length ?? 0;
   const used = daily.map(({ date, t }) => ({ date, value: Math.round(t.theoCost + t.waste + t.breakage) }));
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Stock levels" question="How much stock is left?" lead="Estimates from the last count, deliveries and sales. Simulated data." />
+      <PageHeader title="Stock levels" question="How much stock is left?" lead="Estimates. Simulated data." />
       {error ? <WidgetError>The stock figures could not load.</WidgetError> : !plan || !view ? (
         <div className="space-y-4" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div>
       ) : (
@@ -248,8 +249,8 @@ export function StockPage() {
           <SummaryBar
             items={[
               { label: "Critical", value: by("critical"), tone: by("critical") ? "neg" : "pos", compare: { text: by("critical") ? "Order today" : "Nothing critical", good: by("critical") ? false : true }, href: "/stock?show=critical" },
-              { label: "Low", value: by("low"), tone: by("low") ? "warn" : "pos", compare: { text: `${halfPar} under half of target stock`, good: null }, href: "/stock?show=low" },
-              { label: "Stock on hand", value: local(onHandValue), compare: { text: `${valued?.valuation ? `${valued.valuation.label}. ` : ""}${fmtPct(parValue ? onHandValue / parValue : 0, 0)} of target stock value`, good: null }, href: "/stock?show=all" },
+              { label: "Low", value: by("low"), tone: by("low") ? "warn" : "pos", compare: { text: by("low") ? "Order soon" : "Nothing low", good: by("low") ? null : true }, href: "/stock?show=low" },
+              { label: "Stock on hand", value: local(onHandValue), compare: { text: `Estimate, ${fmtPct(parValue ? onHandValue / parValue : 0, 0)} of target stock value`, good: null }, href: "/stock?show=all" },
               ...(unexplained ? [{ label: "Missing, needing a look", value: local(unexplained.value), tone: unexplained.value > 0 ? "warn" as const : undefined, compare: { text: `${unexplained.items} ${unexplained.items === 1 ? "item" : "items"} to check`, good: unexplained.items ? false : true }, href: "/stock?tab=where" }] : []),
             ]}
             trend={!daily.some(({ t }) => t.theoCost > 0) ? undefined : <StripTrend goodWhen="none" title="Stock used per day, last 30 days" points={used} format={(n) => fmtMoney(n, sel.currency)} explain="Stock used each day at cost: what the recipes of sold dishes needed, plus waste and breakage." series={[

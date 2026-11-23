@@ -98,7 +98,7 @@ export function DrinksByWaiter() {
           { label: "Waiters to coach", value: fmtNum(toCoach.length), tone: toCoach.length ? "warn" : "pos", compare: first && firstShift ? { text: `${SHIFT_LABEL[firstShift.shift]} shifts at ${outletLabel(first.o.outletId)}`, good: false } : { text: "Every waiter in line with colleagues", good: true }, onClick: () => scrollTo("waiters-chart") },
           { label: "Drinks per guest", value: per(rate), compare: versusRate(rate, rateBefore, period), onClick: () => scrollTo("waiters-chart") },
           { label: "Tables with food, no drink", value: pct(noDrink, foodTables), compare: { text: `${fmtNum(noDrink)} of ${fmtNum(foodTables)} tables with food`, good: null }, onClick: () => scrollTo("waiters-tables") },
-          { label: "Drinks not sold, to coach", value: money(notSold), tone: "money", compare: { text: "An estimate, at the average drink price", good: null }, onClick: first ? () => open(first.w, first.o) : undefined },
+          { label: "Drinks not sold, to coach", value: money(notSold), tone: "money", compare: { text: "An estimate", good: null }, onClick: first ? () => open(first.w, first.o) : undefined },
         ]}
         trend={
           <StripTrend
@@ -124,8 +124,8 @@ export function DrinksByWaiter() {
         <Segmented size="sm" label="Shift" value={shift} onChange={(v) => setParam({ shift: v })} options={outlet.shifts.map((s) => ({ value: s.shift, label: SHIFT_LABEL[s.shift] }))} />
       </div>
 
-      <div id="waiters-chart" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-[1.6fr_1fr] [&>*]:min-w-0">
-        <Panel title={`${outletLabel(outlet.outletId)}, ${SHIFT_LABEL[shift].toLowerCase()} shift`} description={data.mayCoach ? `Drinks per guest by waiter, last ${days} days. Choose a waiter to see the tables and to coach.` : `Drinks per guest by waiter, last ${days} days. Choose a waiter to see the tables.`}>
+      <div id="waiters-chart" className="scroll-mt-24">
+        <Panel title={`${outletLabel(outlet.outletId)}, ${SHIFT_LABEL[shift].toLowerCase()} shift`} description={data.mayCoach ? `Last ${days} days. Choose a waiter to coach.` : `Last ${days} days. Choose a waiter to see the tables.`}>
           <BarsAgainstLine
             format={per}
             line={team.rate}
@@ -136,7 +136,7 @@ export function DrinksByWaiter() {
               label: `${w.name}, ${(ROLE_WORD[w.role] ?? w.role).toLowerCase()}`,
               value: s.rate,
               tone: s.status === "coach" ? "warn" : s.status === "too_few" ? "muted" : "ink",
-              sub: s.peerRate === null ? `${fmtNum(s.guests)} guests` : `Colleagues on the same shifts ${per(s.peerRate)} · ${fmtNum(s.comparedGuests)} guests`,
+              sub: s.peerRate === null ? `${fmtNum(s.guests)} guests` : `Colleagues ${per(s.peerRate)} · ${fmtNum(s.comparedGuests)} guests`,
               badge: s.status === "in_line" && !w.coaching ? undefined : <>
                 {s.status !== "in_line" && <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>}
                 {w.coaching && <Badge tone="ink">{`Coached ${fmtDate(w.coaching.date)}`}</Badge>}
@@ -145,18 +145,10 @@ export function DrinksByWaiter() {
             }))}
           />
         </Panel>
-        <Panel title="How Tyll compares" description="A low figure is a prompt to coach, not proof of anything else.">
-          <ul className="space-y-3 text-sm text-graphite">
-            <li>Each bill counts for the waiter whose till login rang it. Drinks are the drinks billed; complimentary and removed ones are not sold.</li>
-            <li>Each waiter is compared with the colleagues who worked the same outlet on the same days and shift, so a busy Saturday night or a quiet breakfast counts for no one.</li>
-            <li>{`Marked to coach when drinks per guest on a shift is ${Math.round(data.rules.below * 100)}% or more below those colleagues, the gap is beyond what chance alone produces, and there are at least ${data.rules.minGuests} guests to compare.`}</li>
-            <li>The breakfast buffet includes coffee and juice, so a breakfast bill is never a table without drinks. Banquets and Events is left out: drinks there are sold as packages per event.</li>
-          </ul>
-        </Panel>
       </div>
 
       <div id="waiters-tables" className="scroll-mt-24">
-        <Panel title="Tables with food and no drink" description={`${SHIFT_LABEL[shift]} shift, last ${days} days. Most are guests who did not want a drink. Many more than colleagues on the same shifts is worth a word with the waiter, and with the bar.`} flush>
+        <Panel title="Tables with food and no drink" description={`${SHIFT_LABEL[shift]} shift, last ${days} days. Most are guests who did not want a drink.`} flush>
           <ul className="divide-y divide-hair border-t border-hair">
             {shownTables.map(({ w, s }) => {
               const extra = Math.round(s.noDrink - s.expectedNoDrink);
@@ -165,7 +157,7 @@ export function DrinksByWaiter() {
                   <button type="button" onClick={() => open(w, outlet)} className="flex w-full flex-col gap-1 px-5 py-3.5 text-start transition-colors duration-150 hover:bg-cloud sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
                     <span className="min-w-0">
                       <span className="block text-sm text-ink">{w.name}</span>
-                      <span className="block text-xs text-steel">{`${fmtNum(s.noDrink)} of ${fmtNum(s.foodTables)} tables with food had no drink (${pct(s.noDrink, s.foodTables)}). Colleagues' share on the same shifts would give about ${fmtNum(Math.round(s.expectedNoDrink))}.`}</span>
+                      <span className="block text-xs text-steel">{`${fmtNum(s.noDrink)} of ${fmtNum(s.foodTables)} tables with no drink (${pct(s.noDrink, s.foodTables)}). About ${fmtNum(Math.round(s.expectedNoDrink))} at colleagues' pace.`}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
                       {extra > 0 && s.status === "coach" ? <Badge tone="warn">{`${fmtNum(extra)} more than colleagues`}</Badge> : extra > 0 ? <span className="num text-xs text-graphite">{`${fmtNum(extra)} more`}</span> : <span className="text-xs text-graphite">In line</span>}
@@ -181,7 +173,16 @@ export function DrinksByWaiter() {
         </Panel>
       </div>
 
-      <Section id="waiters.all" flush title="Every waiter, every shift" summary={`${fmtNum(everyone.length)} waiters at ${fmtNum(outlets.length)} ${outlets.length === 1 ? "outlet" : "outlets"}, ${fmtNum(guests)} guests in the last ${days} days.${data.left.length ? " Banquets and Events is left out." : ""}`}>
+      <Section id="waiters.rules" title="How Tyll compares" summary="A low figure is a prompt to coach, not proof.">
+        <ul className="space-y-3 text-sm text-graphite">
+          <li>Each bill counts for the waiter whose till login rang it. Drinks are the drinks billed; complimentary and removed ones are not sold.</li>
+          <li>Each waiter is compared with the colleagues who worked the same outlet on the same days and shift, so a busy Saturday night or a quiet breakfast counts for no one.</li>
+          <li>{`Marked to coach when drinks per guest on a shift is ${Math.round(data.rules.below * 100)}% or more below those colleagues, the gap is beyond what chance alone produces, and there are at least ${data.rules.minGuests} guests to compare.`}</li>
+          <li>The breakfast buffet includes coffee and juice, so a breakfast bill is never a table without drinks. Banquets and Events is left out: drinks there are sold as packages per event.</li>
+        </ul>
+      </Section>
+
+      <Section id="waiters.all" flush title="Every waiter, every shift" summary={`${fmtNum(everyone.length)} waiters, ${fmtNum(guests)} guests, last ${days} days.`}>
         <TableWrap>
           <table className="w-full min-w-[860px] text-sm">
             <thead><tr><Th>Waiter</Th><Th>Outlet</Th><Th>Shift</Th><Th align="right">Guests</Th><Th align="right">Drinks per guest</Th><Th align="right">Colleagues</Th><Th align="right">No drink, of tables with food</Th><Th>What Tyll found</Th></tr></thead>
@@ -201,7 +202,7 @@ export function DrinksByWaiter() {
             </tbody>
           </table>
         </TableWrap>
-        <Note className="px-6 py-4">Bills, till logins and shifts are simulated. Drinks per guest is drinks billed divided by the guests on the bill. Voided bills are left out. Drinks not sold is what colleagues&rsquo; pace on the same shifts would have sold, at the outlet&rsquo;s average drink price: an estimate, not money lost.</Note>
+        <Note className="px-6 py-4">Bills, till logins and shifts are simulated. Drinks not sold is an estimate at colleagues&rsquo; pace, not money lost.</Note>
       </Section>
 
       <WaiterDrawer
@@ -325,8 +326,8 @@ function WaiterDetail({ o, w, days, view, onSaved, mayDrinks, money }: { o: Outl
       <div>
         <h3 className="text-[15px]">Tables with food and no drink</h3>
         <p className="mt-1 text-xs text-steel">{only
-          ? `${fmtNum(only.noDrink)} of ${fmtNum(only.foodTables)} tables with food on ${SHIFT_WORDS[only.shift]}, last ${days} days. Colleagues' share on the same shifts would give about ${fmtNum(Math.round(only.expectedNoDrink))}. Largest estimate first.`
-          : `${fmtNum(w.noDrink)} of ${fmtNum(w.foodTables)} tables with food, every shift, last ${days} days. Colleagues' share on the same shifts would give about ${fmtNum(Math.round(w.expectedNoDrink))}. Largest estimate first.`}</p>
+          ? `${fmtNum(only.noDrink)} of ${fmtNum(only.foodTables)} tables on ${SHIFT_WORDS[only.shift]}, last ${days} days. About ${fmtNum(Math.round(only.expectedNoDrink))} at colleagues' pace.`
+          : `${fmtNum(w.noDrink)} of ${fmtNum(w.foodTables)} tables, every shift, last ${days} days. About ${fmtNum(Math.round(w.expectedNoDrink))} at colleagues' pace.`}</p>
         {list.length === 0 ? <p className="mt-3 text-sm text-graphite">None in this period.</p> : (
           <ul className="mt-2 divide-y divide-hair">
             {tables.map((t) => (
@@ -345,7 +346,7 @@ function WaiterDetail({ o, w, days, view, onSaved, mayDrinks, money }: { o: Outl
           </ul>
         )}
         {list.length > TOP && <button type="button" onClick={() => setEveryTable((v) => !v)} className={cn(textLink, "mt-2")}>{everyTable ? "Show the five largest" : `Show all ${list.length} tables`}</button>}
-        <Note className="mt-3">The amount is what colleagues on the same shift sold in drinks per guest, at the average drink price: an estimate. Each amount is one table at colleagues&rsquo; pace, so they do not add up to the estimate for the shift, which counts every table, with drinks or without. A table with no drink is most often a guest who did not want one. If drinks were served at these tables, ask the bar whether they were rung.</Note>
+        <Note className="mt-3">Each amount is an estimate at colleagues&rsquo; pace. Most often the guest did not want a drink. If drinks were served, ask the bar whether they were rung.</Note>
         {mayDrinks && <Link prefetch={false} href="/drinks" className={cn(textLink, "mt-2")}>Drinks poured and not billed are on Over pouring</Link>}
       </div>
     </div>

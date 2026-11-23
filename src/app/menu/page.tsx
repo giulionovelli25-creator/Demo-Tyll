@@ -14,7 +14,7 @@ export default function MenuPage() {
   const where = sel.outletIds.length === 1 ? outletById[sel.outletIds[0]].name : propertyId ? propertyById[propertyId].name : GROUP_NAME;
   return (
     <div className="space-y-5">
-      <PageHeader title="Menu performance" lead={`${where}. Margins use each item's recipe cost on the day it was sold.`}>
+      <PageHeader title="Menu performance" lead={`${where}. Simulated data.`}>
         <Badge>{fmtRange(sel.range)}</Badge>
       </PageHeader>
       <Panel flush className="pt-5">

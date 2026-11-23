@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Section } from "@/components/disclosure";
+
 import { Badge, Button, Drawer, EmptyState, Note, PageHeader, Panel, Segmented, Skeleton, SummaryBar, WidgetError, cn, textLink, toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAlertFeed } from "@/lib/alert-feed";
@@ -126,7 +128,7 @@ export function AutoOrdering({ tabs }: { tabs?: ReactNode } = {}) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Automatic ordering" question="What did Tyll order for me this morning?" lead={`Every morning${s ? ` at ${s.time}` : ""} Tyll orders what the prediction says must be ordered today or tomorrow, one order per supplier. Small orders go straight to the supplier; the rest wait for approval. Simulated data: nothing is sent to a supplier.`}>
+      <PageHeader title="Automatic ordering" question="What did Tyll order for me this morning?" lead="In this demo nothing is sent to a supplier.">
         {s && <Badge tone={s.on ? "pos" : "neutral"}>{s.on ? "On" : "Off"}</Badge>}
       </PageHeader>
       {tabs}
@@ -145,7 +147,7 @@ export function AutoOrdering({ tabs }: { tabs?: ReactNode } = {}) {
           />
 
           <section id="auto-orders" className="scroll-mt-24">
-            <Panel title={run ? `This morning's orders, ${fmtDate(run.date)} at ${run.time}` : "This morning's orders"} description={run ? "One order per supplier, at the quantities on Predictions." : undefined} flush>
+            <Panel title={run ? `This morning's orders, ${fmtDate(run.date)} at ${run.time}` : "This morning's orders"} flush>
               {!s.on && !run ? (
                 <div className="p-6"><EmptyState title="Automatic ordering is off" action={auto.mayChange ? <Button onClick={() => setEditing(true)}>Turn it on</Button> : undefined}>Orders are built by hand on Predictions until it is turned on.</EmptyState></div>
               ) : orders.length === 0 ? (
@@ -154,12 +156,12 @@ export function AutoOrdering({ tabs }: { tabs?: ReactNode } = {}) {
                 <ul>{orders.map((r) => <OrderRow key={r.id} r={r} money={money} />)}</ul>
               )}
               {run && run.skipped.length > 0 && (
-                <p className="border-t border-hair px-5 py-3 text-[13px] text-graphite sm:px-6"><span className="font-medium text-ink">Left for you to order by hand: </span>{run.skipped.map((x) => ingredientById[x.ingredientId].name).join(", ")}. They are on the list of items never ordered automatically.</p>
+                <p className="border-t border-hair px-5 py-3 text-[13px] text-graphite sm:px-6"><span className="font-medium text-ink">Left for you to order by hand: </span>{run.skipped.map((x) => ingredientById[x.ingredientId].name).join(", ")}.</p>
               )}
             </Panel>
           </section>
 
-          <Panel title="The rules" description={`Set by ${personName(s.changedBy)}. The same rules every morning, written out so anyone can check them.`}>
+          <Section id="auto.rules" title="The rules" summary={`Set by ${personName(s.changedBy)}. Orders up to ${money(s.sendUnder)} go without approval.`}>
             <dl>
               <Rule label="When">Every morning at {s.time}, after last night&rsquo;s sales, today&rsquo;s bookings and events are in.</Rule>
               <Rule label="What is ordered">Items whose order date on the What to order tab is today or tomorrow, at the quantity it shows, from the usual supplier. One order per supplier.</Rule>
@@ -168,7 +170,7 @@ export function AutoOrdering({ tabs }: { tabs?: ReactNode } = {}) {
               <Rule label="Never ordered automatically">{s.never.length ? s.never.map((g) => ingredientById[g].name).join(", ") : "None"}</Rule>
               <Rule label="Who is told">Purchasing, for each order that waits. The storekeeper, for each delivery on its way.</Rule>
             </dl>
-          </Panel>
+          </Section>
           {s && propertyId && <RulesDrawer key={`${editing}`} open={editing} onClose={() => setEditing(false)} settings={s} propertyId={propertyId} />}
         </>
       )}

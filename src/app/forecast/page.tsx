@@ -89,7 +89,7 @@ function Orders({ tab, tabs, setTab, predicts, planTabs }: { tab: Tab; tabs: Tab
       <PageHeader
         title={LABEL[tab]}
         question={tab === "approvals" ? "What is on order, and what still needs a decision?" : undefined}
-        lead={tab === "approvals" ? (data ? `${waiting.length} waiting for approval, ${toSend.length ? `${toSend.length} approved and not sent, ` : ""}${onTheWay.length} on the way${late.length ? ` (${late.length} late)` : ""}, ${drafts.length} ${drafts.length === 1 ? "draft" : "drafts"}.` : "Loading orders.") : undefined}
+        lead={tab === "approvals" && toSend.length ? `${toSend.length} approved and not sent yet.` : undefined}
       >
         {!planning && predicts && can(user, "purchase.create") && <Link href="/forecast" className={linkButton("primary")}>Build order</Link>}
       </PageHeader>
@@ -98,7 +98,7 @@ function Orders({ tab, tabs, setTab, predicts, planTabs }: { tab: Tab; tabs: Tab
           items={[
             { label: "Your drafts", value: drafts.length, compare: { text: drafts.length ? `${money(value(drafts))} not sent yet` : "Nothing started", good: null }, href: "/forecast?tab=approvals&queue=drafts" },
             { label: "Waiting for approval", value: waiting.length, tone: waiting.length ? "warn" : undefined, compare: { text: waiting.length ? `${money(value(waiting))} to approve` : "Nothing waiting", good: null }, href: "/forecast?tab=approvals&queue=purchasing" },
-            { label: "Awaiting delivery", value: onTheWay.length, compare: { text: onTheWay.length ? `${money(value(onTheWay))} on the way` : "Nothing on the way", good: null }, href: "/forecast?tab=approvals&queue=delivery" },
+            { label: "Awaiting delivery", value: onTheWay.length, compare: { text: late.length ? `${late.length} late, ${money(value(onTheWay))} on the way` : onTheWay.length ? `${money(value(onTheWay))} on the way` : "Nothing on the way", good: late.length ? false : null }, href: "/forecast?tab=approvals&queue=delivery" },
             { label: "Next order", value: nextOrder ? (nextOrder === DEMO_TODAY ? "Today" : fmtDate(nextOrder, true)) : "None due", tone: nextOrder === DEMO_TODAY ? "warn" : undefined, compare: { text: nextOrder ? `${dueNext} ${dueNext === 1 ? "item" : "items"} to order by then` : "Stock covers the month", good: null }, href: "/forecast" },
           ]}
         />

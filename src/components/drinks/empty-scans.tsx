@@ -28,8 +28,7 @@ export function emptiesSummary(e: PourEmpties | undefined): ReactNode {
   const rest = e.outlets.length - scanning.length;
   return (
     <>
-      <span>{scanning.map((o) => `${outletById[o.outletId].name} since ${fmtDate(o.from!)}`).join(", ")}.</span>{" "}
-      <span>{fmtNum(week)} {week === 1 ? "empty" : "empties"} scanned in the last 7 days.</span>
+      <span>{`${scanning.map((o) => outletById[o.outletId].name).join(" and ")}: ${fmtNum(week)} ${week === 1 ? "empty" : "empties"} in 7 days.`}</span>
       {rest > 0 && <>{" "}<span>{rest === 1 ? "One other outlet is simulated." : `${rest} other outlets are simulated.`}</span></>}
     </>
   );
@@ -76,7 +75,7 @@ export function EmptyScans({ onHelp, openFirst }: { onHelp: () => void; openFirs
         </div>
       )}
       {photo && <EmptiesPhotoDrawer onClose={() => setPhoto(false)} />}
-      <Note className="px-4 pt-4 text-[13px] sm:px-6">Staff scan each empty wine or spirit bottle before it goes in the bin, or photograph the crate at close. Where an outlet does, its bottles here are those empties plus the open bottle counted at close. Elsewhere bottles opened are simulated.</Note>
+      <Note className="px-4 pt-4 text-[13px] sm:px-6">Bottles used are the empties plus the open bottle at close. Elsewhere they are simulated.</Note>
       <div className="pt-3">
         <TableWrap>
           <table className="w-full min-w-[340px] text-table sm:min-w-[520px]">
@@ -97,7 +96,7 @@ export function EmptyScans({ onHelp, openFirst }: { onHelp: () => void; openFirs
       </div>
       <div className="border-t border-hair px-4 pb-2 pt-4 sm:px-6">
         <p className="text-[13px] font-medium text-ink">Shifts where the empties show the most not billed</p>
-        <p className="mt-0.5 text-[13px] text-steel">Last 30 days, scanned shifts only, largest first.</p>
+        <p className="mt-0.5 text-[13px] text-steel">Last 30 days.</p>
       </div>
       {e.shifts.length === 0 ? <p className="px-4 pb-4 text-sm text-steel sm:px-6">On every scanned shift the empties match the glasses sold.</p> : (
         <ul>

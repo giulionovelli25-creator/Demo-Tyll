@@ -98,7 +98,7 @@ export function Panel({ title, description, action, children, className, flush }
  * Every page starts the same way: title, the one question the page answers, a one line summary, the primary action top right.
  * Key numbers and detail follow.
  */
-export function PageHeader({ title, question, lead, children, crumbs }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode }) {
+export function PageHeader({ title, lead, children, crumbs }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode }) {
   const Icon = MODULE_ICON[moduleOfPath(usePathname() ?? "/")];
   return (
     <header data-tour="page" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-1">
@@ -108,7 +108,7 @@ export function PageHeader({ title, question, lead, children, crumbs }: { title:
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-accent-soft text-accent-ink"><Icon size={18} aria-hidden /></span>
           <h1 className="text-[26px] font-medium leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">{title}</h1>
         </div>
-        {question && <p className="mt-2 text-[15px] font-medium text-accent-ink">{question}</p>}
+        {/* The title says what the page is; a question repeating it was one more line to read, so it is not shown. */}
         {lead && <p className="mt-1 text-[13px] leading-relaxed text-steel">{lead}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2 sm:pt-1">{children}</div>}

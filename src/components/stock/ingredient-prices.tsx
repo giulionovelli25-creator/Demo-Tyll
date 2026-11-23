@@ -33,7 +33,7 @@ export function IngredientPrices() {
   const clear = useDemo((s) => s.clearIngredientPrice);
   const unit = (g: string) => (ingredientById[g].unit === "each" ? "unit" : ingredientById[g].unit === "l" ? "L" : ingredientById[g].unit);
   return (
-    <Panel title="Ingredient prices" description={`${data?.basis ?? "Valued at weighted average cost from supplier invoices"}: approved invoices of the last ${data?.windowDays ?? 90} days. ${mayEdit ? "A different price can be set by hand, with the reason." : "Your role can view prices but not change them."}`} flush>
+    <Panel title="Ingredient prices" description={`Average price paid, approved invoices of the last ${data?.windowDays ?? 90} days.${mayEdit ? "" : " View only."}`} flush>
       <div className="scroll-thin max-h-[760px] overflow-y-auto">
         <ul className="divide-y divide-hair">
           {(data?.prices ?? []).map((p) => {

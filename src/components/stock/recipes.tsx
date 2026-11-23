@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Camera, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass, textLink } from "@/components/ui";
+import { MoreDetail } from "@/components/disclosure";
 import { can } from "@/lib/domain/access";
 import { MenuPhotoDrawer } from "./menu-photo";
 import { RecipePhotoDrawer } from "./recipe-photo";
@@ -69,7 +70,7 @@ export function Recipes() {
     {view === "modifiers" && (menu ? <Modifiers menu={menu} /> : <Skeleton className="h-48 w-full" />)}
     {view === "recipes" && (
     <div>
-      <Panel title="Recipes for the top 20 items" description="Cost per portion at today's ingredient prices, valued at weighted average cost from supplier invoices, against the selling price. Choose a recipe to see what goes into it." flush>
+      <Panel title="Recipes for the top 20 items" description="Cost per portion against the selling price." flush>
         <TableWrap>
           <table className="w-full min-w-[640px] text-sm">
             <thead><tr><Th>Item</Th><Th align="right">Recipe cost</Th><Th align="right">Selling price</Th><Th align="right">Gross profit</Th><Th align="right">Margin</Th><Th align="right">Cost change</Th></tr></thead>
@@ -130,7 +131,10 @@ export function Recipes() {
             </tbody>
           </table>
         </TableWrap>
-        <Note className="px-6 py-4">Shown in the group price list (euros). Each outlet applies its own price level and each property its own cost level, which Menu performance on the Overview takes into account. The other six menu items use a standard cost until their recipes are built.</Note>
+        <MoreDetail label="How this is worked out" className="px-6 py-4">
+          <Note>Cost per portion at today&apos;s ingredient prices, valued at weighted average cost from supplier invoices.</Note>
+          <Note>Shown in the group price list (euros). Each outlet applies its own price level and each property its own cost level, which Menu performance on the Overview takes into account. The other six menu items use a standard cost until their recipes are built.</Note>
+        </MoreDetail>
       </Panel>
     </div>
     )}

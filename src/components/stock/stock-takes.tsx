@@ -96,7 +96,7 @@ function Detail({ id }: { id: string }) {
         ]}
       />
       {t.status === "counting" && <Panel><p className="text-sm text-ink">Still being counted.</p><Link prefetch={false} href={`/count?take=${t.id}`} className={cn(linkButton("primary"), "mt-3")}>Continue counting</Link></Panel>}
-      <Panel title="Variance by group" flush>
+      <Panel title="Differences by group" flush>
         <TableWrap>
           <table className="w-full min-w-[640px] text-table">
             <thead><tr><Th>Group</Th><Th align="right">Counted</Th><Th align="right">Missing</Th><Th align="right">Surplus</Th><Th align="right">Net</Th></tr></thead>
@@ -104,7 +104,7 @@ function Detail({ id }: { id: string }) {
           </table>
         </TableWrap>
       </Panel>
-      <Panel title="Variance by item" action={<Segmented label="Show" size="sm" value={only} onChange={setOnly} options={[{ value: "diff", label: "Differences" }, { value: "all", label: "Every counted item" }]} />} flush>
+      <Panel title="Differences by item" action={<Segmented label="Show" size="sm" value={only} onChange={setOnly} options={[{ value: "diff", label: "Differences" }, { value: "all", label: "Every counted item" }]} />} flush>
         {lines.length === 0 ? <div className="p-6"><EmptyState title="No differences">Every counted item matches the system figure.</EmptyState></div> : (
           <>
           <ul className="divide-y divide-hair md:hidden">
@@ -127,10 +127,10 @@ function Detail({ id }: { id: string }) {
           </TableWrap>
           </>
         )}
-        <Note className="px-6 py-4">A difference is something to check: a delivery not recorded, waste not logged, a recipe that does not match, or stock that left the store. It is not proof of how it happened.</Note>
+        <Note className="px-6 py-4">A difference is something to check, not proof of what happened.</Note>
       </Panel>
       {t.status === "submitted" && (
-        <Panel title="Review, then approve" description={`${t.large ? `${t.large} large ${t.large === 1 ? "difference" : "differences"} to check first, highlighted below. ` : ""}Approving sets stock to what was counted for every counted item. Rejecting changes nothing; the counts stay on record.`}>
+        <Panel title="Review, then approve" description={`${t.large ? `${t.large} large ${t.large === 1 ? "difference" : "differences"} to check first, highlighted below. ` : ""}Approving sets stock to the count. Rejecting changes nothing.`}>
           {data.mayDecide ? (
             <div className="space-y-3">
               <TextArea label="Note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: checked the cellar difference with the bar manager" />
@@ -151,8 +151,8 @@ function MonthEnd({ propertyId }: { propertyId: string }) {
   const money = (n: number) => fmtMoney(n, propertyById[propertyId].currency);
   const csv = () => data && downloadCsv(`tyll-stock-takes-${propertyId}-${month}.csv`, [["Stock take", "Date", "Location", "Kind", "Items counted", "System value", "Counted value", "Missing", "Surplus", "Net", "Approved by"], ...data.takes.map((t) => [t.id, t.date, t.location, t.kind, t.counted, t.systemValue, t.countedValue, t.missing, t.surplus, t.net, t.approvedBy ? personName(t.approvedBy) : ""])]);
   return (
-    <Panel title="Month-end report" description="Approved stock takes in the month and the variance accounting books. Every stock take is kept, whatever its outcome." action={<span className="flex items-center gap-3"><select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-9 rounded-full border border-line bg-paper px-3 text-sm">{months.map((m) => <option key={m} value={m}>{new Date(`${m}-01T00:00:00Z`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</option>)}</select>{data && data.takes.length > 0 && <button type="button" className={textLink} onClick={csv}>Download CSV</button>}</span>} flush>
-      {!data ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : data.takes.length === 0 ? <div className="p-6"><EmptyState title="No approved stock take this month">Approved stock takes appear here with their variance.</EmptyState></div> : (
+    <Panel title="Month-end report" description="Approved stock takes only." action={<span className="flex items-center gap-3"><select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-9 rounded-full border border-line bg-paper px-3 text-sm">{months.map((m) => <option key={m} value={m}>{new Date(`${m}-01T00:00:00Z`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</option>)}</select>{data && data.takes.length > 0 && <button type="button" className={textLink} onClick={csv}>Download CSV</button>}</span>} flush>
+      {!data ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : data.takes.length === 0 ? <div className="p-6"><EmptyState title="No approved stock take this month" /></div> : (
         <>
           <TableWrap>
             <table className="w-full min-w-[760px] text-table">
@@ -185,13 +185,13 @@ export function StockTakes({ propertyId, tabs }: { propertyId: string; tabs?: Re
             items={[
               { label: "Approved this month", value: approved.length, compare: { text: `Net ${signed(approved.reduce((s, t) => s + t.report.totals.net, 0), money)}`, good: null } },
               { label: "Waiting for approval", value: takes.filter((t) => t.status === "submitted").length, tone: takes.some((t) => t.status === "submitted") ? "warn" : undefined, compare: { text: "Stock changes only once approved", good: null } },
-              { label: "Being counted", value: takes.filter((t) => t.status === "counting").length, compare: { text: "On phones and tablets", good: null } },
+              { label: "Being counted", value: takes.filter((t) => t.status === "counting").length },
             ]}
             action={data.mayCount && can(user, "stock.count") ? <Button variant="primary" onClick={() => setStarting(true)}>Start a stock take</Button> : undefined}
           />
           {tabs}
           <Panel title="Stock takes" flush>
-            {takes.length === 0 ? <div className="p-6"><EmptyState title="No stock take yet">Start one by area: count on a phone or tablet, by scanning the pack barcode or typing the quantity.</EmptyState></div> : (
+            {takes.length === 0 ? <div className="p-6"><EmptyState title="No stock take yet">Start one by area, on a phone or tablet.</EmptyState></div> : (
               <TableWrap>
                 <table className="w-full min-w-[820px] text-table">
                   <thead><tr><Th>Stock take</Th><Th>What</Th><Th>Status</Th><Th align="right">Counted</Th><Th align="right">Net difference</Th><Th>Started by</Th></tr></thead>

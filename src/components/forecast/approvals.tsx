@@ -15,6 +15,8 @@ import { arrivalText, orderStage } from "@/lib/domain/order-stage";
 import { supplierById } from "@/lib/data/catalog";
 import Link from "next/link";
 import { Choice } from "./parts";
+import { Section } from "@/components/disclosure";
+
 import { type Queue, inQueue, openingQueue } from "@/lib/domain/order-queues";
 import { CHANNEL_LABEL, SEND_LABEL, sendKey, sendState } from "@/lib/domain/dispatch";
 import { WhatsAppThread } from "./whatsapp-thread";
@@ -111,7 +113,7 @@ function RequestList({ base }: { base: string }) {
                 </table>
               </TableWrap>
             )}
-        <Note className="px-6 py-4">Requests are stored on the Tyll server, so every department sees the same record. No order is sent to a real supplier.</Note>
+        <Note className="px-6 py-4">In this demo nothing is sent to a supplier.</Note>
       </Panel>
       {(can(user, "purchase.review") || can(user, "purchase.approveFinance") || can(user, "purchase.approveFnb") || can(user, "purchase.approveManager")) && <ExportLinks propertyId={requests[0]?.propertyId ?? "lis"} />}
     </div>
@@ -164,7 +166,7 @@ const KINDS = [["purchase_orders", "Approved purchase orders"], ["receipts", "Go
 /** Procurement export: CSV for spreadsheets, JSON for a group procurement platform, and the field list for mapping. */
 function ExportLinks({ propertyId }: { propertyId: string }) {
   return (
-    <Panel title="Procurement export" description="For the group's procurement or accounting system. One row per line in CSV; one record per document, with its lines, in JSON.">
+    <Section id="orders.export" title="Procurement export" summary="For the group's procurement or accounting system.">
       <ul className="divide-y divide-hair text-table">
         {KINDS.map(([k, label]) => (
           <li key={k} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -177,7 +179,7 @@ function ExportLinks({ propertyId }: { propertyId: string }) {
           </li>
         ))}
       </ul>
-    </Panel>
+    </Section>
   );
 }
 

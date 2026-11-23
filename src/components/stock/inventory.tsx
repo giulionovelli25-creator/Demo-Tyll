@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { ChevronDown, Search } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, EmptyState, Note, Panel, Stat, TableWrap, Td, Th, cn, rowClass, useSort } from "@/components/ui";
+import { MoreDetail } from "@/components/disclosure";
 import { ingredientById, outletById, propertyById, supplierById } from "@/lib/data/catalog";
 import { STOCK_AREAS, groupByStock } from "@/lib/data/locations";
 import { can } from "@/lib/domain/access";
@@ -56,11 +57,11 @@ export function Inventory({ propertyId }: { propertyId: string }) {
 
   return (
     <div className="space-y-5">
-      <Panel title="Stock since the last count" description={`Estimated stock is the last physical count plus deliveries, less what recipes say was used, less recorded waste and breakage, plus or minus transfers. Last full count: ${lastFull ? fmtDate(lastFull, true) : "none"}.`}>
+      <Panel title="Stock since the last count" description={`Estimates. Last full count: ${lastFull ? fmtDate(lastFull, true) : "none"}.`}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4 xl:grid-cols-7">
           <Stat label="Estimated stock value" value={money(sum(rows, (r) => r.value))} />
           <Stat label="Stock received" value={money(sum(rows, (r) => cost(r, r.received)))} />
-          <Stat label="Expected usage" value={money(sum(rows, (r) => cost(r, r.usage)))} sub="from recipes and sales" />
+          <Stat label="Expected usage" value={money(sum(rows, (r) => cost(r, r.usage)))} />
           <Stat label="Recorded waste" value={money(sum(rows, (r) => cost(r, r.waste)))} />
           <Stat label="Breakages" value={money(sum(rows, (r) => cost(r, r.breakage)))} />
           <Stat label="Transfers, net" value={money(sum(rows, (r) => cost(r, r.transferIn - r.transferOut)))} sub="in less out" />
@@ -130,7 +131,10 @@ export function Inventory({ propertyId }: { propertyId: string }) {
             </table>
           </TableWrap>
         )}
-        <Note className="px-6 py-4">Quantities for {property.name}, valued at today&rsquo;s cost in {property.currency}. Expected usage covers the first 20 recipes. Items sold at a standard cost do not draw down stock yet.</Note>
+        <MoreDetail label="How this is worked out" className="px-6 py-4">
+          <Note>Estimated stock is the last physical count plus deliveries, less what recipes say was used, less recorded waste and breakage, plus or minus transfers.</Note>
+          <Note>Quantities for {property.name}, valued at today&rsquo;s cost in {property.currency}. Expected usage covers the first 20 recipes. Items sold at a standard cost do not draw down stock yet.</Note>
+        </MoreDetail>
       </Panel>
     </div>
   );

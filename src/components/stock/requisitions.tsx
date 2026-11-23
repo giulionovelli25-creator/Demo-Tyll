@@ -58,12 +58,12 @@ export function Requisitions() {
   const find = (id: string | null) => data.requisitions.find((r) => r.id === id) ?? null;
   return (
     <div className="space-y-5">
-      <Panel title="Requisitions and transfers" description="Outlets ask the main store for stock. Stock moves, and its cost is charged to the outlet, only when the store issues it."
+      <Panel title="Requisitions and transfers" description="Charged to the outlet when the store issues it."
         action={data.mayRequest || data.mayIssue ? <Button variant="primary" size="sm" data-action="scan-slip" onClick={() => setScan(true)}><Camera size={15} aria-hidden /> <span className="hidden sm:inline">Scan a requisition slip</span><span className="sm:hidden">Scan slip</span></Button> : undefined}>
         <div className="space-y-5">
-          <FirstHint id="requisitions">Photograph a paper requisition slip: Tyll reads the outlet, the items and the quantities, and the storekeeper confirms what was issued.</FirstHint>
+          <FirstHint id="requisitions">Photograph a paper slip. Tyll reads it, the storekeeper confirms.</FirstHint>
           {data.leaks.length > 0 && (
-            <p className="text-sm text-graphite"><span className="font-medium text-ink">{data.leaks.length} {data.leaks.length === 1 ? "issue" : "issues"} to check this week</span>, {eur(leakValue)} at cost: stock issued without a request or above it. <a href="#req-leaks" className={textLink}>See which</a></p>
+            <p className="text-sm text-graphite"><span className="font-medium text-ink">{data.leaks.length} {data.leaks.length === 1 ? "issue" : "issues"} to check this week</span>{`, ${eur(leakValue)} at cost. `}<a href="#req-leaks" className={textLink}>See which</a></p>
           )}
           {waiting.length > 0 && (
             <div>
@@ -90,7 +90,7 @@ export function Requisitions() {
         </div>
       </Panel>
       {data.charged.length > 0 && (
-        <Section id="req.charged" title="Charged to outlets this week" summary={`${eur(chargedTotal)} issued to ${data.charged.length} ${data.charged.length === 1 ? "outlet" : "outlets"} in the last 7 days, at weighted average cost.`}>
+        <Section id="req.charged" title="Charged to outlets this week" summary={`${eur(chargedTotal)} to ${data.charged.length} ${data.charged.length === 1 ? "outlet" : "outlets"}`}>
           <table className="w-full max-w-md text-sm">
             <thead><tr className="text-xs text-steel"><th className="py-1.5 text-start font-medium">Outlet</th><th className="py-1.5 text-end font-medium">Charged</th></tr></thead>
             <tbody className="num">{data.charged.map((c) => <tr key={c.outletId} className="border-t border-hair"><td className="py-1.5 text-graphite">{placeName(c.outletId)}</td><td className="text-end text-ink">{eur(c.value)}</td></tr>)}</tbody>
@@ -100,7 +100,7 @@ export function Requisitions() {
       )}
       {data.leaks.length > 0 && (
         <div id="req-leaks" className="scroll-mt-24">
-          <Section id="req.leaks" title="Issued without a request or above it" summary={`${data.leaks.length} to check, ${eur(leakValue)} at cost. Not proof of a loss: a request can be missing for a good reason.`}>
+          <Section id="req.leaks" title="Issued without a request or above it" summary={`${data.leaks.length} to check, ${eur(leakValue)} at cost. Not proof of a loss.`}>
             <ul className="space-y-2">
               {data.leaks.map((l) => (
                 <li key={`${l.kind}-${l.requisitionId}-${l.ingredientId}-${l.date}`} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hair pb-2 text-sm">
