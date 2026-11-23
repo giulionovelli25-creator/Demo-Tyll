@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { guard, json, sameOrigin } from "@/lib/server/guard";
-import { confirmNote, creditsFor, notesFor, readNote } from "@/lib/server/delivery-notes";
+import { confirmNote, creditsFor, notesFor, readNote, saveTolerance } from "@/lib/server/delivery-notes";
 import { ensureHeroStory } from "@/lib/server/story";
 
 /** Delivery notes confirmed, deliveries waiting for one, the sample notes, and the credit requests with the found,
@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
   ensureHeroStory();
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   if (body.action === "read") { const r = readNote(g.user, body); return r.ok ? json({ read: r.read }) : json({ error: r.error }, r.status); }
+  if (body.action === "tolerance") { const r = saveTolerance(g.user, body); return r.ok ? json({ tolerance: r.tolerance }) : json({ error: r.error }, r.status); }
   if (body.action === "confirm") { const r = confirmNote(g.user, body); return r.ok ? json({ note: r.note, credits: r.credits }) : json({ error: r.error }, r.status); }
   return json({ error: "Unknown action." }, 400);
 }

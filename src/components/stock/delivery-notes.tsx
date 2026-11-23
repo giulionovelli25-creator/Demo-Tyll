@@ -4,6 +4,7 @@
 // each difference with its value, and "Confirm delivery" records the receipt and sends the credit requests, which are then
 // chased on a schedule anyone can see and stop.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PhotoPane } from "@/components/scan/capture";
 import { Camera, FileImage } from "lucide-react";
 import { Section } from "@/components/disclosure";
 import { FirstHint } from "@/components/first-hint";
@@ -14,6 +15,7 @@ import { useMutate, usePlanDrafts } from "@/lib/plan-hooks";
 import { api } from "@/lib/api";
 import type { NoteRead, DeliveryNoteRecord, CreditsOut, CreditView } from "@/lib/server/delivery-notes";
 import { fmtDate } from "@/lib/util";
+import { LinePhotos, photosBody, photosLeft, type LinePhotoState } from "./receiving-photos";
 
 export interface NotesPayload {
   notes: DeliveryNoteRecord[];
@@ -40,6 +42,7 @@ export interface CreditTotals extends Part { chasing: number; writtenOff: number
 
 export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; totals: CreditTotals; refresh: () => void }) {
   const [all, setAll] = useState(false);
+  const [evidence, setEvidence] = useState<CreditView | null>(null);
   const [writing, setWriting] = useState<string | null>(null);
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,7 +64,7 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
   const shown = all ? c.credits : c.credits.slice(0, 4);
   const isOpen = (k: CreditView) => k.status === "requested" || k.status === "reminder_sent";
   const who = (k: CreditView) => <><span className="block text-ink">{k.supplier}</span><span className="text-xs text-steel">{k.po}, sent {CHANNEL[k.channel ?? "email"]} {fmtDate((k.sentAt ?? k.at).slice(0, 10))}</span></>;
-  const what = (k: CreditView) => k.lines.map((l) => <span key={l.text} className="block text-[13px] text-graphite">{l.text}</span>);
+  const what = (k: CreditView) => <>{k.lines.map((l) => <span key={l.text} className="block text-[13px] text-graphite">{l.text}</span>)}{k.evidence && <button type="button" className={textLink} onClick={() => setEvidence(k)}><Camera size={13} aria-hidden /> Photo attached</button>}</>;
   const state = (k: CreditView) => (
     <>
       <Badge tone={STATUS[k.status]?.tone ?? "neutral"}>{STATUS[k.status]?.label ?? k.status}</Badge>
@@ -151,6 +154,9 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
           <Note>Credit requests and reminders are simulated: nothing is sent to the supplier in this demo.</Note>
         </div>
       </Panel>
+      <Drawer open={!!evidence} onClose={() => setEvidence(null)} title={evidence ? `Evidence for ${evidence.id}` : ""} description={evidence?.evidence?.what}>
+        {evidence?.evidence && <PhotoPane src={evidence.evidence.image} alt={evidence.evidence.what} caption="Sent with the credit request (simulated)." />}
+      </Drawer>
     </div>
   );
 }
@@ -211,6 +217,16 @@ export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; r
             <NoteImage src={viewing.image} alt={`Delivery note ${viewing.docNo}`} />
             <div className="space-y-3">
               <ReadLines lines={viewing.lines} priced={priced} />
+              {viewing.photos && Object.entries(viewing.photos).map(([g, p]) => (
+                <div key={g} className="rounded-[var(--radius-control)] border border-line p-3">
+                  <p className="text-[13px] font-medium text-ink">{ingredientById[g]?.name}: photos at the door</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {p.scale && <figure><PhotoPane src={p.scale.image} alt="Scale photo" /><figcaption className="mt-1 text-xs text-steel">Scale: {p.scale.weight.toFixed(2)} kg</figcaption></figure>}
+                    {p.damage && <figure><PhotoPane src={p.damage.image} alt="Damaged goods" /><figcaption className="mt-1 text-xs text-steel">Damaged: {p.damage.qty}, {p.damage.outcome === "reject" ? "rejected" : p.damage.outcome === "credit" ? "kept with a credit" : "accepted"}</figcaption></figure>}
+                    {p.label && <figure><PhotoPane src={p.label.image} alt="Product label" /><figcaption className="mt-1 text-xs text-steel">Use by {p.label.useBy ? fmtDate(p.label.useBy) : "unknown"}, batch <span translate="no">{p.label.batch}</span>{p.label.allergens.length ? `, ${p.label.allergens.join(", ")}` : ""}</figcaption></figure>}
+                  </div>
+                </div>
+              ))}
               {viewing.differences.map((d) => <p key={d.type + d.text} className="text-sm text-graphite"><Badge tone="warn">{DIFF_LABEL[d.type]}</Badge> <span className="ms-1"><DiffText d={d} /></span>{priced && d.value > 0 && <span className="ms-1 font-medium text-ink">{eur(d.value)}</span>}</p>)}
             </div>
           </div>
@@ -237,7 +253,7 @@ function NoteImage({ src, alt, thumb }: { src: string; alt: string; thumb?: bool
   return <img src={src} alt={alt} className={cn("w-full bg-cloud", thumb ? "h-36 object-cover object-top" : "max-h-[45vh] rounded-[var(--radius-control)] border border-line object-contain md:max-h-none")} />;
 }
 
-function ReadLines({ lines, priced, edit, onEdit }: { lines: NoteRead["sample"]["lines"]; priced: boolean; edit?: boolean; onEdit?: (g: string, f: "qty" | "price", v: number) => void }) {
+function ReadLines({ lines, priced, edit, onEdit, extra }: { lines: NoteRead["sample"]["lines"]; priced: boolean; edit?: boolean; onEdit?: (g: string, f: "qty" | "price", v: number) => void; extra?: (g: string, qty: number, unit: string) => React.ReactNode }) {
   return (
     <ul className="space-y-2" aria-label="What Tyll read">
       {lines.map((l) => {
@@ -256,6 +272,7 @@ function ReadLines({ lines, priced, edit, onEdit }: { lines: NoteRead["sample"][
             ) : (
               <p className="mt-1 text-[13px] text-graphite">{l.qty} {l.unit}{priced && l.price !== null ? ` at ${eur(l.price)}` : ""}{l.substituteFor ? `, instead of ${ingredientById[l.substituteFor]?.name ?? l.substituteFor}` : ""}</p>
             )}
+            {extra && l.ingredientId && !l.substituteFor && extra(l.ingredientId, l.qty, l.unit)}
           </li>
         );
       })}
@@ -269,6 +286,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
   const [read, setRead] = useState<NoteRead | null>(null);
   const [fixes, setFixes] = useState<Record<string, { qty?: number; price?: number }>>({});
   const [credits, setCredits] = useState<Record<string, { include: boolean; amount?: number }>>({});
+  const [photos, setPhotos] = useState<Record<string, LinePhotoState>>({});
   const [busy, setBusy] = useState(false);
   const mutate = useMutate();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -288,7 +306,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
       setBusy(false);
     }
   }, []);
-  const pickSample = (id: string) => { setPhoto(null); setFixes({}); setCredits({}); void doRead({ sampleId: id }); };
+  const pickSample = (id: string) => { setPhoto(null); setFixes({}); setCredits({}); setPhotos({}); void doRead({ sampleId: id }); };
   const pickPhoto = (f: File | undefined) => {
     if (!f) return;
     setPhoto(URL.createObjectURL(f));
@@ -299,13 +317,18 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
     if (!Number.isFinite(v) || v < 0) return;
     const next = { ...fixes, [g]: { ...fixes[g], [field]: v } };
     setFixes(next);
-    void doRead({ sampleId: read?.sample.id, uploaded: !!photo, requestId, lines: Object.entries(next).map(([ingredientId, f]) => ({ ingredientId, ...f })) });
+    void doRead({ sampleId: read?.sample.id, uploaded: !!photo, requestId, lines: Object.entries(next).map(([ingredientId, f]) => ({ ingredientId, ...f })), photos: photosBody(photos) });
   };
-  const chooseOrder = (id: string) => { setRequestId(id); void doRead({ sampleId: read?.sample.id, uploaded: !!photo, requestId: id, lines }); };
+  const setLinePhotos = (g: string, v: LinePhotoState) => {
+    const next = { ...photos, [g]: v };
+    setPhotos(next);
+    void doRead({ sampleId: read?.sample.id, uploaded: !!photo, requestId, lines, photos: photosBody(next) });
+  };
+  const chooseOrder = (id: string) => { setRequestId(id); void doRead({ sampleId: read?.sample.id, uploaded: !!photo, requestId: id, lines, photos: photosBody(photos) }); };
   const confirm = async () => {
     if (!read?.request) return;
     setBusy(true);
-    const res = await mutate<{ credits: { id: string; amount: number }[] }>("/api/delivery-notes", { action: "confirm", sampleId: read.sample.id, requestId: read.request.id, uploaded: !!photo, lines, credits: read.differences.map((d) => ({ key: d.key, include: credits[d.key]?.include ?? true, amount: credits[d.key]?.amount })) });
+    const res = await mutate<{ credits: { id: string; amount: number }[] }>("/api/delivery-notes", { action: "confirm", sampleId: read.sample.id, requestId: read.request.id, uploaded: !!photo, lines, photos: photosBody(photos), credits: read.differences.map((d) => ({ key: d.key, include: credits[d.key]?.include ?? true, amount: credits[d.key]?.amount })) });
     setBusy(false);
     if (!res.ok) return toast.error(res.error);
     const n = res.data.credits.length;
@@ -357,7 +380,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
                 <>
                   <MatchLine read={read} onChoose={chooseOrder} />
                   {read.lowConfidence > 0 && <p className="text-[13px] text-warn">{read.lowConfidence === 1 ? "One line was" : `${read.lowConfidence} lines were`} hard to read. Check {read.lowConfidence === 1 ? "it" : "them"} against the paper and correct if needed.</p>}
-                  <ReadLines lines={read.sample.lines} priced={priced} edit={!!read.request} onEdit={edit} />
+                  <ReadLines lines={read.sample.lines} priced={priced} edit={!!read.request} onEdit={edit} extra={read.request && data.mayConfirm ? (g, qty, unit) => <LinePhotos g={g} noteQty={qty} unit={unit} value={photos[g] ?? {}} onChange={(v) => setLinePhotos(g, v)} /> : undefined} />
                 </>
               )}
             </div>
@@ -388,7 +411,8 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
               })}
               {asking.length > 0 && <p className="text-[13px] text-graphite">Reminders go {channel ? CHANNEL[channel] : ""} after 1, 3 and 7 days until the supplier credits it. Purchasing can stop them at any time.</p>}
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-                <Button variant="primary" disabled={busy} onClick={() => void confirm()}>Confirm delivery</Button>
+                <Button variant="primary" disabled={busy || photosLeft(photos) > 0} onClick={() => void confirm()}>Confirm delivery</Button>
+                {photosLeft(photos) > 0 && <p className="text-[13px] font-medium text-warn">Check highlighted fields ({photosLeft(photos)} left)</p>}
                 <p className="text-xs text-steel">Updates stock, the goods receipt, the invoice record and the average cost{asking.length ? `, and sends ${asking.length} credit ${asking.length === 1 ? "request" : "requests"}` : ""}. Recorded with your name and the time.</p>
               </div>
             </div>

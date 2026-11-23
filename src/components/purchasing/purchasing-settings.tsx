@@ -25,6 +25,8 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const [method, setMethod] = useState<string | null>(null);
   const [threshold, setThreshold] = useState<string | null>(null);
   const [savedPts, setSavedPts] = useState<number | null>(null);
+  const [tol, setTol] = useState<string | null>(null);
+  const [savedTol, setSavedTol] = useState<number | null>(null);
   if (!data) return <Panel title="Purchasing"><Skeleton className="h-32 w-full" /></Panel>;
   const money = (n: number) => fmtMoney(n, data.currency as "EUR");
   const chosen = method ?? data.settings.valuation;
@@ -40,6 +42,14 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
       setThreshold(null);
       toast.done(`Margin alerts now open at ${r.threshold} points. Applies to the next confirmed price change.`);
     } catch (e) { toast.error(e instanceof Error ? e.message : "The threshold could not be saved."); }
+  };
+  const tolPct = Math.round((savedTol ?? data.settings.shortWeightPct ?? 0.02) * 1000) / 10;
+  const saveTol = async () => {
+    try {
+      const r = await api<{ tolerance: number }>("/api/delivery-notes", { method: "POST", body: { action: "tolerance", pct: Number(tol) } });
+      setSavedTol(r.tolerance); setTol(null);
+      toast.done(`Short weight now starts above ${Math.round(r.tolerance * 1000) / 10}%. Applies to the next delivery note.`);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "The tolerance could not be saved."); }
   };
   return (
     <Panel title="Purchasing" description={`${propertyById[propertyId].name}. Each hotel sets its own.`}>
@@ -78,6 +88,16 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
               {threshold !== null && Number(threshold) !== pts && <Button variant="primary" onClick={saveThreshold}>Save threshold</Button>}
             </div>
           ) : <Note className="mt-2">The F&amp;B director sets the threshold.</Note>}
+        </section>
+        <section>
+          <h3 className="text-[13px] font-medium text-ink">Short weight</h3>
+          <p className="mt-1 text-graphite">When the receiving scale shows less than the delivery note by more than {tolPct}%, the line is a &ldquo;Short weight&rdquo; difference with a credit request. Smaller gaps are ordinary variation.</p>
+          {user && (can(user, "purchase.review") || can(user, "purchase.approveFnb")) ? (
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <Field label="Tolerance (%)" type="number" inputMode="decimal" min={0} max={10} step={0.5} value={tol ?? String(tolPct)} onChange={(e) => setTol(e.target.value)} className="w-40" />
+              {tol !== null && Number(tol) !== tolPct && <Button variant="primary" onClick={saveTol}>Save tolerance</Button>}
+            </div>
+          ) : <Note className="mt-2">Purchasing or the F&amp;B director sets the tolerance.</Note>}
         </section>
         <section>
           <h3 className="text-[13px] font-medium text-ink">Purchase order statuses</h3>

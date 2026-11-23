@@ -141,9 +141,39 @@ async function play(n) {
       const margin = (dish.price - dish.recipeCost) / dish.price;
       return `Sea bass with lemon butter: €${dish.recipeCost.toFixed(2)} a plate, margin ${(margin * 100).toFixed(1)}% at €${dish.price.toFixed(2)}, the sauce linked`;
     });
+    await step("Receiving photos: scale, damaged carton and label on this morning's fish", async () => {
+      if ((await as("u-buy")) !== 200) throw new Error("role switch failed");
+      if ((await reset("receiving")) !== 200) throw new Error("reset failed");
+      await go("/deliveries#notes");
+      await waitFor("[...document.querySelectorAll('li')].some((l) => l.innerText.includes('PO-LIS-0903') && l.innerText.includes('Check delivery note'))", 15000);
+      await ev(`[...[...document.querySelectorAll('li')].find((l) => l.innerText.includes('PO-LIS-0903') && l.innerText.includes('Check delivery note')).querySelectorAll('button')].find((b) => b.innerText.includes('Check delivery note')).click()`);
+      await pick("The note for PO-LIS-0903");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Scale photo')", 15000);
+      const inLine = (item, label) => ev(`(() => { const li = [...document.querySelectorAll('[role=dialog] li')].find((l) => l.innerText.startsWith(${JSON.stringify(item)})); const b = [...li.querySelectorAll('button')].find((x) => x.innerText.includes(${JSON.stringify(label)})); b.click(); return true; })()`);
+      await inLine("Lobster tail", "Scale photo"); await pick("Scale, lobster tail");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Short weight')", 10000);
+      await inLine("Salmon fillet", "Damaged"); await pick("Crushed carton, salmon");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Check highlighted fields (1 left)')", 10000);
+      await inLine("Salmon fillet", "Reject");
+      await inLine("Salmon fillet", "Label photo"); await pick("Label, salmon fillet");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Expiring soon uses this date')", 10000);
+      const d = await text("[role=dialog]");
+      for (const must of ["3.80 kg on the scale, 4 kg on the note", "€19.60", "Damaged", "Allergens:", "Fish", "4 differences"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
+      await click("Confirm delivery", "[role=dialog]");
+      await waitFor("document.body.innerText.includes('Delivery confirmed')", 15000);
+      const order = await api("/api/purchasing/PR-LIS-0903");
+      const rc = order.request.receipts.at(-1);
+      const lob = rc.lines.find((l) => l.ingredientId === "lobster"), sal = rc.lines.find((l) => l.ingredientId === "salmon");
+      if (lob.delivered !== 3.8 || sal.damaged !== 1 || sal.allergens?.[0] !== "Fish" || !sal.expiry) throw new Error(`receipt ${JSON.stringify(rc.lines)}`);
+      const withPhoto = order.request.credits.filter((k) => k.evidence).map((k) => k.amount);
+      if (withPhoto.join() !== "19.6,35") throw new Error(`credits with a photo ${withPhoto}`);
+      const exp = await ev(`fetch('/api/stock/expiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({propertyId:'lis',entries:{}})}).then(r=>r.json())`);
+      if (!JSON.stringify(exp).includes(sal.batch)) throw new Error("the label's batch is not in Expiring soon");
+      return `short weight €19.60 and damaged salmon €35 sent with their photos; salmon use-by ${sal.expiry} from the label in Expiring soon`;
+    });
   } catch { /* the failing step is recorded */ }
   const consoleErrors = [...errors];
-  const ok = steps.every((s) => s.ok) && steps.length === 5 && consoleErrors.length === 0;
+  const ok = steps.every((s) => s.ok) && steps.length === 6 && consoleErrors.length === 0;
   console.log(JSON.stringify({ run: n, ok, steps, consoleErrors }));
   return ok;
 }

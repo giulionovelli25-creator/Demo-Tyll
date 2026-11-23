@@ -20,6 +20,11 @@ const MENU = await import("../server/menu-photo");
 const STORIES = await import("../server/photo-stories");
 const RP = await import("../domain/recipe-photo");
 const RECIPE = await import("../server/recipe-photo");
+const DN = await import("../server/delivery-notes");
+const DNOTE = await import("../domain/delivery-note");
+const EXP = await import("../server/expiry");
+const MS = await import("../server/menu-sync");
+const { DEMO_TODAY, addDays } = await import("../util");
 const ST = await import("../server/stock");
 const POUR = await import("../server/pour");
 const SNAP = await import("../server/snapshot");
@@ -304,6 +309,56 @@ describe("the recipe photo", () => {
     await STORIES.resetPhotoStory("recipe");
     expect(loadStore().menuSync!.newDishes.find((x) => x.posId === seaBass.posId)!.status).toBe("needs_recipe");
     expect(loadStore().subRecipes!.map((x) => x.id)).toEqual(["SUB-014"]);
+  });
+});
+
+describe("receiving photos", () => {
+  const note = [{ ingredientId: "lobster", text: "Lagosta", qty: 4, unit: "kg", price: 98, confidence: 0.9 }, { ingredientId: "salmon", text: "Salmão", qty: 9, unit: "kg", price: 35, confidence: 0.9 }];
+  it("finds short weight above the tolerance only, and damaged goods rejected or kept with a credit", () => {
+    const d = (checks: Record<string, import("../domain/delivery-note").LineChecks>, t?: number) => DNOTE.photoDifferences(note, checks, (g) => (g === "lobster" ? 98 : 35), t).map((x) => [x.type, x.ingredientId, x.value]);
+    expect(d({ lobster: { scale: { weight: 3.8 } } })).toEqual([["short_weight", "lobster", 19.6]]);
+    expect(d({ lobster: { scale: { weight: 3.95 } } })).toEqual([]);
+    expect(d({ lobster: { scale: { weight: 3.8 } } }, 0.05)).toEqual([]);
+    expect(d({ salmon: { damage: { qty: 1, outcome: "reject" } } })).toEqual([["damaged", "salmon", 35]]);
+    expect(d({ salmon: { damage: { qty: 1, outcome: "credit" } } })).toEqual([["damaged", "salmon", 35]]);
+    expect(d({ salmon: { damage: { qty: 1, outcome: "accept" } } })).toEqual([]);
+  });
+
+  it("this morning's fish: a short weight and a crushed carton become credit requests with their photos; the label's use-by reaches Expiring soon", async () => {
+    await STORIES.ensurePhotoStories();
+    const buy = user("u-buy");
+    const label = { sampleId: "label-salmon", useBy: addDays(DEMO_TODAY, 2), batch: "PA-TEST-07", allergens: ["Fish"] };
+    const photos = { lobster: { scale: { sampleId: "scale-lobster", weight: 3.8 }, label: { sampleId: "label-lobster", useBy: addDays(DEMO_TODAY, 4), batch: "PA-TEST-12", allergens: ["Crustaceans"] } }, salmon: { damage: { sampleId: "damage-salmon", qty: 1, outcome: "reject" }, label } };
+    expect(DN.readNote(buy, { sampleId: "peixaria-today", requestId: DN.STORY.live.id, photos })).toMatchObject({ ok: false, status: 400 });
+    const checked = { ...photos, lobster: { ...photos.lobster, label: { ...photos.lobster.label, checked: true } } };
+    const read = DN.readNote(buy, { sampleId: "peixaria-today", requestId: DN.STORY.live.id, photos: checked });
+    if (!read.ok) throw new Error(read.error);
+    expect(read.read.differences.map((x) => [x.type, x.ingredientId, x.value])).toEqual([["short_delivery", "salmon", 35], ["price_above_agreed", "lobster", 52], ["short_weight", "lobster", 19.6], ["damaged", "salmon", 35]]);
+    const done = DN.confirmNote(buy, { sampleId: "peixaria-today", requestId: DN.STORY.live.id, photos: checked });
+    if (!done.ok) throw new Error(done.error);
+    const rc = done.request.receipts!.at(-1)!;
+    expect(rc.lines.find((l) => l.ingredientId === "lobster")).toMatchObject({ delivered: 3.8, accepted: 3.8, batch: "PA-TEST-12", allergens: ["Crustaceans"] });
+    expect(rc.lines.find((l) => l.ingredientId === "salmon")).toMatchObject({ delivered: 9, damaged: 1, accepted: 8, expiry: addDays(DEMO_TODAY, 2) });
+    expect(done.credits.map((k) => [k.lines[0].reason, k.amount, k.evidence?.image ?? null])).toEqual([["short", 35, null], ["price", 52, null], ["short", 19.6, "/api/scan/sample/scale-lobster"], ["damaged", 35, "/api/scan/sample/damage-salmon"]]);
+    expect(done.note.photos?.salmon?.damage?.outcome).toBe("reject");
+    const salmon = EXP.batchesFor("lis").find((b) => b.batch === "PA-TEST-07")!;
+    expect(salmon).toMatchObject({ expiry: addDays(DEMO_TODAY, 2), useBy: "label" });
+    const m = await MS.menuFor(user("u-chef"));
+    if (!m.ok) throw new Error("menu");
+    expect(m.menu.allergens.salmon.allergens).toEqual(["Fish"]);
+    // Reset puts this morning's delivery back, waiting for its note; yesterday's photographed note stays.
+    await STORIES.resetPhotoStory("receiving");
+    const again = loadStore().requests.find((r) => r.id === DN.STORY.live.id)!;
+    expect(again.status).toBe("approved");
+    expect(again.receipts ?? []).toEqual([]);
+    expect(loadStore().deliveryNotes!.find((n) => n.id === "DN-LIS-0901")!.photos?.lobster?.scale?.weight).toBe(8);
+    expect(loadStore().requests.find((r) => r.id === DN.STORY.hero.id)!.status).toBe("received");
+  });
+
+  it("the short weight tolerance is set by purchasing, not by the chef", () => {
+    expect(DN.saveTolerance(user("u-chef"), { pct: 5 })).toMatchObject({ ok: false, status: 403 });
+    expect(DN.saveTolerance(user("u-buy"), { pct: 12 })).toMatchObject({ ok: false, status: 400 });
+    expect(DN.saveTolerance(user("u-buy"), { pct: 5 })).toMatchObject({ ok: true, tolerance: 0.05 });
   });
 });
 

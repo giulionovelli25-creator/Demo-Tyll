@@ -103,13 +103,15 @@ async function play(n) {
       await go(`/alerts?margin=${encodeURIComponent(a.id)}`);
       await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('What to do')", 15000);
       const d = await text("[role=dialog]");
-      for (const must of ["€85.00", "€98.00", "62.7%", "57.7%", "€238 less", "Raise selling price", "Switch supplier", "Adjust portion", "Accept"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
+      // The margins move a little from day to day (weighted average cost over a moving 90 days): check the day's own figures.
+      const pct = (x) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
+      for (const must of ["€85.00", "€98.00", pct(a.marginBefore), pct(a.marginAfter), `€${Math.round(a.monthlyImpact)} less`, "Raise selling price", "Switch supplier", "Adjust portion", "Accept"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
       await click("Raise selling price", "[role=dialog]");
       await click("Record decision", "[role=dialog]");
       await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Decided: Raise selling price')", 10000);
       const done = await text("[role=dialog]");
       if (!done.includes("€44.50 in the till") || !done.includes("Marco Bellini")) throw new Error("decision not recorded as expected");
-      return "Lobster linguine down 5.0 points; €39.00 to €44.50 recommended for the till, recorded by Marco Bellini";
+      return `Lobster linguine down 5.0 points (${pct(a.marginBefore)} to ${pct(a.marginAfter)}); €39.00 to €44.50 recommended for the till, recorded by Marco Bellini`;
     });
   } catch { /* the failing step is recorded */ }
   const consoleErrors = [...errors];

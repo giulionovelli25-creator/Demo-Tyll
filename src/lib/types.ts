@@ -932,6 +932,8 @@ export interface ReceiptLine {
   batch?: string;
   /** Use-by or best-before date, YYYY-MM-DD. */
   expiry?: string;
+  /** Allergens printed on the supplier's label, read from a label photo. */
+  allergens?: string[];
   note?: string;
 }
 
@@ -959,6 +961,8 @@ export interface CreditRequest {
   stopped?: { at: string; by: string };
   /** Credited or written off: by whom and when, with the amount credited. */
   closed?: { at: string; by: string; credited: number; note?: string };
+  /** A photo attached as evidence: the damaged goods or the scale display. */
+  evidence?: { image: string; what: string };
   /** The delivery note it came from. */
   noteId?: string;
 }
@@ -1534,6 +1538,8 @@ export interface PurchasingSettings {
   autoSend?: boolean;
   /** A dish's margin falling by more than this many points raises a margin alert. 3 unless set. */
   marginAlertPts?: number;
+  /** A weight on the receiving scale under the delivery note's by more than this share is "Short weight". 2% unless set. */
+  shortWeightPct?: number;
 }
 
 /** An email Tyll prepared, with its attachments kept. In this demo emails to suppliers are logged, never sent. */

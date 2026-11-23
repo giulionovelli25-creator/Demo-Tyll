@@ -6,15 +6,21 @@
 //  - menu: last week's drinks list checked, all matching; the new winter menu waits (3 new, 4 prices, 1 removed, 1 renamed).
 //  - recipe: two days ago the chef accepted the lemon butter sauce from its typed spec sheet (a house sub-recipe); the
 //    handwritten card for Sea bass with lemon butter waits (whole fish to fillet, the sauce linked, a handful of parsley).
+//  - receiving: yesterday's lobster was weighed and its label photographed when its note was confirmed (8.00 kg, as on the
+//    note); this morning's fish waits: the lobster weighs 3.80 kg against 4 on the note, a salmon carton is crushed, and
+//    the salmon label gives the use-by date for Expiring soon.
 import type { Requisition } from "../domain/requisitions";
 import type { Role } from "../types";
-import { DEMO_TODAY, rel } from "../util";
+import { DEMO_TODAY, addDays, rel } from "../util";
 import { ensureMenuSync } from "./menu-sync";
 import type { MenuPhotoRecord } from "./menu-photo";
 import { loadStore, mutateStore, type Shape } from "./purchasing-store";
 import { unitCostOf } from "./requisitions";
+import { sampleById } from "./scan/samples";
+import { STORY } from "./delivery-notes";
+import { ensureHeroStory, resetLiveDelivery } from "./story";
 
-export const PHOTO_STORIES = ["requisition", "menu", "recipe"] as const;
+export const PHOTO_STORIES = ["requisition", "menu", "recipe", "receiving"] as const;
 export type PhotoStory = (typeof PHOTO_STORIES)[number];
 
 const at = (day: number, time: string) => `${rel(day)}T${time}`;
@@ -61,17 +67,34 @@ function plantRecipe(x: Shape) {
   x.recipePhotos = [...(x.recipePhotos ?? []), { id: "RP-LIS-901", sampleId: "recipe-lemon-butter-spec", image: "/api/scan/sample/recipe-lemon-butter-spec", uploaded: false, at, by: "u-chef", role: "chef", name: "Lemon butter sauce", target: "sub:SUB-014", lines: [{ text: "600 g Butter", ingredientId: "butter", subId: null, qty: 0.6, leftOut: false }, { text: "300 ml Cooking cream", ingredientId: "cream", subId: null, qty: 0.3, leftOut: false }, { text: "4 Lemons, juice and zest", ingredientId: "lemon", subId: null, qty: 4, leftOut: false }, { text: "20 g Fresh herbs", ingredientId: "herbs", subId: null, qty: 0.02, leftOut: false }], cost: 0, checked: 0, story: "recipe" }];
 }
 
-const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu, recipe: plantRecipe };
+/** The finished example of the receiving story: yesterday's lobster weighed and its label read at the door. */
+function plantReceiving(x: Shape) {
+  const note = (x.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901");
+  if (!note) return;
+  const label = sampleById("label-lobster")!.data() as { useBy: { value: string }; batch: { value: string }; allergens: { value: string[] } };
+  // Yesterday's label: its use-by and batch a day earlier than today's lobster.
+  const useBy = addDays(label.useBy.value, -1);
+  const batch = label.batch.value.replace(/-12$/, "-11");
+  note.photos = { lobster: { scale: { sampleId: "scale-lobster-hero", image: "/api/scan/sample/scale-lobster-hero", weight: 8 }, label: { sampleId: "label-lobster", image: "/api/scan/sample/label-lobster", useBy, batch, allergens: label.allergens.value } } };
+  const rc = x.requests.find((r) => r.id === STORY.hero.id)?.receipts?.at(-1);
+  const line = rc?.lines.find((l) => l.ingredientId === "lobster");
+  if (line) { line.batch = batch; line.expiry = useBy; line.allergens = label.allergens.value; }
+}
+
+const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu, recipe: plantRecipe, receiving: plantReceiving };
 
 /** Plants every photo story once per business day, unless it is there already (it then moves forward with the dates). */
 export async function ensurePhotoStories() {
   const s = loadStore();
-  const due = PHOTO_STORIES.filter((k) => s.photoStoryDays?.[k] !== DEMO_TODAY);
+  // "Reset this story" on the WhatsApp story plants yesterday's note again without its photos: put them back.
+  const hero = (s.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901");
+  const due = PHOTO_STORIES.filter((k) => s.photoStoryDays?.[k] !== DEMO_TODAY || (k === "receiving" && hero && !hero.photos));
   if (!due.length) return;
-  if (due.includes("menu")) await ensureMenuSync();
+  if (due.includes("menu") || due.includes("recipe")) await ensureMenuSync();
+  if (due.includes("receiving")) ensureHeroStory();
   mutateStore((x) => {
     for (const k of due) {
-      const there = k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : k === "menu" ? (x.menuPhotos ?? []).some((m) => m.story === k) : (x.subRecipes ?? []).some((m) => m.story === k);
+      const there = k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : k === "menu" ? (x.menuPhotos ?? []).some((m) => m.story === k) : k === "recipe" ? (x.subRecipes ?? []).some((m) => m.story === k) : !!(x.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901")?.photos;
       if (!there) PLANT[k](x);
       x.photoStoryDays = { ...(x.photoStoryDays ?? {}), [k]: DEMO_TODAY };
     }
@@ -81,6 +104,7 @@ export async function ensurePhotoStories() {
 /** "Reset this story": only this story's records, and what its live run changed, go back to the start. */
 export async function resetPhotoStory(story: PhotoStory) {
   if (story === "menu" || story === "recipe") await ensureMenuSync();
+  if (story === "receiving") resetLiveDelivery();
   mutateStore((x) => {
     if (story === "requisition") {
       const gone = new Set((x.requisitions ?? []).filter((r) => r.story === "requisition" || r.slip?.sampleId.startsWith("slip-")).map((r) => r.id));

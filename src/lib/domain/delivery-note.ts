@@ -2,10 +2,38 @@
 // its value in euros. Pure rules, tested in three-features.test.ts.
 import { round2 } from "../util";
 
-export type DifferenceType = "short_delivery" | "missing_item" | "substitution" | "extra_item" | "price_above_agreed";
+export type DifferenceType = "short_delivery" | "missing_item" | "substitution" | "extra_item" | "price_above_agreed" | "short_weight" | "damaged";
 export const DIFFERENCE_LABEL: Record<DifferenceType, string> = {
   short_delivery: "Short delivery", missing_item: "Missing item", substitution: "Substitution", extra_item: "Extra item", price_above_agreed: "Price above agreed",
+  short_weight: "Short weight", damaged: "Damaged",
 };
+
+/** A shortfall on the scale under this share of the weight on the note is ordinary variation, not a difference. */
+export const SHORT_WEIGHT_TOLERANCE = 0.02;
+
+/** What the receiving photos showed on one line: the weight on the scale, damaged goods and what was done with them. */
+export interface LineChecks { scale?: { weight: number }; damage?: { qty: number; outcome: "accept" | "reject" | "credit" } }
+
+/**
+ * Differences from the receiving photos. A weight under the note's by more than the tolerance is "Short weight", valued at
+ * the price charged; damaged goods rejected, or accepted with a credit, are "Damaged", valued the same way.
+ */
+export function photoDifferences(note: NoteLine[], checks: Record<string, LineChecks>, price: (g: string) => number, tolerance = SHORT_WEIGHT_TOLERANCE): Difference[] {
+  const out: Difference[] = [];
+  for (const [g, c] of Object.entries(checks)) {
+    const line = note.find((n) => n.ingredientId === g);
+    if (!line) continue;
+    const p = price(g);
+    if (c.scale && line.qty > 0) {
+      const short = line.qty - c.scale.weight;
+      if (short / line.qty > tolerance + 1e-9) out.push({ type: "short_weight", ingredientId: g, text: `${c.scale.weight.toFixed(2)} kg on the scale, ${line.qty} kg on the note`, ordered: line.qty, delivered: c.scale.weight, invoiced: line.qty, price: p, agreed: p, value: round2(short * p) });
+    }
+    if (c.damage && c.damage.outcome !== "accept" && c.damage.qty > 0) {
+      out.push({ type: "damaged", ingredientId: g, text: `${c.damage.qty} ${line.unit} damaged, ${c.damage.outcome === "reject" ? "rejected" : "kept with a credit"}`, ordered: line.qty, delivered: round2(line.qty - c.damage.qty), invoiced: line.qty, price: p, agreed: p, value: round2(c.damage.qty * p) });
+    }
+  }
+  return out;
+}
 
 /** One line as read from the note, with how sure the reading is (0 to 1). */
 export interface NoteLine { ingredientId: string | null; text: string; qty: number; unit: string; price: number | null; confidence: number; substituteFor?: string }

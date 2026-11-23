@@ -96,10 +96,7 @@ export function ensureHeroStory() {
     x.requests.push(reply);
     receiveReply(x, reply, "Good morning, only 8 kg salmon tomorrow, price now €38.50/kg. Lobster ok.", stamp(0, "09:20"));
     // The live delivery: arrived this morning, invoice in, the note still to photograph.
-    const live = sentOrder(STORY.live.id, "sea", [["salmon", 10, 35], ["lobster", 4, 85]], { created: -2, sent: -1, sentTime: "10:15", delivery: 0, ...sea });
-    live.story = true;
-    x.requests.push(live);
-    x.finance.invoices.push(invoice("INV-LIS-H903", live, 0, [["salmon", 10, 35], ["lobster", 4, 98]]));
+    plantLive(x);
     // Supporting: Hortas do Tejo, a reply in Portuguese kept as it was, and a delivery today to photograph (partial match).
     const tejoToday = sentOrder(STORY.produce.id, "produce", [["asparagus", 5, 18.6], ["herbs", 2, 14]], { created: -2, sent: -1, sentTime: "11:00", delivery: 0, ...tejo });
     tejoToday.story = true;
@@ -145,6 +142,31 @@ export function ensureHeroStory() {
   // Past history: the dataset already has yesterday's fish, so this receipt is not added to stock again.
   mutateStore((x) => { for (const rc of x.requests.find((r) => r.id === STORY.hero.id)?.receipts ?? []) rc.planted = true; });
   ensureReminders();
+}
+
+/** This morning's fish delivery from Peixaria Atlântico, invoice in, waiting for its delivery note. */
+function plantLive(x: Shape) {
+  const live = sentOrder(STORY.live.id, "sea", [["salmon", 10, 35], ["lobster", 4, 85]], { created: -2, sent: -1, sentTime: "10:15", delivery: 0, contact: "Marta Sousa", phone: "+351 21 000 0102" });
+  live.story = true;
+  x.requests.push(live);
+  x.finance.invoices.push(invoice("INV-LIS-H903", live, 0, [["salmon", 10, 35], ["lobster", 4, 98]]));
+}
+
+/**
+ * Puts this morning's fish delivery back to waiting for its note: the receiving photo story reuses it. Its receipt, note,
+ * invoice record, credit requests, notices and any price accepted from its note go; the rest of the story stays.
+ */
+export function resetLiveDelivery() {
+  ensureHeroStory();
+  mutateStore((x) => {
+    const docNo = "GR 2026/4418";
+    x.requests = x.requests.filter((r) => r.id !== STORY.live.id);
+    x.finance.invoices = x.finance.invoices.filter((i) => i.requestId !== STORY.live.id);
+    x.deliveryNotes = (x.deliveryNotes ?? []).filter((n) => n.requestId !== STORY.live.id);
+    x.priceChanges = (x.priceChanges ?? []).filter((p) => p.ref !== docNo);
+    x.notify.notices = x.notify.notices.filter((n) => n.ref !== "DN-LIS-0903");
+    plantLive(x);
+  });
 }
 
 /** "Reset this story": takes out only this story's records and plants it again. No other story is touched. */

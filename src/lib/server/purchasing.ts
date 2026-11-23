@@ -1005,7 +1005,8 @@ export function actOnRequest(user: User, id: string, body: Record<string, unknow
           const expiry = typeof x.expiry === "string" && x.expiry ? x.expiry : undefined;
           if (expiry && !ISO.test(expiry)) return fail(400, `Enter the expiry date of ${ingredientById[l.ingredientId].name} as a date.`);
           if (lines.some((y) => y.ingredientId === l.ingredientId)) return fail(400, "Each item can appear once.");
-          lines.push(receiptLine(l.ingredientId, x.delivered as number, damaged, { batch: typeof x.batch === "string" ? x.batch.trim().slice(0, 40) || undefined : undefined, expiry, note: typeof x.note === "string" ? x.note.trim().slice(0, 200) || undefined : undefined }));
+          const allergens = Array.isArray(x.allergens) ? (x.allergens as unknown[]).filter((a): a is string => typeof a === "string").map((a) => a.trim().slice(0, 30)).filter(Boolean).slice(0, 14) : undefined;
+          lines.push(receiptLine(l.ingredientId, x.delivered as number, damaged, { batch: typeof x.batch === "string" ? x.batch.trim().slice(0, 40) || undefined : undefined, expiry, note: typeof x.note === "string" ? x.note.trim().slice(0, 200) || undefined : undefined, ...(allergens?.length ? { allergens } : {}) }));
         }
       }
       const final = legacy || body.final === true;

@@ -5,7 +5,8 @@
 // difference worth money, on the supplier's channel, chased on a schedule until credited or written off.
 import { ingredientById, propertyById, supplierById, userById } from "../data/catalog";
 import { allowedProperties, can } from "../domain/access";
-import { DIFFERENCE_LABEL, LOW_CONFIDENCE, findDifferences, type Difference, type NoteLine } from "../domain/delivery-note";
+import { DIFFERENCE_LABEL, LOW_CONFIDENCE, SHORT_WEIGHT_TOLERANCE, findDifferences, photoDifferences, type Difference, type LineChecks, type NoteLine } from "../domain/delivery-note";
+import { sampleById } from "./scan/samples";
 import type { CreditRequest, PurchaseRequest, SendChannel, TyllInvoice, User } from "../types";
 import { DEMO_TODAY, addDays, diffDays, round2 } from "../util";
 import { onPriceChange } from "./margin";
@@ -80,7 +81,60 @@ export interface DeliveryNoteRecord {
   differences: Difference[];
   confirmed: { at: string; by: string };
   creditIds: string[];
+  /** Receiving photos per line: the scale, damaged goods and the product label, each kept as evidence. */
+  photos?: Record<string, LinePhotos>;
 }
+
+/** The photos a person took on one line at the door, with the values they confirmed. */
+export interface LinePhotos {
+  scale?: { sampleId: string; image: string; weight: number };
+  damage?: { sampleId: string; image: string; what: string; qty: number; outcome: "accept" | "reject" | "credit" };
+  label?: { sampleId: string; image: string; useBy: string | null; batch: string | null; allergens: string[] };
+}
+
+/** The short weight tolerance for a hotel, set in Settings > Purchasing. */
+export const toleranceOf = (s: Shape, propertyId: string) => s.procurement?.settings[propertyId]?.shortWeightPct ?? SHORT_WEIGHT_TOLERANCE;
+
+/**
+ * Receiving photos sent with a read or a confirm: the values the person checked. Each must name a sample of the right kind
+ * (the demo reads samples only); a label read with low confidence must have been looked at (`checked`).
+ */
+function photosOf(raw: unknown, lines: NoteLine[]): Record<string, LinePhotos> | string {
+  const out: Record<string, LinePhotos> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [g, v] of Object.entries(raw as Record<string, Record<string, Record<string, unknown>>>).slice(0, 20)) {
+    const line = lines.find((l) => l.ingredientId === g);
+    if (!line || !v) continue;
+    const p: LinePhotos = {};
+    const kind = (x: Record<string, unknown> | undefined, k: string) => { const smp = x && typeof x.sampleId === "string" ? sampleById(x.sampleId) : undefined; return smp && smp.kind === k ? smp : undefined; };
+    const sc = kind(v.scale, "scale");
+    if (v.scale) {
+      const w = Number(v.scale.weight);
+      if (!sc || !Number.isFinite(w) || w <= 0 || w > 500) return "Take the scale photo again, or enter the weight.";
+      p.scale = { sampleId: sc.id, image: `/api/scan/sample/${sc.id}`, weight: Math.round(w * 1000) / 1000 };
+    }
+    const dm = kind(v.damage, "damage");
+    if (v.damage) {
+      const q = Number(v.damage.qty);
+      const outcome = v.damage.outcome === "reject" || v.damage.outcome === "credit" ? v.damage.outcome : "accept";
+      if (!dm || !Number.isFinite(q) || q < 0 || q > line.qty) return `Enter how much ${line.text} was damaged, up to what arrived.`;
+      p.damage = { sampleId: dm.id, image: `/api/scan/sample/${dm.id}`, what: String((dm.data() as { what?: { value?: string } } | null)?.what?.value ?? "Damaged goods"), qty: Math.round(q * 1000) / 1000, outcome };
+    }
+    const lb = kind(v.label, "label");
+    if (v.label) {
+      if (!lb) return "Take the label photo again.";
+      const read = lb.data() as { useBy: { confidence: number } } | null;
+      if (read && read.useBy.confidence < LOW_CONFIDENCE && v.label.checked !== true) return "Check the highlighted use-by date first.";
+      const useBy = typeof v.label.useBy === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.label.useBy) ? v.label.useBy : null;
+      const allergens = Array.isArray(v.label.allergens) ? (v.label.allergens as unknown[]).filter((a): a is string => typeof a === "string").map((a) => a.slice(0, 30)).slice(0, 14) : [];
+      p.label = { sampleId: lb.id, image: `/api/scan/sample/${lb.id}`, useBy, batch: typeof v.label.batch === "string" ? v.label.batch.slice(0, 40) : null, allergens };
+    }
+    if (p.scale || p.damage || p.label) out[g] = p;
+  }
+  return out;
+}
+
+const checksOf = (photos: Record<string, LinePhotos>): Record<string, LineChecks> => Object.fromEntries(Object.entries(photos).map(([g, p]) => [g, { ...(p.scale ? { scale: { weight: p.scale.weight } } : {}), ...(p.damage ? { damage: { qty: p.damage.qty, outcome: p.damage.outcome } } : {}) }]));
 
 export interface NoteRead {
   sample: SampleNote;
@@ -93,6 +147,8 @@ export interface NoteRead {
   differences: (Difference & { key: string; label: string; channel: SendChannel })[];
   lowConfidence: number;
   candidates: { id: string; po: string; supplier: string }[];
+  /** The short weight tolerance in force, as a share. */
+  tolerance: number;
 }
 
 /** Corrections a person made to what Tyll read: a corrected line counts as certain. */
@@ -122,17 +178,21 @@ export function readNote(user: User, body: Record<string, unknown>, propertyId =
   const sample = uploaded ? samples.find((n) => n.poRef && s.requests.some((r) => r.id === askedOrder && poRef(r) === n.poRef)) ?? samples[0] : samples.find((n) => n.id === body.sampleId);
   if (!sample) return fail(404, "Choose a sample delivery note.");
   const candidates = ordersWaiting(s, propertyId).filter((r) => r.supplierId === sample.supplierId).map((r) => ({ id: r.id, po: poRef(r), supplier: supplierById[r.supplierId!]?.name ?? r.supplierId! }));
-  const base = { sample, uploaded, candidates, lowConfidence: sample.lines.filter((l) => l.confidence < LOW_CONFIDENCE).length };
+  const base = { sample, uploaded, candidates, lowConfidence: sample.lines.filter((l) => l.confidence < LOW_CONFIDENCE).length, tolerance: toleranceOf(s, propertyId) };
   if (sample.unreadable) return { ok: true, read: { ...base, match: "unreadable", request: null, matched: [], unmatched: [], differences: [] } };
   const r = (askedOrder ? s.requests.find((x) => x.id === askedOrder) : undefined) ?? s.requests.find((x) => sample.poRef && poRef(x) === sample.poRef && x.status === "approved");
   if (!r || r.status !== "approved") return { ok: true, read: { ...base, match: "none", request: null, matched: [], unmatched: sample.lines.map((l) => l.text), differences: [] } };
   const lines = withFixes(sample.lines, body.lines);
-  return { ok: true, read: { ...base, sample: { ...sample, lines }, lowConfidence: lines.filter((l) => l.confidence < LOW_CONFIDENCE).length, ...compare(s, r, lines) } };
+  const photos = photosOf(body.photos, lines);
+  if (typeof photos === "string") return fail(400, photos);
+  return { ok: true, read: { ...base, sample: { ...sample, lines }, lowConfidence: lines.filter((l) => l.confidence < LOW_CONFIDENCE).length, ...compare(s, r, lines, photos) } };
 }
 
-function compare(s: Shape, r: PurchaseRequest, lines: NoteLine[]) {
+function compare(s: Shape, r: PurchaseRequest, lines: NoteLine[], photos: Record<string, LinePhotos> = {}) {
   const order = r.lines.map((l) => ({ ingredientId: l.ingredientId, qty: l.qty, agreed: l.unitPrice }));
-  const diffs = findDifferences(lines, order, invoiceLines(s, r.id));
+  const inv = invoiceLines(s, r.id);
+  const charged = (g: string) => inv.find((l) => l.ingredientId === g)?.unitPrice ?? lines.find((l) => l.ingredientId === g)?.price ?? r.lines.find((l) => l.ingredientId === g)?.unitPrice ?? 0;
+  const diffs = [...findDifferences(lines, order, inv), ...photoDifferences(lines, checksOf(photos), charged, toleranceOf(s, r.propertyId))];
   // A line counts as matched when it is an ordered item, or the substitute for one (shown as a substitution).
   const matched = lines.filter((l) => r.lines.some((o) => o.ingredientId === l.ingredientId || o.ingredientId === l.substituteFor)).map((l) => l.text);
   const unmatched = lines.filter((l) => !matched.includes(l.text)).map((l) => l.text);
@@ -144,7 +204,7 @@ function compare(s: Shape, r: PurchaseRequest, lines: NoteLine[]) {
   };
 }
 
-const REASON: Record<Difference["type"], CreditRequest["lines"][number]["reason"]> = { short_delivery: "short", missing_item: "missing", substitution: "substitution", extra_item: "extra", price_above_agreed: "price" };
+const REASON: Record<Difference["type"], CreditRequest["lines"][number]["reason"]> = { short_delivery: "short", missing_item: "missing", substitution: "substitution", extra_item: "extra", price_above_agreed: "price", short_weight: "short", damaged: "damaged" };
 
 /**
  * "Confirm delivery": the person's authorisation. Corrections to what was read come in `lines`; each credit request can be
@@ -160,13 +220,23 @@ export function confirmNote(user: User, body: Record<string, unknown>, opts: { a
   if (!r || !canSee(user, r)) return fail(404, "Choose the order this delivery is for.");
   if (r.status !== "approved") return fail(409, "This order is not waiting for a delivery.");
   const lines = withFixes(sample.lines, body.lines);
-  const cmp = compare(s, r, lines);
+  const photos = photosOf(body.photos, lines);
+  if (typeof photos === "string") return fail(400, photos);
+  const cmp = compare(s, r, lines, photos);
   const choices = Array.isArray(body.credits) ? (body.credits as Record<string, unknown>[]) : [];
   const at = opts.at ?? `${DEMO_TODAY}T${new Date().toISOString().slice(11, 16)}`;
   const acct = supplierAccount(r.propertyId, r.supplierId!, s);
   const channel = (acct?.channel ?? "email") as SendChannel;
   // 1. The goods receipt, through the same action as receiving by hand: what arrived, line by line.
-  const receiveLines = r.lines.map((o) => ({ ingredientId: o.ingredientId, delivered: lines.filter((l) => l.ingredientId === o.ingredientId).reduce((t, l) => t + l.qty, 0), damaged: 0, batch: sample.docNo }));
+  // The scale's weight is what arrived; rejected damaged goods do not enter stock; the label gives batch, use-by and allergens.
+  const receiveLines = r.lines.map((o) => {
+    const p = photos[o.ingredientId];
+    const onNote = lines.filter((l) => l.ingredientId === o.ingredientId).reduce((t, l) => t + l.qty, 0);
+    const delivered = p?.scale ? Math.min(onNote, p.scale.weight) : onNote;
+    const damaged = p?.damage?.outcome === "reject" ? Math.min(delivered, p.damage.qty) : 0;
+    const note = p?.damage ? `${p.damage.what}: ${p.damage.outcome === "reject" ? "rejected" : p.damage.outcome === "credit" ? "kept with a credit" : "accepted"}.` : undefined;
+    return { ingredientId: o.ingredientId, delivered, damaged, batch: p?.label?.batch ?? sample.docNo, ...(p?.label?.useBy ? { expiry: p.label.useBy } : {}), ...(p?.label?.allergens.length ? { allergens: p.label.allergens } : {}), ...(note ? { note } : {}) };
+  });
   const rec = actOnRequest(user, r.id, { action: "receive", final: true, lines: receiveLines });
   if (!rec.ok) return rec;
   const noteId = `DN-${poRef(r).replace(/^PO-/, "")}`;
@@ -199,12 +269,14 @@ export function confirmNote(user: User, body: Record<string, unknown>, opts: { a
         amount, to: channel === "whatsapp" ? `WhatsApp ${acct?.phone ?? ""}` : acct?.orderEmail ?? "", subject: `Credit request, ${poRef(y)}, delivery note ${sample.docNo}`,
         body: `${DIFFERENCE_LABEL[d.type]}: ${d.ingredientId ? ingredientById[d.ingredientId].name : d.text}. ${d.text}. Please send a credit note for €${amount.toFixed(2)}.`,
         channel, schedule: REMINDER_DAYS, reminders: [],
+        ...(d.type === "damaged" && d.ingredientId && photos[d.ingredientId]?.damage ? { evidence: { image: photos[d.ingredientId].damage!.image, what: photos[d.ingredientId].damage!.what } } : {}),
+        ...(d.type === "short_weight" && d.ingredientId && photos[d.ingredientId]?.scale ? { evidence: { image: photos[d.ingredientId].scale!.image, what: `Scale photo: ${photos[d.ingredientId].scale!.weight.toFixed(2)} kg` } } : {}),
       };
       credits.push(k);
       if (channel === "whatsapp") y.thread = [...(y.thread ?? []), { id: `M-${y.id}-${(y.thread?.length ?? 0) + 1}`, at, from: "tyll", by: user.id, kind: "credit", text: `Credit request ${k.id}: ${k.body}` }];
     }
     y.credits = [...(y.credits ?? []), ...credits];
-    const note: DeliveryNoteRecord = { id: noteId, propertyId: y.propertyId, requestId: y.id, sampleId: sample.id, image: sample.image, uploaded: body.uploaded === true, supplierId: y.supplierId!, docNo: sample.docNo, date: at.slice(0, 10), lines, differences: cmp.differences, confirmed: { at: `${at}:00.000Z`, by: user.id }, creditIds: credits.map((k) => k.id) };
+    const note: DeliveryNoteRecord = { id: noteId, propertyId: y.propertyId, requestId: y.id, sampleId: sample.id, image: sample.image, uploaded: body.uploaded === true, supplierId: y.supplierId!, docNo: sample.docNo, date: at.slice(0, 10), lines, differences: cmp.differences, confirmed: { at: `${at}:00.000Z`, by: user.id }, creditIds: credits.map((k) => k.id), ...(Object.keys(photos).length ? { photos } : {}) };
     x.deliveryNotes = [...(x.deliveryNotes ?? []).filter((n) => n.id !== noteId), note];
     if (credits.length) notify(x, { to: peopleWith("purchase.review", y.propertyId), type: "credit-requested", ref: noteId, propertyId: y.propertyId, from: user.id, title: `Credit request sent: €${round2(credits.reduce((t, k) => t + k.amount, 0)).toFixed(2)} from ${supplierById[y.supplierId!]?.name}`, body: `${credits.length} ${credits.length === 1 ? "difference" : "differences"} on delivery note ${sample.docNo}. Reminders go on a schedule until credited.`, href: "/deliveries#credits" });
     return { note, request: y, credits };
@@ -307,3 +379,13 @@ export function notesFor(user: User, propertyId = "lis") {
 }
 
 export const agreedOf = (propertyId: string, supplierId: string, g: string) => catalogueLine(propertyId, supplierId, g)?.agreedPrice ?? null;
+
+/** Purchasing or the F&B director sets the short weight tolerance, from 0 to 10 percent. Applies to the next delivery note. */
+export function saveTolerance(user: User, body: Record<string, unknown>, propertyId = "lis"): Result<{ tolerance: number }> {
+  if (!can(user, "purchase.review") && !can(user, "purchase.approveFnb")) return fail(403, "Purchasing or the F&B director sets the short weight tolerance.");
+  const pct = Number(body.pct);
+  if (!Number.isFinite(pct) || pct < 0 || pct > 10) return fail(400, "Enter a tolerance from 0 to 10 percent.");
+  const v = Math.round(pct * 10) / 1000;
+  mutateStore((x) => { x.procurement!.settings[propertyId] = { ...x.procurement!.settings[propertyId], shortWeightPct: v }; });
+  return { ok: true, tolerance: v };
+}

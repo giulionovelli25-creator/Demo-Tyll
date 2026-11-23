@@ -121,7 +121,7 @@ export const awaitingSend = (r: Pick<PurchaseRequest, "status" | "sent" | "sentA
 // ---- Receiving ---------------------------------------------------------------------------------------------------
 
 /** One line of a delivery. Damaged goods are refused at the door; only the rest enters stock. */
-export function receiptLine(ingredientId: string, delivered: number, damaged = 0, extra: Pick<ReceiptLine, "batch" | "expiry" | "note"> = {}): ReceiptLine {
+export function receiptLine(ingredientId: string, delivered: number, damaged = 0, extra: Pick<ReceiptLine, "batch" | "expiry" | "note" | "allergens"> = {}): ReceiptLine {
   const d = Math.max(0, delivered);
   const bad = Math.min(d, Math.max(0, damaged));
   return { ingredientId, delivered: round3(d), damaged: round3(bad), accepted: round3(d - bad), ...strip(extra) };

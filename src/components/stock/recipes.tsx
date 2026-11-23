@@ -115,6 +115,12 @@ export function Recipes() {
                             );
                           })}
                         </ul>
+                        {(() => {
+                          const found = lines.filter((l) => menu?.allergens[l.ingredientId]);
+                          return found.length > 0 && (
+                            <p className="mt-3 text-[13px] text-graphite"><span className="font-medium text-ink">Allergens from supplier labels:</span> {found.map((l) => `${menu!.allergens[l.ingredientId].allergens.join(", ")} (${ingredientById[l.ingredientId].name}, batch ${menu!.allergens[l.ingredientId].batch ?? "unknown"})`).join("; ")}.</p>
+                          );
+                        })()}
                         <Link href={`/menu/${item.id}`} className="mt-3 inline-block text-[13px] text-steel underline underline-offset-4 hover:text-ink">See sales, margin by outlet and orders</Link>
                       </td>
                     </tr>

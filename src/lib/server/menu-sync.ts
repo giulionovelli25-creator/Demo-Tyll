@@ -114,6 +114,8 @@ export interface MenuOut {
   modifiers: ModifierRule[];
   examples: ModifierExample[];
   mayConfirm: boolean;
+  /** Allergens printed on supplier labels, from label photos at receiving: the latest per item. */
+  allergens: Record<string, { allergens: string[]; batch: string | null; date: string }>;
   /** Margin alerts, in brief, for the alert feed and the Recipes markers (so neither needs a request of its own). */
   marginAlerts: { id: string; itemId: string; name: string; drop: number; monthlyImpact: number; cause: string; marginBefore: number; marginAfter: number; status: "open" | "decided"; decision: string | null }[];
 }
@@ -161,6 +163,14 @@ function marginBrief(user: User): MenuOut["marginAlerts"] {
   });
 }
 
+/** The latest label photo's allergens for each item, from goods receipts. */
+function labelAllergens(): MenuOut["allergens"] {
+  const out: MenuOut["allergens"] = {};
+  const rows = loadStore().requests.flatMap((r) => (r.receipts ?? []).flatMap((rc) => rc.lines.filter((l) => l.allergens?.length).map((l) => ({ g: l.ingredientId, allergens: l.allergens!, batch: l.batch ?? null, date: rc.at.slice(0, 10) }))));
+  for (const x of rows.sort((a, b) => a.date.localeCompare(b.date))) out[x.g] = { allergens: x.allergens, batch: x.batch, date: x.date };
+  return out;
+}
+
 export async function menuFor(user: User): Promise<Result<{ menu: MenuOut }>> {
   if (!can(user, "stock.review") && !can(user, "stock.editPrices") && !can(user, "prep.plan")) return fail(403, "Your role cannot see recipes.");
   const s = await ensureMenuSync();
@@ -173,6 +183,7 @@ export async function menuFor(user: User): Promise<Result<{ menu: MenuOut }>> {
       newDishes: (s?.newDishes ?? []).map((d) => ({ ...d, suggestedCost: cost(d.suggestion.lines), recipeCost: d.confirmed ? cost(d.confirmed.recipe) : null })),
       modifiers: MODIFIER_RULES, examples: await examples().catch(() => []), mayConfirm: can(user, "prep.plan") || can(user, "stock.editPrices"),
       marginAlerts: marginBrief(user),
+      allergens: labelAllergens(),
     },
   };
 }

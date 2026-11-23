@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 3 (receiving photos). Steps 1 and 2 are done and committed.
+- Current step: 4 (empty bottles photo). Steps 1 to 3 are done and committed.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -100,3 +100,13 @@ Scores before (out of 10):
 - Story: the lemon butter sauce accepted two days ago from its typed spec sheet (finished); the sea bass card waits for Sea bass with lemon butter (live). Reset puts photo recipes back to waiting and plants the sauce again.
 - Decision: **New dishes are now costed at weighted average cost**, like the rest of Recipes and costs. Before, they used list prices, so a recipe from a photo showed €11.54 a plate in the review and €12.09 once saved. Now both read the same.
 - Tests: 4 more (23 in `photo-capture.test.ts`). End to end: the recipe story added, both runs passed.
+
+### Step 3: receiving photos (done)
+
+- Inside the existing delivery note drawer, each line has three optional photo steps (`components/stock/receiving-photos.tsx`): Scale photo (items sold by weight), Damaged (Accept, Reject or Accept with credit), Label photo (use-by date, batch, allergens). Each is read through the ScanProvider (`/api/scan/read`); the person's checked values go with Confirm delivery.
+- `lib/domain/delivery-note.ts`: new differences "Short weight" (above a tolerance, 2% unless set, adjustable in Settings › Purchasing) and "Damaged" (rejected or kept with a credit). They go through the same credit requests and reminders, with the photo attached (`CreditRequest.evidence`, "Photo attached" on Credit requests).
+- The goods receipt follows the photos: delivered is the scale's weight, rejected goods are damaged and stay out of stock, the label fills batch, use-by (`useBy: "label"` in Expiring soon) and the new `ReceiptLine.allergens`. Recipes and costs shows "Allergens from supplier labels" under each recipe using a labelled item.
+- Story: yesterday's lobster (finished: weighed at 8.00 kg as on the note, label read); this morning's fish (live: lobster 3.80 kg against 4 on the note, €19.60 short weight; one 1 kg salmon pack crushed, €35; the salmon label sets use-by in 2 days, sooner than the usual 3). "Reset this story" puts only this morning's delivery back (`resetLiveDelivery` in `story.ts`).
+- Decision: **the receiving story reuses the WhatsApp story's delivery PO-LIS-0903**, as the brief asks. The brief's numbers (7.6 kg against 8) are not used: that delivery has 4 kg of lobster, so the scale reads 3.80 kg (5% short, above the 2% tolerance). Its earlier numbers (short delivery €35, price €52) are unchanged when no photo is taken.
+- Found on the way: `scripts/e2e-hero.mjs` had yesterday's margins written in (62.7% to 57.7%). The margins move a little each day, because weighted average cost covers a moving 90 days; at today's date they are 62.6% to 57.6% with or without this build (checked with the current code at both dates). The script now checks the day's own figures.
+- Tests: 3 more (26 in `photo-capture.test.ts`). End to end: six steps, both runs passed; `e2e-hero.mjs` passes twice.
