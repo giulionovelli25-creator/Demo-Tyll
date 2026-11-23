@@ -74,9 +74,10 @@ type NavCount = { n: number; label: string };
 
 /** How many things are waiting behind a sidebar item. Amber: they need attention. */
 function useNavCounts(): Record<string, NavCount> {
-  const { plan, open } = useAlertFeed();
+  const { plan, open, loading } = useAlertFeed();
   const critical = plan?.items.filter((i) => i.health === "critical").length ?? 0;
-  const red = open.filter((a) => a.rag === "red").length;
+  // No number until every alert source has answered, so the badge does not change while a page loads.
+  const red = loading ? 0 : open.filter((a) => a.rag === "red").length;
   return { ...(critical ? { stock: { n: critical, label: `${critical} critical` } } : {}), ...(red ? { alerts: { n: red, label: `${red} to act on today` } } : {}) };
 }
 
@@ -426,7 +427,9 @@ function Signed({ user, children }: { user: User; children: ReactNode }) {
     } catch { /* private window */ }
   }, [publicDemo, user.id, user.role]);
   // The tab says where you are.
-  useEffect(() => { document.title = `${NAV[current].label}, Tyll demo`; }, [current]);
+  // The page's own name from the sidebar (Deliveries and invoices, not Stock), else the section's.
+  const pageLabel = activeItem(pathname, tab)?.label ?? NAV[current].label;
+  useEffect(() => { document.title = `${pageLabel}, Tyll demo`; }, [pageLabel]);
   if (current === "staff" && allowed) return <StaffFrame user={user}>{children}</StaffFrame>;
   // The count is a full screen flow: nothing else competes for a thumb.
   if (pathname === "/count" && allowed) return <div data-mod={MODULE_TONE.stock}><CountRoute /><Toaster /></div>;
@@ -615,7 +618,7 @@ function Topbar({ user }: { user: User }) {
   const [theme, toggleTheme] = useTheme();
   const pathname = usePathname();
   // Main pages show fixed periods, and the sections that follow a date choice carry their own switch.
-  const dated = !["/", "/waste", "/stock", "/forecast", "/alerts", "/money", "/reports", "/drinks", "/finance", "/money?tab=flags"].includes(pathname);
+  const dated = !["/", "/waste", "/stock", "/forecast", "/alerts", "/money", "/reports", "/drinks", "/finance", "/money?tab=flags", "/deliveries"].includes(pathname);
   const toggle = (p: typeof panel) => setPanel((cur) => (cur === p ? null : p));
   // Ctrl+K or Cmd+K opens search from anywhere.
   useEffect(() => {
@@ -651,8 +654,8 @@ function Topbar({ user }: { user: User }) {
           <PilotLink />
           <span className="hidden md:inline-flex"><LanguagePicker /></span>
           <span className="md:hidden"><ScanButton user={user} iconOnly /></span>
-          <button type="button" data-tour="search" onClick={() => setPalette(true)} aria-label="Search items, outlets and actions" className="flex h-10 items-center gap-2 rounded-full px-3 text-[13px] text-graphite transition-colors duration-200 hover:bg-mist min-[90rem]:border min-[90rem]:border-line">
-            <Search size={17} aria-hidden /><span className="hidden min-[90rem]:inline">Search</span><kbd className="hidden rounded-md border border-line px-1.5 text-xs text-steel min-[90rem]:inline">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd K" : "Ctrl K"}</kbd>
+          <button type="button" data-tour="search" onClick={() => setPalette(true)} aria-label="Search items, outlets and actions" className="flex h-10 items-center gap-2 rounded-full px-3 text-[13px] text-graphite transition-colors duration-200 hover:bg-mist min-[100rem]:border min-[100rem]:border-line">
+            <Search size={17} aria-hidden /><span className="hidden min-[100rem]:inline">Search</span><kbd className="hidden rounded-md border border-line px-1.5 text-xs text-steel min-[100rem]:inline">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd K" : "Ctrl K"}</kbd>
           </button>
           <AlertsButton user={user} />
           <span className={showScope ? "hidden lg:block" : "hidden md:block"}><RoleSwitcher user={user} /></span>

@@ -89,10 +89,14 @@ export function AlertFeedProvider({ children }: { children: ReactNode }) {
   const emptiesVersion = useEmptiesVersion((s) => s.v);
   const pourRes = useApi<{ pour: PourOut }>(canOpen(user, "money") && pid ? `/api/pour?propertyId=${pid}&outlets=${outlets}${emptiesVersion ? `&v=${emptiesVersion}` : ""}` : null);
   const pour = pourRes.data?.pour;
-  const orders = useRequests().data?.requests;
+  const requests = useRequests();
+  const orders = requests.data?.requests;
   // Batches that normal use will not finish before they expire, in the next three days.
   const seesBatches = can(user, "stock.count") || can(user, "stock.review") || can(user, "purchase.create");
-  const expiring = useExpiring(featureOn("expiry") && canOpen(user, "stock") && seesBatches && user.role !== "employee" ? pid : null, 3).data;
+  const expiringRes = useExpiring(featureOn("expiry") && canOpen(user, "stock") && seesBatches && user.role !== "employee" ? pid : null, 3);
+  const expiring = expiringRes.data;
+  // Counts wait until every source has answered once, so a number on screen does not change while the page loads.
+  const settling = planned.loading || (pourRes.data === undefined && !pourRes.error) || (requests.data === undefined && !requests.error) || !!expiringRes.loading;
   // New dishes from the morning menu sync that need a recipe: for the chef and whoever sets prices.
   const planVersion = usePlanDrafts((s) => s.version);
   const seesMenu = canOpen(user, "stock") && user.role !== "employee" && (can(user, "prep.plan") || can(user, "stock.editPrices"));
@@ -249,9 +253,9 @@ export function AlertFeedProvider({ children }: { children: ReactNode }) {
     const state = (a: FeedAlert): AlertState => (a.teamResolved ? "resolved" : alertStateOf(memory[a.id], DEMO_TODAY));
     return {
       alerts: out, open: out.filter((a) => state(a) === "open"), snoozed: out.filter((a) => state(a) === "snoozed"), resolved: out.filter((a) => state(a) === "resolved"),
-      loading: planned.loading, error: planned.error, plan, pour, propertyId: pid,
+      loading: settling, error: planned.error, plan, pour, propertyId: pid,
     };
-  }, [ctx, sel, investigations, patterns, plan, pour, orders, expiring, menu, pid, user, money, memory, planned.loading, planned.error]);
+  }, [ctx, sel, investigations, patterns, plan, pour, orders, expiring, menu, pid, user, money, memory, settling, planned.error]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

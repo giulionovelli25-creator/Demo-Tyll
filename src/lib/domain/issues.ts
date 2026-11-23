@@ -76,7 +76,7 @@ export function buildIssues(
       const rise = r.now.waste - r.before.waste;
       if (r.before.waste > 0 && rise / r.before.waste >= ISSUE_RULES.wasteRise && rise >= ISSUE_RULES.wasteRiseMin * aed) {
         out.push({
-          id: `waste-${r.outletId}`, kind: "waste", title: `Food waste up ${fmtPct(rise / r.before.waste, 0)} on the previous period`,
+          id: `waste-${r.outletId}`, kind: "waste", title: r.now.waste >= 2 * r.before.waste ? `Food waste ${Math.round(r.now.waste / r.before.waste)} times the previous period` : `Food waste up ${fmtPct(rise / r.before.waste, 0)} on the previous period`,
           location: where(r.outletId, outletById[r.outletId].propertyId), outletId: r.outletId, impact: rise,
           priority: rise >= 1000 * aed ? "high" : "medium", status: "Open", href: "/waste",
         });

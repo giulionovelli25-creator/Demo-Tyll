@@ -240,7 +240,7 @@ export function Home() {
             <h2 id="today-title" className="text-[17px] font-medium text-ink">Needs you today</h2>
             <Link href="/alerts" prefetch={false} className={textLink}>All alerts</Link>
           </div>
-          {top.length === 0 ? <p className="px-5 pb-5 text-sm text-steel">{loading ? "Checking." : "Nothing needs you right now."}</p> : (
+          {loading ? <div className="space-y-2 px-5 pb-5"><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /></div> : top.length === 0 ? <p className="px-5 pb-5 text-sm text-steel">Nothing needs you right now.</p> : (
             <ol className="flex-1">
               {top.map((a, i) => (
                 <li key={a.id} className="border-t border-hair">
@@ -248,8 +248,8 @@ export function Home() {
                     <span className="num mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-medium text-accent-ink" aria-hidden>{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[14px] font-medium leading-snug text-ink">{a.what}</span>
-                      <span className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-steel">
-                        <span className="min-w-0 truncate"><OutletDot id={a.outletId} />{a.where}</span>
+                      <span className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-steel">
+                        <span className="min-w-0"><OutletDot id={a.outletId} />{a.where}</span>
                         {a.amount !== null && <span className="shrink-0"><span className="num font-medium text-ink">{money(a.amount, { compact: true })}</span> {a.amountWord}</span>}
                       </span>
                     </span>

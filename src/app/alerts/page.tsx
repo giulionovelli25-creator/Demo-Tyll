@@ -50,7 +50,7 @@ export default function AlertsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Alerts" lead="Simulated data." />
-      <SummaryBar
+      {feed.loading ? <Skeleton className="h-40 w-full rounded-panel" /> : <SummaryBar
         items={[
           { label: "Act today", value: totalRed, tone: totalRed ? "neg" : "pos", compare: { text: totalRed ? "Waiting longer costs money" : "Nothing urgent", good: totalRed ? false : true }, href: "/alerts?view=open" },
           { label: "This week", value: totalAmber, tone: totalAmber ? "warn" : "pos", compare: { text: "Can wait a day or two", good: null }, href: "/alerts?view=open" },
@@ -58,16 +58,16 @@ export default function AlertsPage() {
           { label: "Resolved", value: feed.resolved.length, compare: { text: `${feed.snoozed.length} snoozed`, good: null }, href: "/alerts?view=resolved" },
         ]}
         action={first[0] ? <Link href={first[0].next.href} className={linkButton("primary")}>Open the first alert</Link> : undefined}
-      />
+      />}
       {feed.error && <WidgetError>Stock alerts could not load. Money and waste alerts below are still current.</WidgetError>}
-      {first.length === 0 ? (
+      {first.length === 0 || feed.loading ? (
         feed.loading ? <div className="space-y-2"><Skeleton className="h-20 w-full" /><Skeleton className="h-20 w-full" /></div> : <EmptyState title="Nothing needs you here">When something needs a decision, it appears here with the money involved.</EmptyState>
       ) : (
         <ul className="overflow-hidden rounded-panel border border-line bg-paper shadow-panel">
           {first.map((a) => <AlertRow key={a.id} compact alert={a} money={(n) => money(n)} />)}
         </ul>
       )}
-      <Section id="alerts.all" forceOpen={raw !== null || rawView !== null} title={`Show all ${feed.open.length} alerts`} summary="Largest amount first.">
+      <Section id="alerts.all" forceOpen={raw !== null || rawView !== null} title={feed.loading ? "Show all alerts" : `Show all ${feed.open.length} alerts`} summary="Largest amount first.">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Tabs value={view} onChange={(v) => go({ view: v })} tabs={[{ value: "open", label: "Open", count: feed.open.length }, { value: "snoozed", label: "Snoozed", count: feed.snoozed.length }, { value: "resolved", label: "Resolved", count: feed.resolved.length }]} />
           <Segmented size="sm" label="Show alerts about" value={filter} onChange={(v) => go({ kind: v })} options={FILTERS} />

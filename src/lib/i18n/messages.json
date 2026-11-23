@@ -4724,6 +4724,11 @@
 "Le consegne probabilmente in ritardo sono in Ordini, sotto Consegne a rischio.",
 "التوصيلات المرجح تأخرها تظهر في صفحة الطلب تحت توصيلات معرضة للتأخير."
 ],
+"Deliveries with a difference per day": [
+"Lieferungen mit Abweichung pro Tag",
+"Consegne con una differenza al giorno",
+"التوريدات التي فيها فرق يوميًا"
+],
 "Deliveries, counts and use": [
 "Lieferungen, Zählungen und Verbrauch",
 "Consegne, conteggi e consumi",
@@ -6533,6 +6538,11 @@
 "Speisenabfall im Zeitverlauf",
 "Scarti di cibo nel tempo",
 "هدر الأطعمة بمرور الوقت"
+],
+"Food waste {0} times the previous period": [
+"Speisenabfall {0}-mal so hoch wie im Vorzeitraum",
+"Scarti di cibo {0} volte il periodo precedente",
+"هدر الأطعمة {0} أضعاف الفترة السابقة"
 ],
 "Food, drinks and breakage": [
 "Speisen, Getränke und Bruch",
@@ -16994,6 +17004,11 @@
 "Mostra avvisi su",
 "عرض التنبيهات حول"
 ],
+"Show all alerts": [
+"Alle Warnungen anzeigen",
+"Mostra tutti gli avvisi",
+"عرض كل التنبيهات"
+],
 "Show all items": [
 "Alle Artikel anzeigen",
 "Mostra tutti gli articoli",
@@ -17903,6 +17918,11 @@
 "Verbrauch pro Tag, dann Prognose",
 "Scorte usate al giorno, poi previste",
 "المخزون المستخدم يوميًا ثم المتوقع"
+],
+"Stock used, then predicted": [
+"Verbrauchter Bestand, dann Prognose",
+"Scorte usate, poi previste",
+"المخزون المستخدم ثم المتوقع"
 ],
 "Stock valuation": [
 "Bestandsbewertung",
@@ -19768,6 +19788,11 @@
 "Zu klären",
 "Da chiarire",
 "للاستفسار"
+],
+"To query per delivery day": [
+"Zu klären je Liefertag",
+"Da contestare per giorno di consegna",
+"للمراجعة لكل يوم توريد"
 ],
 "To query with suppliers": [
 "Bei Lieferanten zu klären",
@@ -27894,6 +27919,11 @@
 "{0}: {1} L acquistati più di quanto usato, {2} L oltre l'ultima consegna",
 "{0}: {1} لتر مشتراة أكثر من المستخدم، منها {2} لتر بعد آخر توريد"
 ],
+"{0}: {1} L not accounted for in {2} days": [
+"{0}: {1} L in {2} Tagen nicht nachvollziehbar",
+"{0}: {1} L non giustificati in {2} giorni",
+"{0}: {1} لتر غير مُبرَّرة خلال {2} يومًا"
+],
 "{0}: {1} arrived, batch GR {2}/{3}": [
 "{0}: {1} angekommen, Charge GR {2}/{3}",
 "{0}: {1} arrivati, lotto GR {2}/{3}",
@@ -27919,6 +27949,11 @@
 "{0}: {1} lattine acquistate più di quelle usate, {2} lattine oltre l'ultima consegna",
 "{0}: {1} علبة مشتراة أكثر من المستخدم، منها {2} علبة بعد آخر توريد"
 ],
+"{0}: {1} cans not accounted for in {2} days": [
+"{0}: {1} Dosen in {2} Tagen nicht nachvollziehbar",
+"{0}: {1} lattine non giustificate in {2} giorni",
+"{0}: {1} علبة غير مُبرَّرة خلال {2} يومًا"
+],
 "{0}: {1} empties in {2} days.": [
 "{0}: {1} leere Flaschen in {2} Tagen.",
 "{0}: {1} vuoti in {2} giorni.",
@@ -27933,6 +27968,11 @@
 "{0}: {1} Gläser",
 "{0}: {1} bicchieri",
 "{0}: {1} كؤوس"
+],
+"{0}: {1} kg not accounted for in {2} days": [
+"{0}: {1} kg in {2} Tagen nicht nachvollziehbar",
+"{0}: {1} kg non giustificati in {2} giorni",
+"{0}: {1} كغ غير مُبرَّرة خلال {2} يومًا"
 ],
 "{0}: {1} measures": [
 "{0}: {1} Portionen",
@@ -27959,6 +27999,11 @@
 "{0}: {1} acquistati più di quanto usato, {2} oltre l'ultima consegna",
 "{0}: {1} مشتراة أكثر من المستخدم، منها {2} بعد آخر توريد"
 ],
+"{0}: {1} not accounted for in {2} days": [
+"{0}: {1} in {2} Tagen nicht nachvollziehbar",
+"{0}: {1} non giustificati in {2} giorni",
+"{0}: {1} غير مُبرَّرة خلال {2} يومًا"
+],
 "{0}: {1} of {2} arrived.": [
 "{0}: {1} von {2} angekommen.",
 "{0}: arrivati {1} su {2}.",
@@ -27983,6 +28028,11 @@
 "{0}: {1} Stück mehr gekauft als verbraucht, {2} Stück über die letzte Lieferung hinaus",
 "{0}: {1} unità acquistate più di quelle usate, {2} unità oltre l'ultima consegna",
 "{0}: {1} وحدة مشتراة أكثر من المستخدم، منها {2} وحدة بعد آخر توريد"
+],
+"{0}: {1} units not accounted for in {2} days": [
+"{0}: {1} Stück in {2} Tagen nicht nachvollziehbar",
+"{0}: {1} unità non giustificate in {2} giorni",
+"{0}: {1} وحدة غير مُبرَّرة خلال {2} يومًا"
 ],
 "{0}: {1} used instead of the recipe's {2}.": [
 "{0}: {1} verbraucht statt der {2} des Rezepts.",

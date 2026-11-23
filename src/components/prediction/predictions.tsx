@@ -275,7 +275,7 @@ export function Predictions({ tabs }: { tabs?: ReactNode } = {}) {
               { label: "At risk of running out", value: atRisk, tone: critical ? "neg" : atRisk ? "warn" : "pos", compare: { text: critical ? `${critical} critical` : "None critical", good: critical ? false : null }, href: critical ? "/stock?show=critical" : "/stock?show=low" },
               { label: "Next delivery", value: nextDelivery ? fmtDate(nextDelivery.date, true) : "None booked", compare: { text: nextDelivery ? `${confirmed.length} ${confirmed.length === 1 ? "delivery" : "deliveries"} confirmed` : "Order to book one", good: null }, href: "/deliveries" },
             ]}
-            trend={<StripTrend goodWhen="none" title={usage.some((u) => u.value !== null) ? "Stock used per day, then predicted" : `Predicted stock use per day to ${fmtDate(plan.period.to)}`} points={usage} format={local} summary={`Stock used per day at cost over the last 30 days, then predicted use per day to month end.`} note="at cost" />}
+            trend={<StripTrend goodWhen="none" title={usage.some((u) => u.value !== null) ? "Stock used, then predicted" : `Predicted stock use per day to ${fmtDate(plan.period.to)}`} points={usage} format={local} summary={`Stock used per day at cost over the last 30 days, then predicted use per day to month end.`} note="at cost" />}
             action={mayBuild ? (
               <>
                 <Button variant="primary" onClick={build} disabled={busy || rows.length === 0}>{busy ? "Building…" : myDrafts.length ? "Update draft orders" : "Build orders"}</Button>

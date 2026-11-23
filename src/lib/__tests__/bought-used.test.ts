@@ -242,10 +242,9 @@ describe("the flag", () => {
     expect(story.exposure).toBeCloseTo((row.gap - row.lastDelivery) * row.unitCost, 1);
     expect(story.boughtUsed!.gap).toBe(row.gap);
     // The headline ends on the quantity the amount at risk values, so the two agree when someone does the sum.
-    const m = story.headline.match(/^Coca-Cola: ([\d,]+) cans more bought than used in 30 days, ([\d,]+) cans beyond the last delivery$/);
+    const m = story.headline.match(/^Coca-Cola: ([\d,]+) cans not accounted for in 30 days$/);
     expect(m).not.toBeNull();
-    const [whole, beyond] = [Number(m![1].replace(/,/g, "")), Number(m![2].replace(/,/g, ""))];
-    expect(whole).toBe(Math.round(row.gap));
+    const beyond = Number(m![1].replace(/,/g, ""));
     expect(beyond).toBe(Math.round(row.excess));
     expect(beyond * row.unitCost).toBeCloseTo(story.exposure, 0);
     expect(story.comparedWith).toContain("received from suppliers");
