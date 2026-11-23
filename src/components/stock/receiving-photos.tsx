@@ -67,7 +67,7 @@ export function LinePhotos({ g, noteQty, unit, value, onChange }: { g: string; n
       {value.scale && (
         <div className="flex gap-3 rounded-[var(--radius-control)] border border-line p-2.5">
           <PhotoImage src={value.scale.image} alt="Scale photo" fit="cover" className="h-16 w-20 shrink-0 rounded" />
-          <div className="min-w-0 text-[13px]">
+          <div className="min-w-0 flex-1 text-[13px]">
             <p className="text-ink">{value.scale.weight.toFixed(2)} kg on the scale, {noteQty} kg on the note</p>
             <p className={short > 0 ? "text-warn" : "text-steel"}>{short > 0 ? `${short.toFixed(2)} kg short` : "Weight checked"}</p>
             <Field label="Weight (kg)" type="number" inputMode="decimal" min={0} step="0.01" value={value.scale.weight} onChange={(e) => onChange({ ...value, scale: { ...value.scale!, weight: Number(e.target.value) } })} className="mt-1 w-32" />
@@ -77,7 +77,7 @@ export function LinePhotos({ g, noteQty, unit, value, onChange }: { g: string; n
       {value.damage && (
         <div className={cn("flex gap-3 rounded-[var(--radius-control)] border p-2.5", !value.damage.outcome ? "border-warn/60 bg-warn-soft/40" : "border-line")}>
           <PhotoImage src={value.damage.image} alt="Photo of the damaged goods" fit="cover" className="h-16 w-20 shrink-0 rounded" />
-          <div className="min-w-0 space-y-1.5 text-[13px]">
+          <div className="min-w-0 flex-1 space-y-1.5 text-[13px]">
             <p className="text-ink" translate="no">{value.damage.what}</p>
             <div className="flex flex-wrap items-end gap-2">
               <Field label={`Damaged (${unit})`} type="number" inputMode="decimal" min={0} step="any" value={value.damage.qty} onChange={(e) => onChange({ ...value, damage: { ...value.damage!, qty: Number(e.target.value) } })} className="w-28" />

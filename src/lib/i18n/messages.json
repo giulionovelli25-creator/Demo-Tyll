@@ -6864,6 +6864,11 @@
 "Ore lavorate",
 "ساعات العمل"
 ],
+"House gin": [
+"Haus-Gin",
+"Gin della casa",
+"جن المنزل"
+],
 "House red": [
 "Hauswein rot",
 "Vino rosso della casa",
@@ -18873,6 +18878,11 @@
 "Morgen, {0}",
 "Domani, {0}",
 "غدًا، {0}"
+],
+"Tonic water": [
+"Tonic Water",
+"Acqua tonica",
+"مياه تونيك"
 ],
 "Tonight": [
 "Heute Nacht",
