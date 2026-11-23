@@ -1,7 +1,8 @@
 "use client";
 // "Scan": the one quick action for photo capture, next to Log waste. It asks what you are photographing and offers only
 // what your role may do, then opens that capture on its page.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Camera, ChefHat, ClipboardList, FileText, ScrollText, Wine } from "lucide-react";
 import { Drawer, cn } from "@/components/ui";
 import { can } from "@/lib/domain/access";
@@ -23,6 +24,9 @@ export function scanOptions(user: User): Option[] {
 
 export function ScanButton({ user, compact, iconOnly }: { user: User; compact?: boolean; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
+  // The sheet is rendered at the page root: the sidebar and top bar blur their background, which would trap it inside them.
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setRoot(document.body); }, []); // eslint-disable-line react-hooks/set-state-in-effect
   const options = scanOptions(user);
   if (!options.length) return null;
   return (
@@ -31,7 +35,7 @@ export function ScanButton({ user, compact, iconOnly }: { user: User; compact?: 
         className={cn(iconOnly ? "flex h-10 w-10 items-center justify-center rounded-full text-graphite transition-colors duration-200 hover:bg-mist" : "flex h-10 w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-paper text-sm font-medium text-ink shadow-panel transition-colors duration-150 ease-tyll hover:bg-cloud", compact && !iconOnly && "flex-col gap-0.5 text-xs")}>
         <Camera size={iconOnly ? 18 : compact ? 16 : 17} aria-hidden />{!iconOnly && !compact && "Scan"}
       </button>
-      <Drawer open={open} onClose={() => setOpen(false)} title="Scan" description="What are you photographing?">
+      {root && createPortal(<Drawer open={open} onClose={() => setOpen(false)} title="Scan" description="What are you photographing?">
         <ul className="space-y-2">
           {options.map((o) => (
             <li key={o.id}>
@@ -44,7 +48,7 @@ export function ScanButton({ user, compact, iconOnly }: { user: User; compact?: 
           ))}
         </ul>
         <p className="mt-4 text-xs text-steel">On a phone, Take photo opens the camera. In this demo, sample photos stand in for real ones.</p>
-      </Drawer>
+      </Drawer>, root)}
     </>
   );
 }

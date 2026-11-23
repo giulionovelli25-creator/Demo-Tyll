@@ -35,10 +35,10 @@ export function PhotoImage({ src, alt, className, fit = "contain" }: { src: stri
   }, [src, inline]);
   if (!inline) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <div className={cn("block w-full overflow-hidden bg-cloud", className)}><img src={src} alt={alt} translate="no" className={cn("block h-full w-full", fit === "cover" ? "object-cover object-top" : "object-contain")} /></div>;
+    return <div className={cn("block overflow-hidden bg-cloud", /(^|\s)w-/.test(className ?? "") ? "" : "w-full", className)}><img src={src} alt={alt} translate="no" className={cn("block h-full w-full", fit === "cover" ? "object-cover object-top" : "object-contain")} /></div>;
   }
   return (
-    <div role="img" aria-label={alt} translate="no" className={cn("scan-photo block w-full overflow-hidden bg-cloud [&>svg]:h-full [&>svg]:w-full", fit === "cover" ? "[&>svg]:[preserveAspectRatio:xMidYMin_slice]" : "", className)}>
+    <div role="img" aria-label={alt} translate="no" className={cn("scan-photo block overflow-hidden bg-cloud", /(^|\s)w-/.test(className ?? "") ? "" : "w-full", " [&>svg]:h-full [&>svg]:w-full", fit === "cover" ? "[&>svg]:[preserveAspectRatio:xMidYMin_slice]" : "", className)}>
       {svg === null ? <div className="h-full min-h-24 w-full animate-pulse bg-mist" aria-hidden /> : svg === "" ? <p className="p-4 text-sm text-steel">The photo could not load.</p> : <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: fit === "cover" ? svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMin slice" ') : svg }} />}
     </div>
   );

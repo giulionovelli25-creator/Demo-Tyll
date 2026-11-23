@@ -136,3 +136,4 @@ Scores before (out of 10):
 - After timings (F&B Director, two runs): Overview 113/114 ms, Stock 232/231, Recipes 131/118, Deliveries 140/142, Over pouring 127/137; the same request counts as before on every page.
 - Crawl: 5 roles × 55 pages, no console errors or failed requests. `e2e-photo.mjs` and `e2e-hero.mjs` each passed twice. 649 tests pass.
 - Scores and the full explanation: `PHOTO_REPORT.md`.
+- Last fixes from the screenshot review: the Scan sheet rendered inside the sidebar (whose background blur traps fixed positioning) and showed cut off; it now renders at the page root. Photo thumbnails no longer stretch to the full width. Screenshots retaken; `e2e-photo.mjs` passed twice again.
