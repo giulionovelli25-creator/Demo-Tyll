@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 5 (Scan quick action, hints, Photo tour, Arabic, polish), then 6 (review and report). Steps 1 to 4 are done and committed.
+- Current step: 6 (brutal review, timings, report). Steps 1 to 5 are done and committed.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -119,3 +119,14 @@ Scores before (out of 10):
 - Over pouring marks each scanned shift "Based on empty bottles photographed" or "Scanned one by one"; outlets that neither scan nor photograph stay "Simulated".
 - Story: the late shift before last Friday (finished, confirmed by the bar manager); last Friday's late shift, the house red worked example (live). The sample crate shows exactly the empties of that shift in the simulated history, drawn for the day (see decision 6), so confirming it leaves the over pouring figures as they were and changes only where they come from.
 - Tests: 1 more (27). The "moves no other story" guard now compares over pouring's figures, not how each empty was logged. End to end: seven steps, both runs passed.
+
+### Step 5: Scan, hints, Photo tour, Arabic, failure states, polish (done)
+
+- "Scan" (`components/shell/scan-action.tsx`): beside Log waste in the sidebar (full width for roles without Log waste), a camera button in the phone top bar. It asks "What are you photographing?" and lists only what the role may do (requisition slip, delivery note, empty bottles, recipe, menu); each opens its capture by address (`?scan=`).
+- One dismissible hint per feature, in the existing style (requisitions, menu, recipe, receiving, empties).
+- "Photo tour", 5 steps (`PHOTO_TOUR` in `early-access.tsx`): requisition slip, menu, recipe, receiving, empty bottles, each as the role that does it, starting from fresh copies of the five photo stories only. Offered beside the Purchasing tour on the Overview's one-line offer and in Settings › Demo data.
+- Failure states, shared: blurred (retake or enter by hand), wrong document ("This looks like a delivery note. Open delivery note capture?"), partial (a torn slip: confirm what was read, add the rest by hand), duplicate (a slip, a menu or a crate is never counted twice), uploaded photo matched to a sample and said so.
+- Translations: about 400 entries in German, Italian and Arabic, collected by walking every new screen in Arabic with `window.__tyllMissing` (214 strings at first, 0 new ones left; the only untranslated text left on these screens is older: people's initials, the page title). Item lists are rendered item by item, so "24 lemons, 18 tonic and 1.4 L house gin" translates without a key per combination. Words read from a photo (dish names on a card, a slip's writer) are shown as written.
+- Test hooks: `data-sample` on sample tiles, `data-action` on the main buttons, `data-ingredient` on note lines, so scripts work in every language.
+- Screenshots: `photo-screenshots/`, 19 states × 1440 and 375 wide × English and Arabic (76 files), from `walk-ar.mjs` plans.
+- Fixed on the way: the photo boxes on a note line squeezed their text into a narrow column (now full width).
