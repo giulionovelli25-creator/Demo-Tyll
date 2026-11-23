@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 1 (thin slice), not started. See "Plan" below.
+- Current step: 2 (recipe photo). Step 1 (thin slice) is done and committed.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -42,7 +42,9 @@ This log is updated after every step so a fresh session can resume from it.
 3. **Tonic and gin are new stock items.** The dataset has no tonic or gin. They are added to the catalogue as bar items with no sales of their own, counted in the storeroom at the last full count (like housekeeping supplies), so they appear on Stock levels with a real main store figure and never enter the order plan.
 4. **The partial issue is on tonic, not lemons.** The main store holds 117 lemons in the dataset (about 14 kg). Showing "only 2 kg available" would contradict Stock levels and move the order plan for lemons. The slip still asks for 3 kg of lemons (Tyll converts it to 24 lemons by a written rule, 8 a kilo, and highlights the conversion); the main store has 18 tonic, so the storekeeper issues 18 of 24 and the bar sees "6 tonic still to come".
 5. **Handwriting font:** this Mac has no open licence handwriting font (only Apple and Microsoft fonts, which are not open licence), and downloading one needs the owner's approval. The sample images draw handwriting from a small single stroke alphabet written for this project (in `scripts/samples/`), with Inter and Noto Sans Arabic (both open licence, already in the project) for print.
-6. **Bar Manager joins the public demo roles,** so the requisition and empty bottle stories can be shown from the bar. Purchasing stands in for the storekeeper, as the brief allows ("Storekeeper (or Purchasing)").
+6. **Sample photos are SVG drawn by the project** (`lib/server/scan/art.ts`, `hand.ts`), served by `/api/scan/sample/<id>` and shown inline, so printed text uses the page's Inter. Several show the business date (label use-by dates, slip dates) or a shift's bottles, which move with the demo date: a fixed picture would show a stale date tomorrow. Each is small (about 20 to 60 KB) and loads only when a capture drawer opens.
+7. **An uploaded photo is not kept.** The demo cannot read it, so the record keeps the sample it was matched to, and the screen says so. A real provider would keep the original photo with the record.
+8. **Bar Manager joins the public demo roles,** so the requisition and empty bottle stories can be shown from the bar. Purchasing stands in for the storekeeper, as the brief allows ("Storekeeper (or Purchasing)").
 
 ## Plan
 
@@ -50,3 +52,42 @@ This log is updated after every step so a fresh session can resume from it.
 2. Recipe photo. 3. Receiving photos. 4. Empty bottles photo. 5. Scan quick action, hints, Photo tour, Arabic, failure states, polish. 6. Brutal review, report.
 
 ## Steps
+
+### Before (section 3)
+
+Timings, production build, F&B Director, first page load, two runs (ms, API requests):
+
+| Page | Run 1 | Run 2 |
+|---|---|---|
+| Overview | 307, 12 | 229, 12 |
+| Stock levels | 245, 12 | 367, 12 |
+| Recipes and costs | 148, 11 | 179, 11 |
+| Deliveries and invoices | 159, 11 | 158, 11 |
+| Over pouring | 182, 11 | 160, 11 |
+
+Scores before (out of 10):
+
+| # | Criterion | Before | Evidence |
+|---|---|---|---|
+| 1 | Removes typing | 4 | Only the delivery note can be photographed. Requisitions do not exist; menus, recipes, labels, weights and empties are typed or simulated. |
+| 2 | Cuts leakage | 5 | Delivery differences are chased; stock moved to outlets is untracked (five simulated transfers, one with no request behind it); bottles opened are simulated or scanned one by one. |
+| 3 | One system | 6 | One capture flow (delivery notes); the rest has no capture at all. |
+| 4 | Clear to use | 8 | Hints, "How this is worked out", tours. |
+| 5 | Phone | 7 | The delivery note opens the rear camera; nothing else does. |
+| 6 | Demoable on a laptop | 8 | Sample delivery notes only. |
+| 7 | Honest | 9 | Everything simulated is labelled. |
+| 8 | No clutter | 8 | Organisation is clean after the simplify pass. |
+| 9 | Numbers reconcile, replayable | 9 | Three way check and credit requests reconcile; stories reset. |
+| 10 | Polish, speed, accessibility | 8 | Fast; some English-only text in Arabic. |
+
+### Step 1: thin slice (done)
+
+- `ScanProvider` in `lib/adapters.ts` with `DemoScanProvider` (`lib/server/scan/demo-provider.ts`) reading prepared results (`lib/server/scan/samples.ts`); a `DATA_SOURCES` row says it is simulated.
+- Shared capture and review pattern, `components/scan/capture.tsx`: `CaptureStart` (Take photo on phones with the rear camera, Use a sample photo, photos with a problem, upload on laptops), `PhotoPane` (tap to zoom), `ReadField` (confidence, highlighted until "Looks right" or an edit), `ItemPicker` (Match to stock item, Create new item), `ConfirmBar` (one Confirm with a plain summary, "Check highlighted fields (n left)"), `ReadProblem` (blurred, wrong document, partial, uploaded).
+- Unit rules, `lib/domain/units.ts` (written rules, vague amounts and "to taste" need a person, yields for whole fish).
+- Requisitions and transfers (they did not exist): `lib/domain/requisitions.ts`, `lib/server/requisitions.ts`, `lib/server/requisition-moves.ts` (issues become `Transfer` records in the stock position), `/api/requisitions`, `components/stock/requisitions.tsx`, a third tab on Stock levels ("Requisitions and transfers", `/stock?tab=requisitions`). Permissions `stock.requisition` and `stock.issue`, checked on the server. The highlighted fields are re-checked on the server: a confirm without them is refused.
+- Menu photo: `lib/domain/menu-photo.ts` (differences only, renamed dishes by shared words in the same section, sections not printed are not compared), `lib/server/menu-photo.ts` (through the menu sync records; the morning sync leaves a price taken from the printed menu until the till agrees), `/api/menu-photo`, `components/stock/menu-photo.tsx`, "Update menu from photo" on Recipes and costs. Permission `menu.update`.
+- Stories: `lib/server/photo-stories.ts` (planted, per story reset), Settings › Demo data › Photo capture stories, `/api/demo/story` with `story`.
+- Tests: `photo-capture.test.ts` (19). All 641 tests pass. End to end: `scripts/e2e-photo.mjs --runs 2`, both runs passed with no console errors.
+- Found and fixed on the way: the Requisitions tab showed "Back to Stock levels" (now part of the main page in `lib/back.ts`); counted items showed part units ("129.3 units" of lemons); a slip said "Asked by" the person who photographed it.
+- Checked: tonic and gin enter the plan as fine only; Critical and Low counts are unchanged.

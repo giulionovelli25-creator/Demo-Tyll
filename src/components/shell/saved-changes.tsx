@@ -79,6 +79,7 @@ export function DemoDataPanel({ user }: { user: User }) {
         {!publicDemo && mayReset && " To reset one story only, use Reset in the guided demo."}
       </p>
       {(mayReset || can(user, "settings.reset")) && <StoryReset />}
+      {(mayReset || can(user, "settings.reset")) && <PhotoStoryReset />}
       {mayReset && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {confirming ? (
@@ -119,6 +120,42 @@ function StoryReset() {
         <Button size="sm" disabled={busy} onClick={() => void run()}><RotateCcw size={15} /> Reset this story</Button>
         <button type="button" className={textLink} onClick={() => void startPurchasingTour()}>Start the Purchasing tour, 3 steps</button>
       </div>
+    </div>
+  );
+}
+
+/** The photo stories, each reset on its own: nothing else in the demo changes. */
+const PHOTO_STORIES: { id: string; label: string; start: string }[] = [
+  { id: "requisition", label: "Requisition slip", start: "Bar Azulejo's slip waiting to be photographed and issued" },
+  { id: "menu", label: "Menu photo", start: "Mercado's new winter menu waiting to be applied" },
+];
+function PhotoStoryReset() {
+  const bump = usePlanDrafts((s) => s.bump);
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = async (id: string, label: string) => {
+    setBusy(id);
+    try {
+      await api("/api/demo/story", { method: "POST", body: { story: id } });
+      bump();
+      toast.done(`${label}: story reset.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not reset the story.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <div className="mt-4 rounded-[var(--radius-control)] border border-line px-4 py-3">
+      <p className="text-sm text-ink">Photo capture stories</p>
+      <p className="mt-1 text-[13px] text-graphite">Each puts one story back to its start. Nothing else changes.</p>
+      <ul className="mt-2 divide-y divide-line">
+        {PHOTO_STORIES.map((s) => (
+          <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+            <span className="min-w-0 text-sm text-ink">{s.label}<span className="block text-xs text-steel">{s.start}</span></span>
+            <Button size="sm" disabled={busy !== null} onClick={() => void run(s.id, s.label)}><RotateCcw size={14} /> Reset this story</Button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

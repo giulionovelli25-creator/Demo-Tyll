@@ -29,7 +29,9 @@ export interface NewDish {
   standardCost: number;
   suggestion: Suggestion;
   status: "needs_recipe" | "confirmed";
-  confirmed?: { at: string; by: string; role: Role; recipe: RecipeLine[] };
+  confirmed?: { at: string; by: string; role: Role; recipe: RecipeLine[]; fromPhoto?: string };
+  /** Where the dish came from: the till's menu (Simphony) or a photo of the printed menu. */
+  source?: "simphony" | "photo";
 }
 
 export interface MenuSyncShape {
@@ -42,11 +44,16 @@ export interface MenuSyncShape {
   prices: Record<string, number>;
   archived: Record<string, { at: string; name: string }>;
   newDishes: NewDish[];
+  /** Names changed from a menu photo, by item. */
+  names?: Record<string, string>;
+  /** Prices a manager took from the printed menu over the till's: the morning sync leaves them until the till agrees. */
+  fromPhoto?: Record<string, { at: string; price: number; till: number }>;
 }
 
 const unitCost = (g: string) => ingredientCostAt(g, DEMO_TODAY);
+export const MENU_OUTLET = OUTLET;
 /** The dishes Tyll costs at Mercado, at their current prices: the menu, with earlier syncs applied. */
-function known(s: MenuSyncShape | undefined) {
+export function known(s: MenuSyncShape | undefined) {
   const ids = [...new Set(Object.values(SIMPHONY_CONFIG.items))];
   return ids.filter((id) => itemById[id] && !s?.archived[id]).map((id) => ({ itemId: id, name: itemById[id].name, price: s?.prices[id] ?? itemById[id].price }));
 }
@@ -70,6 +77,10 @@ export async function ensureMenuSync(): Promise<MenuSyncShape | undefined> {
       changes: { added: diff.added.filter((a) => !before?.newDishes.some((d) => d.posId === a.posId)).map((a) => a.posId), priceChanged: diff.priceChanged, removed: diff.removed },
       prices: { ...(before?.prices ?? {}) }, archived: { ...(before?.archived ?? {}) }, newDishes: [...(before?.newDishes ?? [])],
     };
+    // A price taken from the printed menu stays until the till shows it too.
+    if (before?.fromPhoto) next.fromPhoto = { ...before.fromPhoto };
+    if (before?.names) next.names = { ...before.names };
+    diff.priceChanged = diff.priceChanged.filter((p) => { const f = next.fromPhoto?.[p.itemId]; if (!f) return true; if (Math.abs(f.price - p.to) < 0.005) delete next.fromPhoto![p.itemId]; return false; });
     for (const p of diff.priceChanged) next.prices[p.itemId] = p.to;
     for (const r of diff.removed) next.archived[r.itemId] = { at: next.at, name: r.name };
     for (const a of diff.added) {
@@ -85,6 +96,7 @@ export async function ensureMenuSync(): Promise<MenuSyncShape | undefined> {
   });
 }
 
+export const recipeCostOf = (lines: RecipeLine[]) => cost(lines);
 const cost = (lines: RecipeLine[]) => round2(lines.reduce((s, l) => s + l.qty * unitCost(l.ingredientId), 0));
 
 export interface ModifierExample { bill: string; item: string; modifier: string; effect: string; ingredient: string; standard: number; used: number; unit: string }
@@ -94,6 +106,8 @@ export interface MenuOut {
   changes: MenuSyncShape["changes"] & { addedNames: string[] };
   prices: Record<string, number>;
   archived: MenuSyncShape["archived"];
+  names: Record<string, string>;
+  fromPhoto: NonNullable<MenuSyncShape["fromPhoto"]>;
   newDishes: (NewDish & { suggestedCost: number; recipeCost: number | null })[];
   modifiers: ModifierRule[];
   examples: ModifierExample[];
@@ -153,7 +167,7 @@ export async function menuFor(user: User): Promise<Result<{ menu: MenuOut }>> {
     menu: {
       sync: s ? { at: s.at, label: syncLine(s), source: "simphony" } : null,
       changes: { ...(s?.changes ?? { added: [], priceChanged: [], removed: [] }), addedNames: (s?.changes.added ?? []).map((id) => s!.newDishes.find((d) => d.posId === id)?.name ?? id) },
-      prices: s?.prices ?? {}, archived: s?.archived ?? {},
+      prices: s?.prices ?? {}, archived: s?.archived ?? {}, names: s?.names ?? {}, fromPhoto: s?.fromPhoto ?? {},
       newDishes: (s?.newDishes ?? []).map((d) => ({ ...d, suggestedCost: cost(d.suggestion.lines), recipeCost: d.confirmed ? cost(d.confirmed.recipe) : null })),
       modifiers: MODIFIER_RULES, examples: await examples().catch(() => []), mayConfirm: can(user, "prep.plan") || can(user, "stock.editPrices"),
       marginAlerts: marginBrief(user),

@@ -1,5 +1,6 @@
 // Stock and forecast figures are worked out here, on complete data, because a shared store is drawn on
 // by every outlet. Each user then receives only the rows and detail their access allows.
+import { requisitionTransfers } from "./requisition-moves";
 import { ingredientById, itemById, storeOwner } from "../data/catalog";
 import { getDataset } from "../data/generate";
 import { receivedDeliveries } from "./purchasing-store";
@@ -64,7 +65,7 @@ export function cleanEntries(user: User, body: unknown): SessionEntries {
 /** The dataset, the server's shared entries and this session's own entries. Shared entries apply to everyone. */
 export const fullInputs = (e: SessionEntries): StockInputs => {
   const d = getDataset();
-  return { dayItems: d.dayItems, counts: [...d.counts, ...sharedCounts(), ...e.counts], deliveries: [...receivedAsCorrected(d.deliveries, e.receipts), ...receivedDeliveries()], transfers: d.transfers, waste: [...d.wasteLogs, ...sharedWaste(), ...e.waste], recipes: e.recipes };
+  return { dayItems: d.dayItems, counts: [...d.counts, ...sharedCounts(), ...e.counts], deliveries: [...receivedAsCorrected(d.deliveries, e.receipts), ...receivedDeliveries()], transfers: [...d.transfers, ...requisitionTransfers()], waste: [...d.wasteLogs, ...sharedWaste(), ...e.waste], recipes: e.recipes };
 };
 
 /** An outlet-only store is visible only to people with access to that outlet. */

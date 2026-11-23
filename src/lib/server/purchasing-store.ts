@@ -82,6 +82,17 @@ export interface Shape {
   deliveryNotes?: import("./delivery-notes").DeliveryNoteRecord[];
   /** The business day the WhatsApp, delivery note and margin story was planted. */
   heroStoryDay?: string;
+  /** Requisitions and transfers: outlets asking the main store for stock, what was issued and received (photo capture). */
+  requisitions?: import("../domain/requisitions").Requisition[];
+  /** Menus photographed and the changes a manager applied from them. */
+  menuPhotos?: import("./menu-photo").MenuPhotoRecord[];
+  /** Recipes read from a photo and accepted by the chef, and the house sub-recipes (sauces, doughs). */
+  recipePhotos?: import("./recipe-photo").RecipePhotoRecord[];
+  subRecipes?: import("../domain/recipe-photo").SubRecipe[];
+  /** Crates of empty bottles photographed, one per outlet and shift, with the counts confirmed. */
+  crates?: import("./empties-photo").CrateRecord[];
+  /** The business day each photo story was planted, by story. */
+  photoStoryDays?: Record<string, string>;
   /** The business day the demo's stock take waiting for approval was planted. */
   stockTakeStoryDay?: string;
   /** What people decided for batches about to expire: a special, a move or waste. */

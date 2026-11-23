@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { Camera, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass } from "@/components/ui";
+import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass, textLink } from "@/components/ui";
+import { can } from "@/lib/domain/access";
+import { MenuPhotoDrawer } from "./menu-photo";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MENU_ITEMS, ingredientById } from "@/lib/data/catalog";
 import { basePriceAt, ingredientCostAt, itemCostAt, recipeBreakdown } from "@/lib/domain/pricing";
-import { useCtx } from "@/lib/hooks";
+import { useCtx, useView } from "@/lib/hooks";
 import { DATA_START, DEMO_TODAY, fmtMoney, fmtPct, fmtQty } from "@/lib/util";
 import { MenuSyncLine, Modifiers, NewDishes, useMenu } from "./menu-sync";
 import { IngredientPrices, useIngredientPrices } from "./ingredient-prices";
@@ -18,7 +20,10 @@ type View = (typeof VIEWS)[number];
 
 export function Recipes() {
   const ctx = useCtx();
+  const { user } = useView();
   const params = useSearchParams();
+  const mayMenu = can(user, "menu.update");
+  const [menuPhoto, setMenuPhoto] = useState(params.get("scan") === "menu" && mayMenu);
   const router = useRouter();
   const [open, setOpen] = useState<string | null>("burger");
   const { menu } = useMenu();
@@ -42,6 +47,12 @@ export function Recipes() {
   return (
     <div className="space-y-5">
     {menu && <MenuSyncLine menu={menu} onNewDishes={() => choose("new")} />}
+    {mayMenu && (
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        <button type="button" className={textLink} onClick={() => setMenuPhoto(true)}><Camera size={15} aria-hidden /> Update menu from photo</button>
+      </div>
+    )}
+    {menuPhoto && <MenuPhotoDrawer onClose={() => setMenuPhoto(false)} />}
     <Tabs value={view} onChange={choose} tabs={[
       { value: "recipes", label: "Recipes" },
       { value: "new", label: "New dishes", ...(waiting ? { count: waiting } : {}) },
@@ -69,7 +80,7 @@ export function Recipes() {
                     <Td>
                       <button type="button" aria-expanded={isOpen} className="flex items-center gap-2 text-start text-ink" onClick={(e) => { e.stopPropagation(); setOpen(isOpen ? null : item.id); }}>
                         <ChevronDown size={15} className={cn("shrink-0 text-steel transition-transform duration-200 ease-tyll", isOpen && "rotate-180")} aria-hidden />
-                        {item.name}
+                        {menu?.names[item.id] ?? item.name}
                       </button>
                     </Td>
                     <Td align="right">{aed(cost)}</Td>

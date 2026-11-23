@@ -6,6 +6,7 @@ import { ClipboardCheck, Search } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Section, useRemembered } from "@/components/disclosure";
 import { useCountDraft } from "@/components/stock/count-flow";
+import { Requisitions } from "./requisitions";
 import { QuickCount } from "@/components/stock/quick-count";
 import { OnOrder, OrderNowButton } from "@/components/stock/order-now";
 import { EmptyState, PageHeader, Panel, Segmented, Skeleton, StatusPill, SummaryBar, TableWrap, Tabs, Td, Th, WidgetError, cn, linkButton, rowClass, textLink, useSort, type Rag } from "@/components/ui";
@@ -208,7 +209,12 @@ export function StockPage() {
   const router = useRouter();
   const params = useSearchParams();
   const { plan, error } = useAlertFeed();
-  const [tab, setTab] = useRemembered<"stock" | "analysis">("stock.tab", "stock");
+  const [tab, setTab] = useRemembered<"stock" | "requisitions" | "analysis">("stock.tab", "stock");
+  // Requisitions and transfers: outlets that ask for stock, the store that issues it, and managers who see every outlet.
+  const reqs = can(user, "stock.requisition") || can(user, "stock.issue") || ["owner", "gm", "fnb_director", "controller"].includes(user.role);
+  const askedTab = params.get("tab");
+  useEffect(() => { if (askedTab === "requisitions" && reqs) setTab("requisitions"); }, [askedTab, reqs, setTab]);
+  const shownTab = tab === "requisitions" && !reqs ? "stock" : tab;
   const [area, setArea] = useRemembered<StockArea>("stock.area", "food");
   const mayCount = can(user, "stock.count");
   const paused = useCountDraft((d) => d.byUser[user.id]);
@@ -257,8 +263,8 @@ export function StockPage() {
               </>
             ) : undefined}
           />
-          <Tabs value={tab as "stock" | "analysis"} onChange={setTab} tabs={[{ value: "stock", label: "Stock" }, { value: "analysis", label: "Analysis" }]} />
-          {tab === "stock" ? (
+          <Tabs value={shownTab} onChange={setTab} tabs={[{ value: "stock", label: "Stock" }, ...(reqs ? [{ value: "requisitions" as const, label: "Requisitions and transfers" }] : []), { value: "analysis", label: "Analysis" }]} />
+          {shownTab === "requisitions" ? <Requisitions /> : shownTab === "stock" ? (
             <>
               <CriticalItems plan={plan} />
               <div id="all-items" className="scroll-mt-24">

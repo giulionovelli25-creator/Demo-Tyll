@@ -40,6 +40,8 @@ export const PUBLIC_DEMO_ROLES = [
   { userId: "u-fnb", label: "F&B Director" },
   { userId: "u-chef", label: "Head Chef" },
   { userId: "u-fc", label: "Financial Controller" },
+  // Bar Azulejo's manager: requisitions from the bar and the empty bottles photo (photo capture, 23 November 2026).
+  { userId: "u-lby", label: "Bar Manager" },
 ] as const;
 /** Used only when a deep link opens a page none of the four roles can see. */
 const PUBLIC_DEMO_FALLBACK = ["u-gm", "u-emp"];

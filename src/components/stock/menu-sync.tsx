@@ -53,7 +53,7 @@ export function MenuSyncLine({ menu, onNewDishes }: { menu: MenuOut; onNewDishes
 export function NewDishes({ menu }: { menu: MenuOut }) {
   if (!menu.newDishes.length) return null;
   return (
-    <Panel title="New dishes from Simphony" description="Each is costed at a standard share of its price until its recipe is confirmed. Check the suggested recipe, change what is different, and confirm." >
+    <Panel title="New dishes" description="From Simphony or a menu photo. Each is costed at a standard share of its price until its recipe is confirmed. Check the suggested recipe, change what is different, and confirm, or photograph the recipe card." >
       <div id="new-dishes" className="scroll-mt-24 space-y-4">
         {menu.newDishes.map((d) => <NewDish key={d.posId} d={d} mayConfirm={menu.mayConfirm} />)}
       </div>
@@ -83,7 +83,7 @@ function NewDish({ d, mayConfirm }: { d: MenuOut["newDishes"][number]; mayConfir
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-[15px] font-medium text-ink">{d.name}</h3>
-          <p className="text-[13px] text-graphite">{d.category}, {eur(d.price)} on the till</p>
+          <p className="text-[13px] text-graphite">{d.category}, {eur(d.price)} {d.source === "photo" ? "on the printed menu, from a menu photo" : "on the till"}{d.confirmed?.fromPhoto ? ". Recipe from a photo of the recipe card" : ""}</p>
         </div>
         {confirmed ? <Badge tone="pos">Recipe confirmed</Badge> : <Badge tone="warn">Needs a recipe</Badge>}
       </div>
