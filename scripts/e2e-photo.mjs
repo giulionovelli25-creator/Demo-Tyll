@@ -65,7 +65,7 @@ async function play(n) {
       await pick("Bar Azulejo, notepad slip");
       await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('What Tyll read')", 15000);
       const d = await text("[role=dialog]");
-      for (const must of ["Main store has 18 units: 6 short", "3 kg is 24 lemons", "2 btls is 1.4 L house gin", "Check highlighted fields (1 left)"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
+      for (const must of ["Main store has 18 units: 6 short", "1 kg of lemons is about 8 lemons", "1 bottle of house gin is 70 cl", "Check highlighted fields (1 left)"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
       await checkAll();
       await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Moves 24 lemons, 18 tonic and 1.4 L house gin from Main store to Bar Azulejo')", 5000);
       await click("Confirm", "[role=dialog]");

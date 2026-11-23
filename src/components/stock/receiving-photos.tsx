@@ -47,7 +47,7 @@ export function LinePhotos({ g, noteQty, unit, value, onChange }: { g: string; n
     } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong."); } finally { setBusy(false); }
   };
   const btn = (kind: Kind, Icon: typeof Scale, label: string, done: boolean) => (
-    <button type="button" onClick={() => setOpen(open === kind ? null : kind)} aria-expanded={open === kind} className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150", done ? "border-pos/40 bg-pos-soft/50 text-ink" : open === kind ? "border-accent text-accent-ink" : "border-line text-graphite hover:border-line-strong hover:text-ink")}>
+    <button type="button" data-action={`photo-${kind}`} onClick={() => setOpen(open === kind ? null : kind)} aria-expanded={open === kind} className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150", done ? "border-pos/40 bg-pos-soft/50 text-ink" : open === kind ? "border-accent text-accent-ink" : "border-line text-graphite hover:border-line-strong hover:text-ink")}>
       <Icon size={14} aria-hidden /> {label}
     </button>
   );

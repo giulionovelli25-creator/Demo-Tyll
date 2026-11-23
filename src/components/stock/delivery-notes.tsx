@@ -260,7 +260,7 @@ function ReadLines({ lines, priced, edit, onEdit, extra }: { lines: NoteRead["sa
       {lines.map((l) => {
         const low = l.confidence < 0.8;
         return (
-          <li key={l.text} className={cn("rounded-[var(--radius-control)] border px-3 py-2.5", low ? "border-warn/50 bg-warn-soft/40" : "border-line")}>
+          <li key={l.text} data-ingredient={l.ingredientId ?? undefined} className={cn("rounded-[var(--radius-control)] border px-3 py-2.5", low ? "border-warn/50 bg-warn-soft/40" : "border-line")}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-ink">{l.ingredientId ? ingredientById[l.ingredientId].name : l.text}<span className="block text-xs text-steel"><span>On the note:</span> <span translate="no">&ldquo;{l.text}&rdquo;</span></span></span>
               {l.confidence >= 1 ? <Badge tone="pos">Checked by a person</Badge> : low ? <Badge tone="warn">Low confidence, check</Badge> : <Badge>Read clearly</Badge>}
@@ -353,7 +353,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
             <ul className="mt-2 grid grid-cols-2 gap-3">
               {[...data.samples].sort((a, b) => Number(b.poRef === forPo) - Number(a.poRef === forPo)).map((s) => (
                 <li key={s.id}>
-                  <button type="button" disabled={busy} onClick={() => pickSample(s.id)} className={cn("block w-full overflow-hidden rounded-[var(--radius-control)] border text-start hover:border-accent focus-visible:ring-2 focus-visible:ring-accent", s.poRef === forPo ? "border-accent" : "border-line")}>
+                  <button type="button" data-sample={s.id} disabled={busy} onClick={() => pickSample(s.id)} className={cn("block w-full overflow-hidden rounded-[var(--radius-control)] border text-start hover:border-accent focus-visible:ring-2 focus-visible:ring-accent", s.poRef === forPo ? "border-accent" : "border-line")}>
                     <NoteImage src={s.image} alt="" thumb />
                     <span className="block px-3 py-2 text-[13px] text-ink">{s.title}{s.poRef === forPo && <span className="block text-xs text-accent-ink">The note for {forPo}</span>}</span>
                   </button>
@@ -412,7 +412,7 @@ function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string
               })}
               {asking.length > 0 && <p className="text-[13px] text-graphite">Reminders go {channel ? CHANNEL[channel] : ""} after 1, 3 and 7 days until the supplier credits it. Purchasing can stop them at any time.</p>}
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-                <Button variant="primary" disabled={busy || photosLeft(photos) > 0} onClick={() => void confirm()}>Confirm delivery</Button>
+                <Button variant="primary" data-action="confirm-delivery" disabled={busy || photosLeft(photos) > 0} onClick={() => void confirm()}>Confirm delivery</Button>
                 {photosLeft(photos) > 0 && <p className="text-[13px] font-medium text-warn">Check highlighted fields ({photosLeft(photos)} left)</p>}
                 <p className="text-xs text-steel">Updates stock, the goods receipt, the invoice record and the average cost{asking.length ? `, and sends ${asking.length} credit ${asking.length === 1 ? "request" : "requests"}` : ""}. Recorded with your name and the time.</p>
               </div>

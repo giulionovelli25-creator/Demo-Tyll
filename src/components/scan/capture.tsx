@@ -94,7 +94,7 @@ export function CaptureStart({ kind, what, onSample, onPhoto, busy, suggested, s
   const problems = (samples ?? []).filter((s) => s.problem);
   const tile = (s: SampleItem, small = false) => (
     <li key={s.id}>
-      <button type="button" disabled={busy} onClick={() => onSample(s.id)} className={cn("block w-full overflow-hidden rounded-[var(--radius-control)] border bg-paper text-start transition-colors duration-150 hover:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60", s.id === suggested ? "border-accent" : "border-line")}>
+      <button type="button" data-sample={s.id} disabled={busy} onClick={() => onSample(s.id)} className={cn("block w-full overflow-hidden rounded-[var(--radius-control)] border bg-paper text-start transition-colors duration-150 hover:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60", s.id === suggested ? "border-accent" : "border-line")}>
         <PhotoImage src={s.image} alt="" fit="cover" className={small ? "h-20" : "h-36"} />
         <span className={cn("block px-3 py-2 text-ink", small ? "text-xs" : "text-[13px]")}>{s.title}{s.id === suggested && suggestedNote && <span className="block text-xs text-accent-ink">{suggestedNote}</span>}</span>
       </button>
@@ -178,7 +178,7 @@ export function ConfirmBar({ summary, left, onConfirm, busy, label = "Confirm", 
     <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 pb-4 pt-3 sm:-mx-6 sm:px-6">
       <p className="text-sm text-ink">{summary}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-3">
-        <Button variant="primary" disabled={busy || left > 0 || disabled} onClick={onConfirm}><Check size={15} aria-hidden /> {label}</Button>
+        <Button variant="primary" data-action="confirm" disabled={busy || left > 0 || disabled} onClick={onConfirm}><Check size={15} aria-hidden /> {label}</Button>
         {left > 0 ? <p className="text-[13px] font-medium text-warn">Check highlighted fields ({left} left)</p> : note ? <p className="text-xs text-steel">{note}</p> : null}
       </div>
     </div>

@@ -148,7 +148,7 @@ function PhotoStoryReset() {
     }
   };
   return (
-    <div className="mt-4 rounded-[var(--radius-control)] border border-line px-4 py-3">
+    <div id="photo-stories" className="mt-4 scroll-mt-24 rounded-[var(--radius-control)] border border-line px-4 py-3">
       <p className="text-sm text-ink">Photo capture stories</p>
       <p className="mt-1 text-[13px] text-graphite">Each puts one story back to its start. Nothing else changes.</p>
       <button type="button" className={`${textLink} mt-1`} onClick={() => void startPhotoTour()}>Start the Photo tour, 5 steps</button>

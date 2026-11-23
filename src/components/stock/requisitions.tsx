@@ -10,7 +10,7 @@ import { FirstHint } from "@/components/first-hint";
 import { Badge, Button, Drawer, EmptyState, Field, Panel, Select, Skeleton, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink, toast } from "@/components/ui";
 import { CaptureStart, ConfirmBar, ItemPicker, PhotoPane, ReadField, ReadProblem, SIMULATED, uploadedNote } from "@/components/scan/capture";
 import { ingredientById, outletById } from "@/lib/data/catalog";
-import { itemsText, placeName, qtyName } from "@/lib/domain/requisitions";
+import { placeName, qtyName } from "@/lib/domain/requisitions";
 import { personName } from "@/lib/hooks";
 import { useMutate, usePlanDrafts } from "@/lib/plan-hooks";
 import { api } from "@/lib/api";
@@ -21,6 +21,12 @@ const eur = (n: number) => `€${n.toLocaleString("en-GB", { minimumFractionDigi
 const TONE: Record<string, "accent" | "warn" | "pos" | "neutral"> = { requested: "accent", partly_issued: "warn", issued: "neutral", received: "pos" };
 const unit = (g: string) => { const u = ingredientById[g]?.unit; return u === "each" ? "units" : u === "l" ? "L" : u; };
 const when = (at: string) => `${fmtDate(at.slice(0, 10))} ${at.slice(11, 16)}`;
+
+/** "24 lemons, 18 tonic and 1.4 L house gin", each item its own piece so each one translates. */
+export function Items({ lines }: { lines: readonly { ingredientId: string; qty: number }[] }) {
+  const shown = lines.filter((l) => l.qty > 0);
+  return <>{shown.map((l, i) => <span key={l.ingredientId}>{i > 0 && <span>{i === shown.length - 1 ? " and " : ", "}</span>}<span>{qtyName(l.ingredientId, l.qty)}</span></span>)}</>;
+}
 
 export function useRequisitions() {
   const version = usePlanDrafts((s) => s.version);
@@ -53,7 +59,7 @@ export function Requisitions() {
   return (
     <div className="space-y-5">
       <Panel title="Requisitions and transfers" description="Outlets ask the main store for stock. Stock moves, and its cost is charged to the outlet, only when the store issues it."
-        action={data.mayRequest || data.mayIssue ? <Button variant="primary" size="sm" onClick={() => setScan(true)}><Camera size={15} aria-hidden /> <span className="hidden sm:inline">Scan a requisition slip</span><span className="sm:hidden">Scan slip</span></Button> : undefined}>
+        action={data.mayRequest || data.mayIssue ? <Button variant="primary" size="sm" data-action="scan-slip" onClick={() => setScan(true)}><Camera size={15} aria-hidden /> <span className="hidden sm:inline">Scan a requisition slip</span><span className="sm:hidden">Scan slip</span></Button> : undefined}>
         <div className="space-y-5">
           <FirstHint id="requisitions">Photograph a paper requisition slip: Tyll reads the outlet, the items and the quantities, and the storekeeper confirms what was issued.</FirstHint>
           {data.leaks.length > 0 && (
@@ -98,7 +104,7 @@ export function Requisitions() {
             <ul className="space-y-2">
               {data.leaks.map((l) => (
                 <li key={`${l.kind}-${l.requisitionId}-${l.ingredientId}-${l.date}`} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hair pb-2 text-sm">
-                  <span className="min-w-0"><Badge tone="warn">{l.kind === "no_request" ? "No request" : "Above the request"}</Badge> <span className="ms-1 text-ink">{l.text}</span><span className="block text-xs text-steel">{placeName(l.to)}, {fmtDate(l.date)}{l.requisitionId ? `, ${l.requisitionId}` : ""}</span></span>
+                  <span className="min-w-0"><Badge tone="warn">{l.kind === "no_request" ? "No request" : "Above the request"}</Badge> <span className="ms-1 text-ink"><Items lines={[{ ingredientId: l.ingredientId, qty: l.qty }]} /> <span>{l.kind === "no_request" ? "issued with no request behind it" : "issued above what was asked"}</span></span><span className="block text-xs text-steel">{placeName(l.to)}, {fmtDate(l.date)}{l.requisitionId ? `, ${l.requisitionId}` : ""}</span></span>
                   <span className="num text-ink">{eur(l.value)}</span>
                 </li>
               ))}
@@ -121,8 +127,8 @@ function Row({ r, onOpen, action }: { r: RequisitionView; onOpen: () => void; ac
     <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
       <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-start">
         <span className="flex flex-wrap items-center gap-2 text-sm text-ink">{placeName(r.to)}{r.kind === "transfer" && <span className="text-steel">from {placeName(r.from)}</span>} <Badge tone={TONE[r.status]}>{r.statusLabel}</Badge>{r.slip && <span className="inline-flex items-center gap-1 text-xs text-steel"><Camera size={12} aria-hidden /> Slip</span>}</span>
-        <span className="mt-0.5 block text-[13px] text-graphite">{itemsText(r.issues.length ? r.issues.flatMap((i) => i.lines) : asked)}</span>
-        {r.stillToCome.length > 0 && r.issues.length > 0 && <span className="mt-0.5 block text-[13px] font-medium text-warn">{itemsText(r.stillToCome)} still to come</span>}
+        <span className="mt-0.5 block text-[13px] text-graphite"><Items lines={r.issues.length ? r.issues.flatMap((i) => i.lines) : asked} /></span>
+        {r.stillToCome.length > 0 && r.issues.length > 0 && <span className="mt-0.5 block text-[13px] font-medium text-warn"><Items lines={r.stillToCome} /> <span>still to come</span></span>}
         <span className="mt-0.5 block text-xs text-steel">{r.id}, {r.slip ? `paper slip photographed by ${personName(r.slip.scannedBy)}` : `asked by ${personName(r.requested.by)}`} {when(r.requested.at)}{r.value > 0 ? `, ${eur(r.value)} charged` : ""}</span>
       </button>
       {action}
@@ -160,11 +166,11 @@ function Detail({ r, onClose }: { r: RequisitionView | null; onClose: () => void
                 </tbody>
               </table>
             </TableWrap>
-            {r.stillToCome.length > 0 && r.issues.length > 0 && <p className="text-sm font-medium text-warn">{itemsText(r.stillToCome)} still to come.</p>}
+            {r.stillToCome.length > 0 && r.issues.length > 0 && <p className="text-sm font-medium text-warn"><Items lines={r.stillToCome} /> <span>still to come</span></p>}
             <ol className="space-y-1.5 text-[13px] text-graphite">
               <li>{r.requested.via === "slip" && r.slip ? <>Asked on a paper slip{r.slip.writtenBy ? <>, written by <span translate="no">{r.slip.writtenBy}</span></> : ""} at {placeName(r.to)}; photographed by {personName(r.slip.scannedBy)}, {when(r.slip.scannedAt)}.</> : <>Asked by {personName(r.requested.by)} in Tyll, {when(r.requested.at)}.</>}{r.requested.note ? ` ${r.requested.note}` : ""}</li>
               {r.issues.map((i) => (
-                <li key={i.id}>Issued by {personName(i.by)}, {when(i.at)}: {itemsText(i.lines)}, {eur(i.lines.reduce((t, l) => t + l.qty * l.unitCost, 0))} charged to {placeName(r.to)}.{i.received ? ` Received by ${personName(i.received.by)}, ${when(i.received.at)}.` : " Not yet received."}</li>
+                <li key={i.id}><span>Issued by {personName(i.by)}, {when(i.at)}:</span> <Items lines={i.lines} /><span>, {eur(i.lines.reduce((t, l) => t + l.qty * l.unitCost, 0))} charged to {placeName(r.to)}.</span> <span>{i.received ? `Received by ${personName(i.received.by)}, ${when(i.received.at)}.` : "Not yet received."}</span></li>
               ))}
             </ol>
             {r.planted && <p className="text-xs text-steel">Demo history: this requisition stands in for stock the demo&rsquo;s records already moved, so it does not move stock again.</p>}
@@ -188,7 +194,7 @@ function IssueDrawer({ r, stock, costs, onClose }: { r: RequisitionView; stock: 
     const res = await mutate("/api/requisitions", { action: "issue", id: r.id, lines });
     setBusy(false);
     if (!res.ok) return toast.error(res.error);
-    toast.done(`Issued to ${placeName(r.to)}.${short.length ? ` ${itemsText(short)} still to come.` : ""}`);
+    toast.done(short.length ? `Partly issued to ${placeName(r.to)}. The rest stays on the requisition, still to come.` : `Issued to ${placeName(r.to)}.`);
     onClose();
   };
   return (
@@ -202,7 +208,7 @@ function IssueDrawer({ r, stock, costs, onClose }: { r: RequisitionView; stock: 
           </div>
         ))}
         <ConfirmBar busy={busy} left={0} disabled={!lines.length || !!over} onConfirm={() => void go()} label="Confirm"
-          summary={lines.length ? <>Moves {itemsText(lines)} from Main store to {placeName(r.to)}, {eur(lines.reduce((t, l) => t + l.qty * (costs[l.ingredientId] ?? 0), 0))} charged to {placeName(r.to)}.{short.length ? ` ${itemsText(short)} still to come.` : ""}</> : "Enter what you issue."}
+          summary={lines.length ? <><span>Moves</span> <Items lines={lines} /> <span>from Main store to {placeName(r.to)}, {eur(lines.reduce((t, l) => t + l.qty * (costs[l.ingredientId] ?? 0), 0))} charged to {placeName(r.to)}.</span>{short.length > 0 && <> <Items lines={short} /> <span>still to come.</span></>}</> : "Enter what you issue."}
           note="Stock and the outlet's cost change now. Recorded with your name and the time." />
       </div>
     </Drawer>
@@ -260,7 +266,7 @@ export function SlipDrawer({ onClose, onDone }: { onClose: () => void; onDone: (
       lines: lines.filter((l) => l.ingredientId || l.create).map((l) => ({ key: l.key, ingredientId: l.ingredientId, qty: l.qty ?? 0, issue: issuing ? l.issue : undefined, ...(l.create ? { create: { name: l.create } } : {}) })) });
     setBusy(false);
     if (!res.ok) return toast.error(res.error);
-    toast.done(issuing ? `Issued to ${to}. Stock and ${to}'s cost are updated.${short.length ? ` ${itemsText(short)} still to come.` : ""}` : `Requisition sent to the main store for ${to}.`);
+    toast.done(issuing ? (short.length ? `Partly issued to ${to}. Stock and its cost are updated; the rest stays on the requisition, still to come.` : `Issued to ${to}. Stock and its cost are updated.`) : `Requisition sent to the main store for ${to}.`);
     onDone(res.data.requisition.id);
   };
   const set = (key: string, patch: Partial<LineState>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -288,7 +294,7 @@ export function SlipDrawer({ onClose, onDone }: { onClose: () => void; onDone: (
                       {review.outlets.map((o) => <option key={o} value={o}>{outletById[o]?.name ?? o}</option>)}
                     </Select>
                   </ReadField>
-                  <p className="text-xs text-steel">{review.date.value ? `Dated ${fmtDate(review.date.value)}` : "No date on the slip: recorded today"}{review.writtenBy.value ? `, written by ${review.writtenBy.value}` : ""}.</p>
+                  <p className="text-xs text-steel"><span>{review.date.value ? `Dated ${fmtDate(review.date.value)}.` : "No date on the slip: recorded today."}</span>{review.writtenBy.value && <> <span>Written by</span> <span translate="no">{review.writtenBy.value}</span></>}</p>
                   {lines.map((l) => {
                     const r = rl(l.key);
                     const hl = !l.hand && (r?.highlight.length ?? 0) > 0;
@@ -305,7 +311,7 @@ export function SlipDrawer({ onClose, onDone }: { onClose: () => void; onDone: (
                               {issuing && <Field label={`Issue (${unit(l.ingredientId)})`} type="number" inputMode="decimal" min={0} step="any" value={l.issue} onChange={(e) => set(l.key, { issue: Number(e.target.value) })} error={l.issue > (r?.available ?? Infinity) + 1e-9 ? "More than the store has" : undefined} />}
                             </div>
                           )}
-                          {l.ingredientId && r?.rule && r.ingredientId === l.ingredientId && <p className="text-xs text-graphite">{r.written.qty} {r.written.unit} is {qtyName(l.ingredientId, r.qty ?? 0)}: {r.rule.charAt(0).toLowerCase() + r.rule.slice(1)}.</p>}
+                          {l.ingredientId && r?.rule && r.ingredientId === l.ingredientId && <p className="text-xs text-graphite"><span>Converted by a written rule:</span> <span>{r.rule}.</span></p>}
                           {l.ingredientId && issuing && r?.available !== null && r?.available !== undefined && <p className={cn("text-xs", (r.available ?? 0) < (l.qty ?? 0) ? "font-medium text-warn" : "text-steel")}>Main store has {r.available} {unit(l.ingredientId)}{(r.available ?? 0) < (l.qty ?? 0) ? `: ${Math.round(((l.qty ?? 0) - r.available) * 1000) / 1000} short` : ""}.</p>}
                         </div>
                       </ReadField>
@@ -319,7 +325,7 @@ export function SlipDrawer({ onClose, onDone }: { onClose: () => void; onDone: (
           </div>
           {review.scan.quality === "ok" && (
             <ConfirmBar busy={busy} left={need.length} disabled={!outlet.id || !ready.length || !!review.duplicate || !!overStock} onConfirm={() => void confirm()}
-              summary={!outlet.id ? "Choose the outlet." : issuing ? <>Moves {itemsText(issued) || "nothing"} from Main store to {to}, {eur(value)} charged to {to}.{short.length ? ` ${itemsText(short)} still to come.` : ""}{created.length ? ` ${created.map((c) => c.create).join(", ")} asked for as a new item.` : ""}</> : <>Sends a requisition for {itemsText(ready.map((l) => ({ ingredientId: l.ingredientId!, qty: l.qty ?? 0 })))} to the main store, for {to}.</>}
+              summary={!outlet.id ? "Choose the outlet." : issuing ? <><span>Moves</span> <Items lines={issued} /> <span>from Main store to {to}, {eur(value)} charged to {to}.</span>{short.length > 0 && <> <Items lines={short} /> <span>still to come.</span></>}{created.length > 0 && <> <span translate="no">{created.map((c) => c.create).join(", ")}</span> <span>asked for as a new item.</span></>}</> : <><span>Sends a requisition to the main store, for {to}:</span> <Items lines={ready.map((l) => ({ ingredientId: l.ingredientId!, qty: l.qty ?? 0 }))} /></>}
               note="Recorded with your name, the time and the photo." />
           )}
           <button type="button" className={textLink} onClick={restart}>Choose another photo</button>
@@ -359,7 +365,7 @@ function NewRequisition({ outlets, onClose }: { outlets: string[]; onClose: () =
         ))}
         <button type="button" className={textLink} onClick={() => setLines([...lines, { ingredientId: null, qty: 0 }])}><Plus size={14} aria-hidden /> Add an item</button>
         <ConfirmBar busy={busy} left={0} disabled={!ready.length || !to} onConfirm={() => void send()} label="Send"
-          summary={ready.length ? <>Asks {placeName(from)} for {itemsText(ready)}, for {placeName(to)}.</> : "Add the items you need."} note="Nothing moves until it is issued." />
+          summary={ready.length ? <><span>Asks {placeName(from)}, for {placeName(to)}:</span> <Items lines={ready} /></> : "Add the items you need."} note="Nothing moves until it is issued." />
       </div>
     </Drawer>
   );

@@ -52,7 +52,7 @@ export function Recipes() {
     {menu && <MenuSyncLine menu={menu} onNewDishes={() => choose("new")} />}
     {(mayMenu || mayRecipe) && (
       <div className="flex flex-wrap gap-x-6 gap-y-1">
-        {mayMenu && <button type="button" className={textLink} onClick={() => setMenuPhoto(true)}><Camera size={15} aria-hidden /> Update menu from photo</button>}
+        {mayMenu && <button type="button" data-action="menu-photo" className={textLink} onClick={() => setMenuPhoto(true)}><Camera size={15} aria-hidden /> Update menu from photo</button>}
         {mayRecipe && <button type="button" className={textLink} onClick={() => setRecipePhoto("")}><Camera size={15} aria-hidden /> Add recipe from photo</button>}
       </div>
     )}
