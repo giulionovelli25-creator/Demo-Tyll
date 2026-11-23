@@ -2,8 +2,8 @@
 // The morning menu sync from Simphony on Recipes and costs: what changed on the till, new dishes waiting for a recipe
 // (costed at a labelled standard cost until the chef confirms one, starting from a suggestion), and the modifier rules.
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
-import { Badge, Button, Note, Panel, Select, cn, toast } from "@/components/ui";
+import { Camera, Plus, X } from "lucide-react";
+import { Badge, Button, Note, Panel, Select, cn, toast, textLink } from "@/components/ui";
 import { INGREDIENTS, ingredientById } from "@/lib/data/catalog";
 import { STANDARD_COST_SHARE } from "@/lib/domain/menu-sync";
 import { ingredientCostAt } from "@/lib/domain/pricing";
@@ -50,23 +50,23 @@ export function MenuSyncLine({ menu, onNewDishes }: { menu: MenuOut; onNewDishes
 }
 
 /** New dishes from the till: standard cost until confirmed, and the suggested recipe to check and confirm on one screen. */
-export function NewDishes({ menu }: { menu: MenuOut }) {
+export function NewDishes({ menu, onPhoto, unit }: { menu: MenuOut; onPhoto?: (posId: string) => void; unit?: (g: string) => number }) {
   if (!menu.newDishes.length) return null;
   return (
     <Panel title="New dishes" description="From Simphony or a menu photo. Each is costed at a standard share of its price until its recipe is confirmed. Check the suggested recipe, change what is different, and confirm, or photograph the recipe card." >
       <div id="new-dishes" className="scroll-mt-24 space-y-4">
-        {menu.newDishes.map((d) => <NewDish key={d.posId} d={d} mayConfirm={menu.mayConfirm} />)}
+        {menu.newDishes.map((d) => <NewDish key={d.posId} d={d} mayConfirm={menu.mayConfirm} onPhoto={onPhoto} unit={unit} />)}
       </div>
     </Panel>
   );
 }
 
-function NewDish({ d, mayConfirm }: { d: MenuOut["newDishes"][number]; mayConfirm: boolean }) {
+function NewDish({ d, mayConfirm, onPhoto, unit = (g: string) => ingredientCostAt(g, DEMO_TODAY) }: { d: MenuOut["newDishes"][number]; mayConfirm: boolean; onPhoto?: (posId: string) => void; unit?: (g: string) => number }) {
   const bump = usePlanDrafts((s) => s.bump);
   const [lines, setLines] = useState<RecipeLine[]>(d.confirmed?.recipe ?? d.suggestion.lines);
   const [adding, setAdding] = useState("");
   const [busy, setBusy] = useState(false);
-  const cost = lines.reduce((s, l) => s + l.qty * ingredientCostAt(l.ingredientId, DEMO_TODAY), 0);
+  const cost = lines.reduce((s, l) => s + l.qty * unit(l.ingredientId), 0);
   const confirmed = d.status === "confirmed";
   const confirm = async () => {
     setBusy(true);
@@ -105,13 +105,14 @@ function NewDish({ d, mayConfirm }: { d: MenuOut["newDishes"][number]; mayConfir
                   <span className="min-w-0 flex-1 text-ink">{g.name}</span>
                   {mayConfirm ? <input aria-label={`${g.name} per portion`} type="number" min="0.001" step="0.005" value={l.qty} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, qty: Number(e.target.value) } : x)))} className="num h-9 w-24 rounded-lg border border-line px-2 text-end" /> : <span className="num">{l.qty}</span>}
                   <span className="w-10 text-xs text-steel">{g.unit === "each" ? "each" : g.unit === "l" ? "L" : g.unit}</span>
-                  <span className="num w-16 text-end text-[13px] text-graphite">{eur(l.qty * ingredientCostAt(l.ingredientId, DEMO_TODAY))}</span>
+                  <span className="num w-16 text-end text-[13px] text-graphite">{eur(l.qty * unit(l.ingredientId))}</span>
                   {mayConfirm && <button type="button" aria-label={`Remove ${g.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="rounded-full p-1 text-steel hover:bg-mist hover:text-ink"><X size={15} /></button>}
                 </li>
               );
             })}
             {!lines.length && <li className="px-3 py-2 text-sm text-steel">No ingredients yet.</li>}
           </ul>
+          {mayConfirm && onPhoto && <button type="button" className={cn(textLink, "mt-3")} onClick={() => onPhoto(d.posId)}><Camera size={15} aria-hidden /> Add recipe from photo</button>}
           {mayConfirm && (
             <div className="mt-3 flex flex-wrap items-end gap-2">
               <Select label="Add an ingredient" value={adding} onChange={(e) => setAdding(e.target.value)} className="min-w-[220px]">

@@ -122,9 +122,28 @@ async function play(n) {
       if (!JSON.stringify(list).includes("3 new dishes need a recipe")) throw new Error("no notice for the chef");
       return "notice: 3 new dishes need a recipe";
     });
+    await step("Recipe photo: the head chef turns the sea bass card into a costed recipe", async () => {
+      if ((await as("u-chef")) !== 200) throw new Error("role switch failed");
+      if ((await reset("recipe")) !== 200) throw new Error("reset failed");
+      await go("/stock?tab=recipes&view=new");
+      await waitFor("[...document.querySelectorAll('section')].some((s) => s.innerText.startsWith('Sea bass with lemon butter') && s.innerText.includes('Add recipe from photo'))", 15000);
+      await ev(`[...[...document.querySelectorAll('section')].find((s) => s.innerText.startsWith('Sea bass with lemon butter')).querySelectorAll('button')].find((b) => b.innerText.includes('Add recipe from photo')).click()`);
+      await pick("Sea bass, handwritten");
+      await waitFor("document.querySelector('[role=dialog]')?.innerText.includes('Cost per plate')", 15000);
+      const d = await text("[role=dialog]");
+      for (const must of ["House sub-recipe, linked", "A whole sea bass gives about 45% fillet", "A rule of thumb", "To taste: left out of the cost", "Check highlighted fields (3 left)"]) if (!d.includes(must)) throw new Error(`missing "${must}"`);
+      await checkAll();
+      await click("Accept recipe", "[role=dialog]");
+      await waitFor("document.body.innerText.includes('recipe accepted')", 15000);
+      const m = (await api(`/api/menu?v=e2e-r${n}`)).menu;
+      const dish = m.newDishes.find((x) => x.name === "Sea bass with lemon butter");
+      if (dish.status !== "confirmed" || !dish.confirmed.fromPhoto) throw new Error("recipe not saved from the photo");
+      const margin = (dish.price - dish.recipeCost) / dish.price;
+      return `Sea bass with lemon butter: €${dish.recipeCost.toFixed(2)} a plate, margin ${(margin * 100).toFixed(1)}% at €${dish.price.toFixed(2)}, the sauce linked`;
+    });
   } catch { /* the failing step is recorded */ }
   const consoleErrors = [...errors];
-  const ok = steps.every((s) => s.ok) && steps.length === 4 && consoleErrors.length === 0;
+  const ok = steps.every((s) => s.ok) && steps.length === 5 && consoleErrors.length === 0;
   console.log(JSON.stringify({ run: n, ok, steps, consoleErrors }));
   return ok;
 }

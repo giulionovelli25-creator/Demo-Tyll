@@ -9,7 +9,7 @@ This log is updated after every step so a fresh session can resume from it.
 
 ## Resume here
 
-- Current step: 2 (recipe photo). Step 1 (thin slice) is done and committed.
+- Current step: 3 (receiving photos). Steps 1 and 2 are done and committed.
 - Build: `export PATH=~/.local/share/node-lts/bin:/usr/bin:/bin:$PATH; unset PORT FORCE_COLOR; node node_modules/next/dist/bin/next build` (run again if it stops on SecurityFatalError).
 - Preview: config `tyll-late` (port 3220, production build, public demo on).
 - End to end: Chrome on this Mac over the DevTools protocol (`scripts/e2e-hero.mjs` is the pattern). Playwright is not installed: installing it is a download the owner has not approved, and its MCP server failed to connect this session.
@@ -91,3 +91,12 @@ Scores before (out of 10):
 - Tests: `photo-capture.test.ts` (19). All 641 tests pass. End to end: `scripts/e2e-photo.mjs --runs 2`, both runs passed with no console errors.
 - Found and fixed on the way: the Requisitions tab showed "Back to Stock levels" (now part of the main page in `lib/back.ts`); counted items showed part units ("129.3 units" of lemons); a slip said "Asked by" the person who photographed it.
 - Checked: tonic and gin enter the plan as fine only; Critical and Low counts are unchanged.
+
+### Step 2: recipe photo (done)
+
+- `lib/domain/recipe-photo.ts`: lines matched to a stock item or a house sub-recipe (by name), units converted by the written rules, divided by plates, a yield where the card uses the whole product, flags for a hard to read quantity, no match, a vague amount, "to taste" (left out of the cost) and no rule. Sub-recipes are expanded into their ingredients when saved, so stock and every existing cost read an ordinary recipe; the dish keeps the link (`confirmed.subs`).
+- Sub-recipes did not exist: `SubRecipe` in the store, made from a recipe card ("A house sub-recipe" as the target).
+- `lib/server/recipe-photo.ts`, `/api/recipe-photo`, `components/stock/recipe-photo.tsx`; "Add recipe from photo" on Recipes and costs and on each dish waiting for a recipe. Permission: the chef (`prep.plan`) or a manager who sets prices.
+- Story: the lemon butter sauce accepted two days ago from its typed spec sheet (finished); the sea bass card waits for Sea bass with lemon butter (live). Reset puts photo recipes back to waiting and plants the sauce again.
+- Decision: **New dishes are now costed at weighted average cost**, like the rest of Recipes and costs. Before, they used list prices, so a recipe from a photo showed €11.54 a plate in the review and €12.09 once saved. Now both read the same.
+- Tests: 4 more (23 in `photo-capture.test.ts`). End to end: the recipe story added, both runs passed.

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass, textLink } from "@/components/ui";
 import { can } from "@/lib/domain/access";
 import { MenuPhotoDrawer } from "./menu-photo";
+import { RecipePhotoDrawer } from "./recipe-photo";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MENU_ITEMS, ingredientById } from "@/lib/data/catalog";
 import { basePriceAt, ingredientCostAt, itemCostAt, recipeBreakdown } from "@/lib/domain/pricing";
@@ -24,6 +25,8 @@ export function Recipes() {
   const params = useSearchParams();
   const mayMenu = can(user, "menu.update");
   const [menuPhoto, setMenuPhoto] = useState(params.get("scan") === "menu" && mayMenu);
+  const mayRecipe = can(user, "prep.plan") || can(user, "stock.editPrices");
+  const [recipePhoto, setRecipePhoto] = useState<string | null>(params.get("scan") === "recipe" && mayRecipe ? "" : null);
   const router = useRouter();
   const [open, setOpen] = useState<string | null>("burger");
   const { menu } = useMenu();
@@ -47,19 +50,21 @@ export function Recipes() {
   return (
     <div className="space-y-5">
     {menu && <MenuSyncLine menu={menu} onNewDishes={() => choose("new")} />}
-    {mayMenu && (
+    {(mayMenu || mayRecipe) && (
       <div className="flex flex-wrap gap-x-6 gap-y-1">
-        <button type="button" className={textLink} onClick={() => setMenuPhoto(true)}><Camera size={15} aria-hidden /> Update menu from photo</button>
+        {mayMenu && <button type="button" className={textLink} onClick={() => setMenuPhoto(true)}><Camera size={15} aria-hidden /> Update menu from photo</button>}
+        {mayRecipe && <button type="button" className={textLink} onClick={() => setRecipePhoto("")}><Camera size={15} aria-hidden /> Add recipe from photo</button>}
       </div>
     )}
     {menuPhoto && <MenuPhotoDrawer onClose={() => setMenuPhoto(false)} />}
+    {recipePhoto !== null && <RecipePhotoDrawer target={recipePhoto ? `dish:${recipePhoto}` : undefined} onClose={() => setRecipePhoto(null)} />}
     <Tabs value={view} onChange={choose} tabs={[
       { value: "recipes", label: "Recipes" },
       { value: "new", label: "New dishes", ...(waiting ? { count: waiting } : {}) },
       { value: "prices", label: "Ingredient prices" },
       { value: "modifiers", label: "Modifiers" },
     ]} />
-    {view === "new" && (menu ? <NewDishes menu={menu} /> : <Skeleton className="h-48 w-full" />)}
+    {view === "new" && (menu ? <NewDishes menu={menu} unit={unit} onPhoto={mayRecipe ? (id) => setRecipePhoto(id) : undefined} /> : <Skeleton className="h-48 w-full" />)}
     {view === "prices" && <IngredientPrices />}
     {view === "modifiers" && (menu ? <Modifiers menu={menu} /> : <Skeleton className="h-48 w-full" />)}
     {view === "recipes" && (

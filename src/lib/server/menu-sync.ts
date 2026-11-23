@@ -14,6 +14,7 @@ import { DEMO_TODAY, addDays, round2 } from "../util";
 import { SIMPHONY_CONFIG, SIMPHONY_SYNC_TIME, sampleSimphony } from "./integrations/simphony-sample";
 import { notify, peopleWith, resolve } from "./notify";
 import { loadStore, mutateStore } from "./purchasing-store";
+import { priceTable } from "./ingredient-prices";
 import type { Result } from "./purchasing";
 
 const OUTLET = "lis-terrace";
@@ -29,7 +30,7 @@ export interface NewDish {
   standardCost: number;
   suggestion: Suggestion;
   status: "needs_recipe" | "confirmed";
-  confirmed?: { at: string; by: string; role: Role; recipe: RecipeLine[]; fromPhoto?: string };
+  confirmed?: { at: string; by: string; role: Role; recipe: RecipeLine[]; fromPhoto?: string; subs?: { subId: string; qty: number }[] };
   /** Where the dish came from: the till's menu (Simphony) or a photo of the printed menu. */
   source?: "simphony" | "photo";
 }
@@ -97,7 +98,8 @@ export async function ensureMenuSync(): Promise<MenuSyncShape | undefined> {
 }
 
 export const recipeCostOf = (lines: RecipeLine[]) => cost(lines);
-const cost = (lines: RecipeLine[]) => round2(lines.reduce((s, l) => s + l.qty * unitCost(l.ingredientId), 0));
+/** A recipe's cost at the prices Recipes and costs uses: weighted average cost from supplier invoices (or an override). */
+const cost = (lines: RecipeLine[]) => { const table = priceTable(loadStore(), "lis"); const at = (g: string) => table.find((p) => p.ingredientId === g)?.effective ?? unitCost(g); return round2(lines.reduce((s, l) => s + l.qty * at(l.ingredientId), 0)); };
 
 export interface ModifierExample { bill: string; item: string; modifier: string; effect: string; ingredient: string; standard: number; used: number; unit: string }
 

@@ -18,6 +18,8 @@ const MP = await import("../domain/menu-photo");
 const SRV = await import("../server/requisitions");
 const MENU = await import("../server/menu-photo");
 const STORIES = await import("../server/photo-stories");
+const RP = await import("../domain/recipe-photo");
+const RECIPE = await import("../server/recipe-photo");
 const ST = await import("../server/stock");
 const POUR = await import("../server/pour");
 const SNAP = await import("../server/snapshot");
@@ -248,6 +250,60 @@ describe("the menu photo", () => {
     if (!r.ok || !("review" in r)) throw new Error("no review");
     await MENU.applyMenu(user("u-fnb"), { sampleId: "menu-mercado-winter", checked: r.review.highlight });
     expect(loadStore().menuSync!.fromPhoto?.club).toMatchObject({ price: 19, till: 18 });
+  });
+});
+
+describe("the recipe photo", () => {
+  const sauce = { id: "SUB-014", name: "Lemon butter sauce", yieldQty: 1, yieldUnit: "kg" as const, lines: [{ ingredientId: "butter", qty: 0.6 }, { ingredientId: "cream", qty: 0.3 }, { ingredientId: "lemon", qty: 4 }, { ingredientId: "herbs", qty: 0.02 }], by: "u-chef", at: "2026-10-11" };
+  const r = (value: number | null, confidence = 0.95) => ({ value, confidence });
+  it("converts units, asks for a yield on whole fish, links the sauce, and flags a handful and to taste", () => {
+    const out = RP.readLines([
+      { text: "1 whole sea bass (about 600 g)", qty: r(0.6, 0.88), unit: "whole" }, { text: "150 g potatoes", qty: r(150), unit: "g" }, { text: "60 ml lemon butter sauce", qty: r(60, 0.84), unit: "ml" },
+      { text: "1 tbsp olive oil", qty: r(1), unit: "tbsp" }, { text: "a handful of parsley", qty: r(null, 0.74), unit: "handful" }, { text: "salt to taste", qty: r(null), unit: "to taste" }, { text: "a pinch of saffron", qty: r(null), unit: "pinch" },
+    ], [sauce], 1);
+    expect(out.map((l) => [l.kind, l.ingredientId ?? l.subId, l.qty, l.flags.join("+"), l.leftOut])).toEqual([
+      ["item", "hammour", 0.27, "yield", false], ["item", "potato", 0.15, "", false], ["sub", "SUB-014", 0.06, "", false],
+      ["item", "oliveoil", 0.015, "", false], ["item", "herbs", 0.01, "qty+vague", false], ["none", null, null, "to_taste", true], ["none", null, null, "item", false],
+    ]);
+    expect(out[2].rule).toBe(RP.SAUCE_RULE);
+  });
+  it("expands a linked sub-recipe into its ingredients and adds the same item together", () => {
+    expect(RP.expand([{ subId: "SUB-014", qty: 0.06 }, { ingredientId: "herbs", qty: 0.01 }], [sauce])).toEqual([{ ingredientId: "butter", qty: 0.036 }, { ingredientId: "cream", qty: 0.018 }, { ingredientId: "lemon", qty: 0.24 }, { ingredientId: "herbs", qty: 0.0112 }]);
+    expect(RP.costOf([{ subId: "SUB-014", qty: 1 }], [sauce], () => 1)).toBe(4.92);
+  });
+  it("reads Portuguese and Arabic cards, per plate", () => {
+    const pt = RP.readLines([{ text: "250 g farinha", qty: r(250), unit: "g" }, { text: "6 gemas", qty: r(6), unit: "each" }, { text: "500 ml leite", qty: r(500), unit: "ml" }, { text: "canela q.b.", qty: r(null), unit: "q.b." }], [], 6);
+    expect(pt.map((l) => [l.ingredientId, l.qty, l.leftOut])).toEqual([["flour", 0.0417, false], ["eggs", 1, false], ["milk", 0.0833, false], [null, null, true]]);
+    const ar = RP.readLines([{ text: "زبدة", qty: r(200), unit: "غ" }, { text: "ليمون", qty: r(2), unit: "حبة" }], [], 1);
+    expect(ar.map((l) => [l.ingredientId, l.qty])).toEqual([["butter", 0.2], ["lemon", 2]]);
+    expect(RP.piecesOnPlate("Pastel de nata, two pieces")).toBe(2);
+  });
+  it("the chef turns the sea bass card into a costed recipe by checking only the highlighted lines; reset puts it back", async () => {
+    await STORIES.ensurePhotoStories();
+    const chef = user("u-chef");
+    const seaBass = loadStore().menuSync!.newDishes.find((d) => d.name.startsWith("Sea bass"))!;
+    const read = await RECIPE.readRecipe(chef, { sampleId: "recipe-seabass-notebook" });
+    if (!read.ok || !("review" in read)) throw new Error("no review");
+    const rv = read.review;
+    expect(rv.target).toBe(`dish:${seaBass.posId}`);
+    expect(rv.lines.filter((l) => l.flags.length).map((l) => l.text)).toEqual(["1 whole sea bass (about 600 g)", "a handful of parsley", "salt to taste"]);
+    expect(rv.lines.find((l) => l.subId)?.subId).toBe("SUB-014");
+    expect(rv.cost).toBeGreaterThan(5);
+    expect(rv.margin).toBeGreaterThan(0.5);
+    const lines = rv.lines.map((l) => ({ key: l.key, ingredientId: l.ingredientId, subId: l.subId, qty: l.qty ?? 0, leftOut: l.leftOut }));
+    expect(await RECIPE.acceptRecipe(user("u-buy"), { sampleId: "recipe-seabass-notebook", lines, checked: rv.highlight })).toMatchObject({ ok: false, status: 403 });
+    expect(await RECIPE.acceptRecipe(chef, { sampleId: "recipe-seabass-notebook", lines, checked: [] })).toMatchObject({ ok: false, status: 400 });
+    const ok = await RECIPE.acceptRecipe(chef, { sampleId: "recipe-seabass-notebook", lines, checked: rv.highlight });
+    if (!ok.ok) throw new Error(ok.error);
+    expect(ok.record.cost).toBe(rv.cost);
+    const d = loadStore().menuSync!.newDishes.find((x) => x.posId === seaBass.posId)!;
+    expect(d.status).toBe("confirmed");
+    expect(d.confirmed!.fromPhoto).toBe(ok.record.id);
+    expect(d.confirmed!.subs).toEqual([{ subId: "SUB-014", qty: 0.06 }]);
+    expect(d.confirmed!.recipe.map((l) => l.ingredientId).sort()).toEqual(["asparagus", "butter", "cream", "hammour", "herbs", "lemon", "oliveoil", "potato"]);
+    await STORIES.resetPhotoStory("recipe");
+    expect(loadStore().menuSync!.newDishes.find((x) => x.posId === seaBass.posId)!.status).toBe("needs_recipe");
+    expect(loadStore().subRecipes!.map((x) => x.id)).toEqual(["SUB-014"]);
   });
 });
 

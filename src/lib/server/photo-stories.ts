@@ -4,6 +4,8 @@
 //  - requisition: this morning Mercado's printed slip was issued (2 kg potatoes above the request); Bar Azulejo's
 //    notepad slip waits to be photographed (3 kg lemons, 24 tonic, 2 bottles of house gin; the store has 18 tonic).
 //  - menu: last week's drinks list checked, all matching; the new winter menu waits (3 new, 4 prices, 1 removed, 1 renamed).
+//  - recipe: two days ago the chef accepted the lemon butter sauce from its typed spec sheet (a house sub-recipe); the
+//    handwritten card for Sea bass with lemon butter waits (whole fish to fillet, the sauce linked, a handful of parsley).
 import type { Requisition } from "../domain/requisitions";
 import type { Role } from "../types";
 import { DEMO_TODAY, rel } from "../util";
@@ -12,7 +14,7 @@ import type { MenuPhotoRecord } from "./menu-photo";
 import { loadStore, mutateStore, type Shape } from "./purchasing-store";
 import { unitCostOf } from "./requisitions";
 
-export const PHOTO_STORIES = ["requisition", "menu"] as const;
+export const PHOTO_STORIES = ["requisition", "menu", "recipe"] as const;
 export type PhotoStory = (typeof PHOTO_STORIES)[number];
 
 const at = (day: number, time: string) => `${rel(day)}T${time}`;
@@ -52,7 +54,14 @@ function plantMenu(x: Shape) {
   x.menuPhotos = [...(x.menuPhotos ?? []), rec];
 }
 
-const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu };
+/** The finished example of the recipe story: the lemon butter sauce, accepted from its typed spec sheet two days ago. */
+function plantRecipe(x: Shape) {
+  const at = `${rel(-2)}T15:30:00.000Z`;
+  x.subRecipes = [...(x.subRecipes ?? []), { id: "SUB-014", name: "Lemon butter sauce", yieldQty: 1, yieldUnit: "kg", lines: [{ ingredientId: "butter", qty: 0.6 }, { ingredientId: "cream", qty: 0.3 }, { ingredientId: "lemon", qty: 4 }, { ingredientId: "herbs", qty: 0.02 }], by: "u-chef", at, fromPhoto: "RP-LIS-901", story: "recipe" }];
+  x.recipePhotos = [...(x.recipePhotos ?? []), { id: "RP-LIS-901", sampleId: "recipe-lemon-butter-spec", image: "/api/scan/sample/recipe-lemon-butter-spec", uploaded: false, at, by: "u-chef", role: "chef", name: "Lemon butter sauce", target: "sub:SUB-014", lines: [{ text: "600 g Butter", ingredientId: "butter", subId: null, qty: 0.6, leftOut: false }, { text: "300 ml Cooking cream", ingredientId: "cream", subId: null, qty: 0.3, leftOut: false }, { text: "4 Lemons, juice and zest", ingredientId: "lemon", subId: null, qty: 4, leftOut: false }, { text: "20 g Fresh herbs", ingredientId: "herbs", subId: null, qty: 0.02, leftOut: false }], cost: 0, checked: 0, story: "recipe" }];
+}
+
+const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequisitions, menu: plantMenu, recipe: plantRecipe };
 
 /** Plants every photo story once per business day, unless it is there already (it then moves forward with the dates). */
 export async function ensurePhotoStories() {
@@ -62,7 +71,7 @@ export async function ensurePhotoStories() {
   if (due.includes("menu")) await ensureMenuSync();
   mutateStore((x) => {
     for (const k of due) {
-      const there = k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : (x.menuPhotos ?? []).some((m) => m.story === k);
+      const there = k === "requisition" ? (x.requisitions ?? []).some((r) => r.story === k) : k === "menu" ? (x.menuPhotos ?? []).some((m) => m.story === k) : (x.subRecipes ?? []).some((m) => m.story === k);
       if (!there) PLANT[k](x);
       x.photoStoryDays = { ...(x.photoStoryDays ?? {}), [k]: DEMO_TODAY };
     }
@@ -71,7 +80,7 @@ export async function ensurePhotoStories() {
 
 /** "Reset this story": only this story's records, and what its live run changed, go back to the start. */
 export async function resetPhotoStory(story: PhotoStory) {
-  if (story === "menu") await ensureMenuSync();
+  if (story === "menu" || story === "recipe") await ensureMenuSync();
   mutateStore((x) => {
     if (story === "requisition") {
       const gone = new Set((x.requisitions ?? []).filter((r) => r.story === "requisition" || r.slip?.sampleId.startsWith("slip-")).map((r) => r.id));
@@ -91,6 +100,12 @@ export async function resetPhotoStory(story: PhotoStory) {
       }
       x.menuPhotos = [];
       x.notify.notices = x.notify.notices.filter((n) => !n.ref.startsWith("menu-photo-"));
+    }
+    if (story === "recipe") {
+      // Recipes accepted from a photo go back to waiting; sub-recipes from photos go, the seeded one is planted again.
+      for (const d of x.menuSync?.newDishes ?? []) if (d.confirmed?.fromPhoto) { d.status = "needs_recipe"; delete d.confirmed; }
+      x.recipePhotos = [];
+      x.subRecipes = [];
     }
     x.photoStoryDays = { ...(x.photoStoryDays ?? {}), [story]: undefined as unknown as string };
     delete x.photoStoryDays[story];
