@@ -14,7 +14,7 @@ export const GITHUB_SESSION_SECONDS = 12 * 60 * 60;
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/;
 /** Next.js fills x-forwarded-for with the caller's address; a proxy in front adds the real client's. Local only if all are loopback. */
-const fromThisComputer = (req: NextRequest) => LOCAL.test(req.headers.get("host") ?? "") && (req.headers.get("x-forwarded-for") ?? "").split(",").map((x) => x.trim()).filter(Boolean).every((x) => LOOPBACK.test(x));
+export const fromThisComputer = (req: NextRequest) => LOCAL.test(req.headers.get("host") ?? "") && (req.headers.get("x-forwarded-for") ?? "").split(",").map((x) => x.trim()).filter(Boolean).every((x) => LOOPBACK.test(x));
 const sign = (key: string) => createHmac("sha256", key).update("tyll-admin-v1").digest("base64url");
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 

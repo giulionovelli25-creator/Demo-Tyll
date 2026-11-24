@@ -19,14 +19,25 @@ const STATUS: Record<string, { label: string; tone: "pos" | "neg" | "neutral" | 
 
 export default function VisitsPage() {
   const [days, setDays] = useState<Days>("7");
+  // Outside visitors by default: the team, tests on the computer running Tyll and AI browsers are left out.
+  const [everyone, setEveryone] = useState(false);
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [marked, setMarked] = useState(false);
   const load = useCallback(async () => {
-    const res = await fetch(`/api/admin/visits?days=${days}`, { cache: "no-store" }).catch(() => null);
+    const res = await fetch(`/api/admin/visits?days=${days}${everyone ? "&everyone=1" : ""}`, { cache: "no-store" }).catch(() => null);
     if (!res) return setState({ kind: "error" });
     if (res.status === 401) { const j = await res.json(); return setState({ kind: "locked", needsKey: !!j.needsKey, github: !!j.github, error: j.error }); }
     if (!res.ok) return setState({ kind: "error" });
     setState({ kind: "ready", r: await res.json() });
-  }, [days]);
+  }, [days, everyone]);
+  // Whoever opens this page is the team: this browser's own visits stop counting as a prospect's.
+  useEffect(() => {
+    if (state.kind !== "ready" || marked) return;
+    setMarked(true); // eslint-disable-line react-hooks/set-state-in-effect
+    let me: string | null = null;
+    try { const c = JSON.parse(localStorage.getItem("tyll-visit-consent-v1") ?? "null"); me = c?.choice === "yes" ? c.visitorId : null; } catch { /* private window */ }
+    if (me) void fetch("/api/admin/visits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ me }) }).then(() => load());
+  }, [state.kind, marked, load]);
   useEffect(() => {
     // Loads at once, then again every 30 seconds: who is on the demo now changes by the minute.
     const first = setTimeout(() => void load(), 0);
@@ -40,8 +51,9 @@ export default function VisitsPage() {
       <PageHeader title="Demo visits" lead="Who is on the demo, which pages they open and for how long. Only visitors who agreed in the banner are recorded; no names, emails or IP addresses.">
         {state.kind === "ready" && (
           <span className="flex flex-wrap items-center gap-2">
+            <Segmented label="Who" value={everyone ? "all" : "outside"} onChange={(v) => setEveryone(v === "all")} options={[{ value: "outside", label: "Outside visitors" }, { value: "all", label: "Everyone" }]} />
             <Segmented label="Period" value={days} onChange={setDays} options={[{ value: "1", label: "24 hours" }, { value: "7", label: "7 days" }, { value: "30", label: "30 days" }, { value: "90", label: "90 days" }]} />
-            <a href={`/api/admin/visits?days=${days}&format=csv`} className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-ink hover:bg-cloud">Download CSV</a>
+            <a href={`/api/admin/visits?days=${days}&format=csv${everyone ? "&everyone=1" : ""}`} className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm text-ink hover:bg-cloud">Download CSV</a>
             {state.r.who.via !== "local" && <SignedIn who={state.r.who} onOut={() => void load()} />}
           </span>
         )}
@@ -49,7 +61,7 @@ export default function VisitsPage() {
       {state.kind === "loading" && <Skeleton className="h-64 w-full" />}
       {state.kind === "error" && <WidgetError onRetry={() => void load()}>Visits could not load.</WidgetError>}
       {state.kind === "locked" && <SignIn needsKey={state.needsKey} github={state.github} error={state.error} onDone={() => void load()} />}
-      {state.kind === "ready" && <Report r={state.r} />}
+      {state.kind === "ready" && <Report r={state.r} onChange={() => void load()} onEveryone={() => setEveryone(true)} />}
     </main>
   );
 }
@@ -90,7 +102,12 @@ function SignedIn({ who, onOut }: { who: AdminWho; onOut: () => void }) {
   );
 }
 
-function Report({ r }: { r: VisitReport }) {
+function Report({ r, onChange, onEveryone }: { r: VisitReport; onChange: () => void; onEveryone: () => void }) {
+  const mark = async (n: number | null, internal: boolean) => {
+    if (n === null) return;
+    await fetch("/api/admin/visits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n, internal }) });
+    onChange();
+  };
   const t = r.totals;
   const seen = new Set(r.pages.map((p) => p.page));
   const unopened = ALL_ITEMS.filter((i) => !seen.has(i.label)).map((i) => i.label);
@@ -102,17 +119,24 @@ function Report({ r }: { r: VisitReport }) {
         { label: `Visitors, ${r.days === 1 ? "24 hours" : `${r.days} days`}`, value: t.visitors, compare: { text: `${t.visits} ${t.visits === 1 ? "visit" : "visits"}, ${t.views} page views`, good: null } },
         { label: "Average visit", value: dur(t.avgVisitSeconds) || "0s", compare: { text: "Time with the page in view", good: null } },
       ]} />
+      {!r.everyone && (
+        <p className="text-[13px] text-graphite">
+          Outside visitors only. Left out: AI assistants and automated browsers (never recorded){t.hidden ? <>, and {t.hidden} {t.hidden === 1 ? "visitor" : "visitors"} from your team or this computer. <button type="button" className="text-accent-ink underline underline-offset-4" onClick={onEveryone}>Show everyone</button></> : ", your team and this computer."}
+        </p>
+      )}
 
       <Panel title="Visits" description="Newest first. Each visit lists the pages in the order they were opened, with the time spent on each." flush>
-        {r.visits.length === 0 ? <div className="p-6"><EmptyState title="No visits recorded yet">Visits appear here once someone opens the demo and agrees to be recorded.</EmptyState></div> : (
+        {r.visits.length === 0 ? <div className="p-6"><EmptyState title={r.everyone || !t.hidden ? "No visits recorded yet" : "No outside visitors in this period"}>Visits appear here once someone opens the demo and agrees to be recorded.</EmptyState></div> : (
           <ul className="divide-y divide-line">
             {r.visits.map((v) => (
               <li key={v.id} className="px-5 py-4 sm:px-6">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span className="font-semibold text-ink">{v.visitor}</span>
                   {v.live && <Badge tone="pos">On the demo now</Badge>}
+                  {v.internal && <Badge tone="neutral">{v.internal === "local" ? "This computer" : "Your team"}</Badge>}
                   <span className="text-graphite">{v.returning ? "Returning" : "First visit"}, on a {v.device}</span>
                   <span className="text-steel">{when(v.start)}, {dur(v.seconds) || "under a second"}, {v.path.length} {v.path.length === 1 ? "page" : "pages"}</span>
+                  <Button size="sm" variant="ghost" className="ms-auto" onClick={() => void mark(v.n, !v.internal)}>{v.internal ? "Count as outside visitor" : "Hide: our team or a test"}</Button>
                 </p>
                 <ol className="mt-2 flex flex-wrap gap-1.5 text-[13px]" aria-label={`Pages opened by ${v.visitor}`}>
                   {v.path.map((p, i) => (

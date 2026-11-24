@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { json, sameOrigin } from "@/lib/server/guard";
+import { fromThisComputer } from "@/lib/server/admin";
 import { SESSION_COOKIE, resolveSession } from "@/lib/server/auth";
 import { deliverAlerts, eraseVisitor, recordLeave, recordView } from "@/lib/server/visits";
 
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
     return r.ok ? json({ ok: true }) : json({ error: r.error }, r.status);
   }
   const session = resolveSession(req.cookies.get(SESSION_COOKIE)?.value);
-  const r = recordView({ visitorId: body.visitorId, path: body.path, consent: body.consent, userAgent: req.headers.get("user-agent") ?? "", sessionUserId: session?.user.id, gpc: req.headers.get("sec-gpc") === "1" });
+  const r = recordView({ visitorId: body.visitorId, path: body.path, consent: body.consent, userAgent: req.headers.get("user-agent") ?? "", sessionUserId: session?.user.id, gpc: req.headers.get("sec-gpc") === "1", webdriver: body.webdriver === true, local: fromThisComputer(req) });
   if (!r.ok) return json({ error: r.error }, r.status);
   if ("viewId" in r && r.alerts.length) void deliverAlerts(r.alerts.map((a) => a.id));
   return json("viewId" in r ? { viewId: r.viewId } : { skipped: r.skipped });

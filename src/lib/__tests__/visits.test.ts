@@ -22,11 +22,41 @@ describe("recording demo visits", () => {
   it("records nothing without a yes, with Global Privacy Control, from bots, or for bad input", () => {
     expect(V.recordView({ visitorId: ID, path: "/stock", consent: false, userAgent: UA }).ok).toBe(false);
     expect(view("/stock", "2026-11-19T10:00:00Z", { gpc: true })).toMatchObject({ ok: true, skipped: expect.any(String) });
-    expect(view("/stock", "2026-11-19T10:00:00Z", { userAgent: "Googlebot/2.1" })).toMatchObject({ skipped: "Automated browser." });
+    expect(view("/stock", "2026-11-19T10:00:00Z", { userAgent: "Googlebot/2.1" })).toMatchObject({ skipped: "Automated or AI browser." });
     expect(view("/stock", "2026-11-19T10:00:00Z", { visitorId: "x" }).ok).toBe(false);
     expect(view("https://evil.example/", "2026-11-19T10:00:00Z").ok).toBe(false);
     expect(view("/admin/visits", "2026-11-19T10:00:00Z").ok).toBe(false);
     expect(V.loadVisits().views).toHaveLength(0);
+  });
+
+  it("records no AI assistant or automated browser", () => {
+    const claude = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/5.11492.5 Chrome/156.0.8078.75 Safari/537.36";
+    for (const ua of [claude, "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)", "Mozilla/5.0 (compatible; PerplexityBot/1.0)", "Mozilla/5.0 HeadlessChrome/120.0"]) {
+      expect(view("/stock", "2026-11-19T10:00:00Z", { userAgent: ua })).toMatchObject({ skipped: "Automated or AI browser." });
+    }
+    expect(view("/stock", "2026-11-19T10:00:00Z", { webdriver: true })).toMatchObject({ skipped: "Automated or AI browser." });
+    expect(V.loadVisits().views).toHaveLength(0);
+  });
+
+  it("shows outside visitors only: the team and the computer running Tyll are kept but left out, and send no message", () => {
+    const OTHER = "visitor_qrstuvwxyzabcdef";
+    const local = view("/stock", "2026-11-19T10:00:00Z", { local: true });
+    expect(local).toMatchObject({ ok: true, alerts: [] });
+    V.recordView({ visitorId: OTHER, path: "/drinks", consent: true, userAgent: UA }, at("2026-11-19T10:05:00Z"));
+    const now = at("2026-11-19T10:06:00Z");
+    const outside = V.visitReport(7, now);
+    expect(outside.totals).toMatchObject({ visitors: 1, views: 1, hidden: 1 });
+    expect(outside.visits.map((v) => v.visitor)).toEqual(["Visitor 2"]);
+    expect(V.visitReport(7, now, true).totals).toMatchObject({ visitors: 2, hidden: 0 });
+    expect(V.visitsCsv(7, now).split("\n")).toHaveLength(2);
+    // The team's browser opens the visits page; marked by hand, a visitor is hidden, and can be counted again.
+    expect(V.markTeamBrowser(OTHER)).toMatchObject({ ok: true, n: 2 });
+    expect(V.visitReport(7, now).totals.visitors).toBe(0);
+    expect(V.markVisitor(2, false).ok).toBe(true);
+    expect(V.visitReport(7, now).totals.visitors).toBe(1);
+    expect(V.markVisitor(1, false).ok).toBe(true);
+    expect(V.visitReport(7, now).totals.visitors).toBe(2);
+    expect(V.markVisitor(9, true).ok).toBe(false);
   });
 
   it("keeps only the page and tab, never search words or record ids", () => {

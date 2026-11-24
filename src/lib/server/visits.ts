@@ -22,7 +22,10 @@ const MAX_VIEWS_PER_DAY = 600;
 const ZONE = process.env.TYLL_TEAM_TIME_ZONE || DEMO_TIME_ZONE;
 
 export type Device = "phone" | "tablet" | "computer";
-export interface Visitor { id: string; n: number; firstSeen: string; lastSeen: string; device: Device }
+/** Not a prospect: the team (opened the visits page from this browser, or marked by hand) or a visit from the computer
+ * running Tyll. Kept, but left out of the figures and messages unless the team asks to see everyone. */
+export type Internal = "team" | "local";
+export interface Visitor { id: string; n: number; firstSeen: string; lastSeen: string; device: Device; internal?: Internal }
 export interface Visit { id: string; visitorId: string; start: string; lastAt: string; views: number }
 export interface View { id: string; visitorId: string; visitId: string; at: string; path: string; page: string; role?: string; seconds?: number }
 export type AlertStatus = "logged" | "queued" | "sent" | "failed";
@@ -61,6 +64,10 @@ export const resetVisits = () => save(empty());
 
 const VISITOR_ID = /^[A-Za-z0-9_-]{16,64}$/;
 const BOT = /bot|crawl|spider|slurp|headless|preview|lighthouse|facebookexternalhit|embedly|monitor/i;
+/** AI assistants and browser automation: Claude's own browser, ChatGPT, Perplexity and the like, Playwright, Puppeteer. */
+const AI = /\bClaude\/|Claude-User|Claude-SearchBot|anthropic|ChatGPT|OAI-SearchBot|OpenAI|Perplexity|Google-Extended|GoogleOther|Bytespider|CCBot|Amazonbot|meta-externalagent|cohere|Diffbot|YouBot|Playwright|Puppeteer|Selenium|Electron/i;
+/** An automated or AI browser, by its user agent or because it says it is driven by software (navigator.webdriver). */
+export const isAutomated = (ua: string, webdriver?: boolean) => webdriver === true || BOT.test(ua) || AI.test(ua);
 
 export const deviceOf = (ua: string): Device => (/ipad|tablet/i.test(ua) ? "tablet" : /mobi|iphone|android/i.test(ua) ? "phone" : "computer");
 
@@ -91,14 +98,14 @@ export const dayOf = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZon
 type Fail = { ok: false; status: number; error: string };
 const fail = (status: number, error: string): Fail => ({ ok: false, status, error });
 
-export interface ViewIn { visitorId: unknown; path: unknown; consent: unknown; userAgent: string; sessionUserId?: string; gpc?: boolean }
+export interface ViewIn { visitorId: unknown; path: unknown; consent: unknown; userAgent: string; sessionUserId?: string; gpc?: boolean; webdriver?: boolean; local?: boolean }
 
 /** A page opened. Returns the view's id, so the time spent can be added when the visitor leaves it. */
 export function recordView(i: ViewIn, now = new Date()): { ok: true; viewId: string; alerts: VisitAlert[] } | { ok: true; skipped: string } | Fail {
   if (i.consent !== true) return fail(400, "Recorded only after the visitor agrees.");
   if (i.gpc) return { ok: true, skipped: "Global Privacy Control is on." };
   if (typeof i.visitorId !== "string" || !VISITOR_ID.test(i.visitorId)) return fail(400, "Unknown visitor.");
-  if (BOT.test(i.userAgent)) return { ok: true, skipped: "Automated browser." };
+  if (isAutomated(i.userAgent, i.webdriver)) return { ok: true, skipped: "Automated or AI browser." };
   const clean = cleanPath(String(i.path ?? ""));
   if (!clean || clean.startsWith("/admin")) return fail(400, "Unknown page.");
   const id = i.visitorId;
@@ -110,7 +117,7 @@ export function recordView(i: ViewIn, now = new Date()): { ok: true; viewId: str
     const alerts: VisitAlert[] = [];
     // The first view of a new day sends yesterday's summary, once.
     const yesterday = dayOf(new Date(now.getTime() - 86400000).toISOString());
-    if (!s.summaries.includes(yesterday) && s.views.some((v) => dayOf(v.at) === yesterday)) {
+    if (!s.summaries.includes(yesterday) && s.views.some((v) => dayOf(v.at) === yesterday && !s.visitors[v.visitorId]?.internal)) {
       s.summaries.push(yesterday);
       alerts.push(addAlert(s, "daily", dailyText(s, yesterday), at));
     }
@@ -118,6 +125,7 @@ export function recordView(i: ViewIn, now = new Date()): { ok: true; viewId: str
     const returning = !!visitor;
     if (!visitor) visitor = s.visitors[id] = { id, n: ++s.visitorSeq, firstSeen: at, lastSeen: at, device: deviceOf(i.userAgent) };
     visitor.lastSeen = at;
+    if (i.local && !visitor.internal) visitor.internal = "local";
     const last = s.visits.filter((v) => v.visitorId === id).at(-1);
     let visit = last && now.getTime() - Date.parse(last.lastAt) < SESSION_GAP_MS ? last : undefined;
     // The role as the demo's role picker names it.
@@ -126,7 +134,8 @@ export function recordView(i: ViewIn, now = new Date()): { ok: true; viewId: str
     if (!visit) {
       visit = { id: `V-${++s.seq}`, visitorId: id, start: at, lastAt: at, views: 0 };
       s.visits.push(visit);
-      alerts.push(addAlert(s, "new_visit", `${returning ? `Visitor ${visitor.n} is back on the demo` : `New visitor on the demo (Visitor ${visitor.n})`}, on a ${visitor.device}. First page: ${page}${role ? `, as ${role}` : ""}.`, at));
+      // The team is not told about its own visits.
+      if (!visitor.internal) alerts.push(addAlert(s, "new_visit", `${returning ? `Visitor ${visitor.n} is back on the demo` : `New visitor on the demo (Visitor ${visitor.n})`}, on a ${visitor.device}. First page: ${page}${role ? `, as ${role}` : ""}.`, at));
     }
     visit.lastAt = at;
     visit.views++;
@@ -159,6 +168,27 @@ export function eraseVisitor(visitorId: unknown): { ok: true; erased: number } |
   });
 }
 
+/** The browser that opens the visits page belongs to the team: its visits stop counting. */
+export function markTeamBrowser(visitorId: unknown): { ok: true; n: number | null } | Fail {
+  if (typeof visitorId !== "string" || !VISITOR_ID.test(visitorId)) return fail(400, "Unknown visitor.");
+  return mutate((s) => {
+    const v = s.visitors[visitorId];
+    if (v && v.internal !== "team") v.internal = "team";
+    return { ok: true as const, n: v?.n ?? null };
+  });
+}
+
+/** The team marks a visitor as one of its own (or a test), or undoes that. */
+export function markVisitor(n: unknown, internal: unknown): { ok: true } | Fail {
+  if (typeof n !== "number" || typeof internal !== "boolean") return fail(400, "Unknown visitor.");
+  return mutate((s) => {
+    const v = Object.values(s.visitors).find((x) => x.n === n);
+    if (!v) return fail(404, "Unknown visitor.");
+    if (internal) v.internal = "team"; else delete v.internal;
+    return { ok: true as const };
+  });
+}
+
 function prune(s: VisitShape, now: Date) {
   const cutoff = new Date(now.getTime() - RETENTION_DAYS * 86400000).toISOString();
   s.views = s.views.filter((v) => v.at >= cutoff);
@@ -180,7 +210,7 @@ function addAlert(s: VisitShape, kind: VisitAlert["kind"], text: string, at: str
 }
 
 function dailyText(s: VisitShape, day: string): string {
-  const views = s.views.filter((v) => dayOf(v.at) === day);
+  const views = s.views.filter((v) => dayOf(v.at) === day && !s.visitors[v.visitorId]?.internal);
   const visitors = new Set(views.map((v) => v.visitorId)).size;
   const top = topPages(views, 3).map((p) => `${p.page} (${p.views})`).join(", ");
   return `Demo on ${day}: ${visitors} ${visitors === 1 ? "visitor" : "visitors"}, ${views.length} page ${views.length === 1 ? "view" : "views"}. Most viewed: ${top}.`;
@@ -220,12 +250,16 @@ function topPages(views: View[], n: number) {
   return [...m.values()].sort((a, b) => b.views - a.views).slice(0, n).map((e) => ({ page: e.page, views: e.views, visitors: e.visitors.size, avgSeconds: e.timed ? Math.round(e.seconds / e.timed) : null }));
 }
 
-export function visitReport(days: number, now = new Date()) {
+/** Outside visitors only, unless `everyone`: the team and visits from the computer running Tyll are left out. */
+export function visitReport(days: number, now = new Date(), everyone = false) {
   const s = loadVisits();
   const from = new Date(now.getTime() - days * 86400000).toISOString();
   const today = dayOf(now.toISOString());
-  const views = s.views.filter((v) => v.at >= from);
-  const visits = s.visits.filter((v) => v.lastAt >= from);
+  const counted = (visitorId: string) => everyone || !s.visitors[visitorId]?.internal;
+  const hidden = new Set(s.views.filter((v) => v.at >= from && !counted(v.visitorId)).map((v) => v.visitorId)).size;
+  const allViews = s.views.filter((v) => counted(v.visitorId));
+  const views = allViews.filter((v) => v.at >= from);
+  const visits = s.visits.filter((v) => v.lastAt >= from && counted(v.visitorId));
   const seconds = (visitId: string) => s.views.filter((v) => v.visitId === visitId).reduce((t, v) => t + (v.seconds ?? 0), 0);
   const uniq = (vs: View[]) => new Set(vs.map((v) => v.visitorId)).size;
   const byRole = new Map<string, number>();
@@ -234,18 +268,20 @@ export function visitReport(days: number, now = new Date()) {
   return {
     days,
     totals: {
-      visitorsToday: uniq(s.views.filter((v) => dayOf(v.at) === today)),
-      viewsToday: s.views.filter((v) => dayOf(v.at) === today).length,
+      visitorsToday: uniq(allViews.filter((v) => dayOf(v.at) === today)),
+      viewsToday: allViews.filter((v) => dayOf(v.at) === today).length,
       visitors: uniq(views), visits: visits.length, views: views.length,
       avgVisitSeconds: visits.length ? Math.round(visits.reduce((t, v) => t + seconds(v.id), 0) / visits.length) : 0,
-      onNow: new Set(s.visits.filter((v) => now.getTime() - Date.parse(v.lastAt) < LIVE_MS).map((v) => v.visitorId)).size,
+      onNow: new Set(s.visits.filter((v) => counted(v.visitorId) && now.getTime() - Date.parse(v.lastAt) < LIVE_MS).map((v) => v.visitorId)).size,
+      hidden,
     },
+    everyone,
     pages,
     roles: [...byRole.entries()].map(([role, n]) => ({ role, views: n })).sort((a, b) => b.views - a.views),
     visits: visits.slice(-60).reverse().map((v) => {
       const who = s.visitors[v.visitorId];
       return {
-        id: v.id, visitor: who ? `Visitor ${who.n}` : "Visitor", device: who?.device ?? "computer", returning: !!who && who.firstSeen < v.start,
+        id: v.id, n: who?.n ?? null, internal: who?.internal ?? null, visitor: who ? `Visitor ${who.n}` : "Visitor", device: who?.device ?? "computer", returning: !!who && who.firstSeen < v.start,
         start: v.start, lastAt: v.lastAt, seconds: seconds(v.id), live: now.getTime() - Date.parse(v.lastAt) < LIVE_MS,
         path: s.views.filter((x) => x.visitId === v.id).map((x) => ({ page: x.page, role: x.role, at: x.at, seconds: x.seconds ?? null })),
       };
@@ -259,10 +295,10 @@ export function visitReport(days: number, now = new Date()) {
 export type VisitReport = ReturnType<typeof visitReport>;
 
 /** Every view as CSV, for a spreadsheet. */
-export function visitsCsv(days: number, now = new Date()): string {
+export function visitsCsv(days: number, now = new Date(), everyone = false): string {
   const s = loadVisits();
   const from = new Date(now.getTime() - days * 86400000).toISOString();
   const q = (x: string | number | undefined | null) => `"${String(x ?? "").replace(/"/g, '""')}"`;
-  const rows = s.views.filter((v) => v.at >= from).map((v) => [v.at, `Visitor ${s.visitors[v.visitorId]?.n ?? ""}`, s.visitors[v.visitorId]?.device, v.visitId, v.page, v.path, v.role, v.seconds].map(q).join(","));
+  const rows = s.views.filter((v) => v.at >= from && (everyone || !s.visitors[v.visitorId]?.internal)).map((v) => [v.at, `Visitor ${s.visitors[v.visitorId]?.n ?? ""}`, s.visitors[v.visitorId]?.device, v.visitId, v.page, v.path, v.role, v.seconds].map(q).join(","));
   return ["time,visitor,device,visit,page,address,role,seconds", ...rows].join("\n");
 }

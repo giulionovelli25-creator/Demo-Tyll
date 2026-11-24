@@ -52,7 +52,7 @@ function Recorder({ visitorId }: { visitorId: string }) {
   useEffect(() => {
     let since = document.visibilityState === "visible" ? Date.now() : 0;
     let active = 0;
-    const viewId = post({ visitorId, path, consent: true }).then((r) => r.json()).then((j: { viewId?: string }) => j.viewId ?? null).catch(() => null);
+    const viewId = post({ visitorId, path, consent: true, webdriver: navigator.webdriver === true }).then((r) => r.json()).then((j: { viewId?: string }) => j.viewId ?? null).catch(() => null);
     const flush = () => {
       if (since) { active += Date.now() - since; since = 0; }
       const seconds = active / 1000;
