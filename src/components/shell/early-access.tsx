@@ -116,7 +116,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
     return (
       <div className="no-print mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5">
         <Compass size={18} strokeWidth={1.6} className="shrink-0 text-graphite" aria-hidden />
-        <p className="min-w-[160px] flex-1 text-sm text-ink">New here? Take a short tour.</p>
+        <p className="min-w-[160px] flex-1 text-sm text-ink">New here? Take a short tour (sync test).</p>
         <span className="flex items-center gap-1">
           <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing</button>
           <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photos</button>
