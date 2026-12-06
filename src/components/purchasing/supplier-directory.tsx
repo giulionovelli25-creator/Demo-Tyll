@@ -2,6 +2,7 @@
 // Suppliers at this hotel: contact, order email, delivery days, cut-off, minimum order and payment terms, and each
 // supplier's catalogue with packs, barcodes and agreed prices. Purchase prices follow the invoices: the last invoiced
 // price sits beside the agreed one, and a price above it is flagged. Another hotel keeps its own suppliers and terms.
+import { unitChain } from "@/lib/domain/units";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Badge, Button, Drawer, EmptyState, Field, Note, PageHeader, Panel, Segmented, Select, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink, toast } from "@/components/ui";
@@ -167,7 +168,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                           <tr className={rowClass}>
                             <Td><span className="text-ink">{c.name}</span><span className="num block text-xs text-steel">{c.code} · {c.barcode}</span></Td>
                             <Td>{suppliers.find((s) => s.id === c.supplierId)?.name ?? c.supplierId}{c.preferred ? <Badge className="ms-2">Preferred</Badge> : null}</Td>
-                            <Td className="text-graphite">{c.packLabel}</Td>
+                            <Td className="text-graphite">{c.packLabel}{c.packLabel.includes("×") && <span className="block text-xs text-steel">{unitChain(c.ingredientId, { size: c.packSize, label: c.packLabel }).bought}</span>}</Td>
                             <Td align="right">{money(c.agreedPrice, true)}<span className="block text-xs text-steel">per {c.unit === "units" ? "unit" : c.unit}</span></Td>
                             <Td align="right">{c.lastPrice === null ? <span className="text-steel">No invoice</span> : <><span className={c.aboveAgreed ? "font-semibold text-ink" : "text-ink"}>{money(c.lastPrice, true)}</span>{c.aboveAgreed && <Badge tone="warn" className="ms-2">Above agreed</Badge>}</>}{c.lastDate && <span className="block text-xs text-steel">{fmtDate(c.lastDate, true)}</span>}</Td>
                             <Td align="right">{fmtPct(c.vatRate, 0)}</Td>

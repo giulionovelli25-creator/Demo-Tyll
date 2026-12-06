@@ -5,8 +5,9 @@ import { ingredientById, outletById, propertyById } from "../data/catalog";
 import { COUNT_LOCATIONS, STOCK_GROUPS, locationOf, stockGroupOf } from "../data/locations";
 import { allowedProperties, can } from "../domain/access";
 import { varianceReport } from "../domain/procurement";
-import type { SharedCount, StockTake, StockTakeLine, User } from "../types";
-import { DEMO_TODAY, addDays, fmtMoney, round2 } from "../util";
+import type { SharedCount, SharedWaste, StockTake, StockTakeLine, User } from "../types";
+import { DEMO_TODAY, addDays, fmtMoney, fmtQty, round2 } from "../util";
+import { sharedWaste } from "./stock-log";
 import { isLarge, likelyReason } from "../domain/count-review";
 import { USERS } from "../data/catalog";
 import { notify, peopleWith, resolve } from "./notify";
@@ -33,13 +34,40 @@ export function reportOf(t: StockTake) {
 
 export interface StockTakeView extends StockTake { locationName: string; areaNames: string[]; report: ReturnType<typeof reportOf>; currency: string;
   /** Per item with a difference: the likely reason, to check, and whether it is large. */
-  review: Record<string, { reason: string; large: boolean }>; large: number }
+  review: Record<string, { reason: string; large: boolean; /** Logged waste that explains part of a shortfall. */ waste?: number }>; large: number }
+
+/** Waste logged at this hotel after the system figures were taken: gone from the shelf, so missing from the count, but not
+ * yet from the system figure. By item, with where it was logged. */
+function wasteSinceStart(t: StockTake): Map<string, { qty: number; outlets: Set<string> }> {
+  const out = new Map<string, { qty: number; outlets: Set<string> }>();
+  for (const w of sharedWaste() as (ReturnType<typeof sharedWaste>[number] & { at?: string })[]) {
+    if (!w.ingredientId || !w.at || w.at <= t.startedAt || outletById[w.outletId]?.propertyId !== t.propertyId || w.date !== t.date) continue;
+    const cur = out.get(w.ingredientId) ?? { qty: 0, outlets: new Set<string>() };
+    cur.qty += w.qty;
+    cur.outlets.add(outletById[w.outletId].name);
+    out.set(w.ingredientId, cur);
+  }
+  return out;
+}
+
 function reviewOf(t: StockTake, report: ReturnType<typeof reportOf>) {
   const shortItems = new Set((loadStore().records?.receiptCorrections ?? []).filter((c) => c.propertyId === t.propertyId && (c.at ?? "").slice(0, 10) >= addDays(t.date, -7)).map((c) => c.ingredientId));
-  const out: Record<string, { reason: string; large: boolean }> = {};
+  const logged = t.status === "approved" || t.status === "rejected" ? new Map() : wasteSinceStart(t);
+  const out: StockTakeView["review"] = {};
   for (const l of report.lines) {
     if (l.counted === null || Math.abs(l.diff) < 1e-9) continue;
-    out[l.ingredientId] = { reason: likelyReason({ diff: l.diff, value: l.value, system: l.system, area: locationOf(l.ingredientId), shelfLifeDays: ingredientById[l.ingredientId].shelfLifeDays, deliveryShort: shortItems.has(l.ingredientId) }), large: isLarge(l) };
+    const g = ingredientById[l.ingredientId];
+    const reason = (diff: number) => likelyReason({ diff, value: l.diff ? (l.value * diff) / l.diff : 0, system: l.system, area: locationOf(l.ingredientId), shelfLifeDays: g.shelfLifeDays, deliveryShort: shortItems.has(l.ingredientId) });
+    const w = logged.get(l.ingredientId);
+    if (w && l.diff < 0) {
+      // Recorded waste explains that much of the shortfall; only the rest is left to check.
+      const explained = Math.min(w.qty, -l.diff);
+      const left = l.diff + explained;
+      const head = `${fmtQty(explained, g.unit)} was logged as waste at ${[...w.outlets].join(" and ")} after the count began.`;
+      out[l.ingredientId] = { reason: left > -1e-6 ? `${head} That explains the whole difference.` : `${head} ${fmtQty(-left, g.unit)} is still to explain. ${reason(left)}`, large: isLarge(l), waste: Math.round(explained * 1000) / 1000 };
+      continue;
+    }
+    out[l.ingredientId] = { reason: reason(l.diff), large: isLarge(l) };
   }
   return out;
 }
@@ -207,14 +235,79 @@ export function confirmedByStockTake(propertyId: string, ingredientId: string, d
 // ---- The demo's stock take waiting for approval -------------------------------------------------------------------------
 
 /** Planted differences, as counted this morning: what a real count turns up. Everything else counted as the system says. */
+export const LAMB_WASTE_PREFIX = "W-LAMB-";
+/** One tray of lamb rack, as dropped at the banquet in the hero story. */
+export const LAMB_TRAY_KG = 1.2;
 const STORY_DIFFS: Record<string, number> = { lamb: -1.8, salmon: -1.2, vodka: -1.5, wine: -2.25, cheddar: 0.6, flour: -0.2 };
+
+/** The hero story's tray of lamb rack, logged at 08:05, after the story's count began. */
+const lambTray = (propertyId: string): SharedWaste => ({
+  id: `${LAMB_WASTE_PREFIX}${DEMO_TODAY.replace(/-/g, "")}`, outletId: "lis-banquets", propertyId, date: DEMO_TODAY, ingredientId: "lamb", qty: LAMB_TRAY_KG, reason: "waste",
+  by: "u-chef", byUser: "u-chef", role: "chef", at: `${DEMO_TODAY}T08:05:00.000Z`, synced: true, seq: 500_000, note: "Dropped: one tray of lamb rack at the banquet.",
+});
+
+/** A workspace whose story stock take is already waiting from today, made before the tray was part of the story, gets
+ * the tray too. Only while that stock take still waits: once it is decided, the count is the new starting point. */
+function ensureLambTray(propertyId: string) {
+  const s = loadStore();
+  const waiting = (s.stockTakes ?? []).some((t) => t.propertyId === propertyId && t.status === "submitted" && t.date === DEMO_TODAY && t.startedBy === "u-store" && t.startedAt < `${DEMO_TODAY}T08:05`);
+  const id = lambTray(propertyId).id;
+  if (!waiting || s.stockLog.waste.some((w) => w.id === id)) return;
+  mutateStore((x) => { if (!x.stockLog.waste.some((w) => w.id === id)) x.stockLog.waste.push(lambTray(propertyId)); });
+}
+
+// ---- Last month's closing count -----------------------------------------------------------------------------------------
+
+/** Small differences found at last month's closing count: what a month end usually turns up. */
+const MONTH_END_DIFFS: Record<string, number> = { wagyu: -0.6, vodka: -0.5, wine: -1.5, butter: 0.25, potato: -1.0, coffee: -0.2 };
+
+/**
+ * Last month's closing count of the main store, every area, counted on the last evening of the month and approved the next
+ * morning by the F&B director (added 6 December 2026, so the month-end report has a month to show). It is history: its
+ * counts are not replayed on today's stock, which has moved on since.
+ */
+function ensureMonthEndTake(propertyId: string) {
+  const end = addDays(`${DEMO_TODAY.slice(0, 7)}-01`, -1);
+  const s = loadStore();
+  if ((s.stockTakes ?? []).some((t) => t.propertyId === propertyId && t.kind === "full" && t.date === end)) return;
+  const gm = USERS.find((u) => u.role === "gm" && allowedProperties(u).includes(propertyId));
+  if (!gm) return;
+  const none: SessionEntries = { waste: [], counts: [], overrides: [], recipes: [], receipts: [] };
+  const rows = stockFor(gm, propertyId, none).filter((r) => r.store === null && r.estimated > 0);
+  const areas = [...new Set(rows.map((r) => locationOf(r.ingredientId)))];
+  const step = (g: string) => (ingredientById[g].unit === "each" ? 1 : 0.05);
+  const at = (day: string, min: number) => `${day}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00.000Z`;
+  const next = addDays(end, 1);
+  const lines: StockTakeLine[] = rows.map((r, i) => {
+    const system = Math.round(r.estimated * 1000) / 1000;
+    const planted = MONTH_END_DIFFS[r.ingredientId] ?? 0;
+    const counted = planted ? Math.max(0, Math.round((system + planted) / step(r.ingredientId)) * step(r.ingredientId)) : system;
+    const by = locationOf(r.ingredientId) === "cellar" || locationOf(r.ingredientId) === "bar" ? "u-buy" : "u-store";
+    return { ingredientId: r.ingredientId, system, counted: Math.round(counted * 1000) / 1000, unitCost: Math.round(r.valuationCost * 10000) / 10000, by, at: at(end, 22 * 60 + 5 + i), method: i % 3 ? "scan" : "manual" };
+  });
+  mutateStore((x) => {
+    x.stockTakes ??= [];
+    if (x.stockTakes.some((t) => t.propertyId === propertyId && t.kind === "full" && t.date === end)) return;
+    const n = nextNumber(x, `ST-${propertyId.toUpperCase()}`);
+    x.stockTakes.push({
+      id: `ST-${propertyId.toUpperCase()}-${String(n).padStart(4, "0")}`, propertyId, location: "main", areas, kind: "full", status: "approved", startedBy: "u-store", startedAt: at(end, 22 * 60), date: end, submittedAt: at(end, 23 * 60 + 35), decidedBy: "u-fnb", decidedAt: at(next, 9 * 60 + 20), lines, countIds: [],
+      note: "Month-end count. Differences checked with the bar manager and the chef.",
+      history: [
+        { at: at(end, 22 * 60), by: "u-store", action: "Full stock take started" },
+        { at: at(end, 23 * 60 + 35), by: "u-buy", action: "Submitted for approval", note: "Every area of the main store counted after service." },
+        { at: at(next, 9 * 60 + 20), by: "u-fnb", action: "Approved. Stock now follows the counts.", note: "Month-end count. Differences checked with the bar manager and the chef." },
+      ],
+    });
+  });
+}
 
 /** When the demo is opened: a partial stock take of the main store (walk in fridge, dry store, cellar, bar store), counted
  * this morning by purchasing and the storekeeper and submitted, waiting for a manager who did not count to approve it. */
 export function ensureStockTakeStory(propertyId = "lis") {
   if (propertyId !== "lis") return;
+  ensureMonthEndTake(propertyId);
   const s = loadStore();
-  if (s.stockTakeStoryDay === DEMO_TODAY || (s.stockTakes ?? []).some((t) => t.propertyId === propertyId && t.status === "submitted")) return;
+  if (s.stockTakeStoryDay === DEMO_TODAY || (s.stockTakes ?? []).some((t) => t.propertyId === propertyId && t.status === "submitted")) { ensureLambTray(propertyId); return; }
   const gm = USERS.find((u) => u.role === "gm" && allowedProperties(u).includes(propertyId));
   if (!gm) return;
   const areas = ["walkin", "dry", "cellar", "bar"];
@@ -239,6 +332,10 @@ export function ensureStockTakeStory(propertyId = "lis") {
       history: [{ at: at(6 * 60 + 25), by: "u-store", action: "Partial stock take started" }, { at: at(7 * 60 + 40), by: "u-buy", action: "Submitted for approval", note: "Walk in fridge, dry store, cellar and bar store counted before the deliveries." }],
     };
     x.stockTakes.push(t);
+    // The hero story's waste: one tray of lamb rack dropped at the banquet, logged after the count began. It explains part
+    // of the lamb shortfall. Its order number sits below any count's, so once the stock take is approved and the count
+    // becomes the new starting point, the tray is not taken off a second time.
+    x.stockLog.waste = [...x.stockLog.waste.filter((w) => !w.id.startsWith(LAMB_WASTE_PREFIX)), lambTray(propertyId)];
     const r = reportOf(t);
     notify(x, { to: peopleWith("stock.review", propertyId, (u) => !["u-buy", "u-store"].includes(u.id) && ["fnb_director", "gm", "chef"].includes(u.role)), type: "stocktake-review", ref: t.id, propertyId, from: "u-buy", title: `Stock take ${t.id} to approve`, body: `Main store: ${r.totals.counted} items counted, ${r.totals.withDifference} with a difference. Check the variance review, then approve or send it back.`, href: `/stock?tab=takes&take=${t.id}` });
   });

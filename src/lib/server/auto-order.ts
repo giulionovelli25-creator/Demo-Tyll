@@ -9,7 +9,7 @@ import type { PurchaseRequest, User } from "../types";
 import { DEMO_TODAY, addDays, fmtMoney, sum } from "../util";
 import { handoff, monthPlanFor, requestTotal, canSee, type PlanItem, type Result } from "./purchasing";
 import { catalogueLine, costCentreFor, sendPurchaseOrder, settingsOf as purchasingSettings, supplierAccount } from "./procurement";
-import { APPROVAL_POLICY } from "../data/purchasing-rules";
+import { approvalPolicyFor } from "./approval-policy";
 import { ceilToPack, nextDeliveryDate } from "../domain/procurement";
 import { DEMO_NOW_MIN } from "../util";
 import { loadStore, mutateStore } from "./purchasing-store";
@@ -67,7 +67,7 @@ export function ensureAutoRun(propertyId: string, entries: SessionEntries): Auto
       const qtyOf = (g: string) => lines.find((l) => l.ingredientId === g)!.qty;
       const reviews = items.map((i) => ({ i, why: reviewReason(i, qtyOf(i.ingredientId), plan) })).filter((x): x is { i: PlanItem; why: string } => !!x.why);
       // Sending without approval never goes above the F&B director's limit, whatever the stored rule says.
-      const limit = Math.min(set.sendUnder, APPROVAL_POLICY[propertyId]?.fnbAbove ?? set.sendUnder);
+      const limit = Math.min(set.sendUnder, approvalPolicyFor(propertyId, s)?.fnbAbove ?? set.sendUnder);
       const held = reviews.length > 0 || total > limit;
       const why = reviews.length
         ? `${reviews.map((x) => `${ingredientById[x.i.ingredientId].name}: ${x.why}`).join("; ")}.`

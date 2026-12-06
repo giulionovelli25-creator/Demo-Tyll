@@ -6,7 +6,7 @@ import { useAutoOrder, useRequests } from "@/lib/plan-hooks";
 import { featureOn } from "@/lib/features";
 import Link from "next/link";
 import { OrderNowButton, orderable } from "@/components/stock/order-now";
-import { ArrowRight, ChevronRight, Sunrise } from "lucide-react";
+import { ChevronRight, Sunrise } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { MODULE_ICON, MODULE_TONE } from "@/components/theme";
 import { Drawer, EmptyState, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
@@ -49,7 +49,7 @@ function Card({ module, title, number, tone, line, cta, href, loading, action }:
           <div className="relative z-10 shrink-0 sm:mt-3 [&>button]:w-full [&>button]:sm:h-10">{action}</div>
         </>
       ) : (
-        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-[13px] after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-3 sm:w-full sm:px-4 sm:text-sm")}>{cta} <ArrowRight size={15} className="hidden sm:block" aria-hidden /></Link>
+        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-[13px] after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-3 sm:w-full sm:px-4 sm:text-sm")}>{cta}</Link>
       )}
     </section>
   );
@@ -275,8 +275,9 @@ export function Home() {
           cta="See over pouring" href="/drinks"
         />
         <Card
-          module="forecast" title="Predictions" number={local(sum(toOrder, (i) => i.cost))} loading={!plan && loading}
-          line={[`To buy by ${plan ? fmtDate(plan.period.to) : "month end"}`, held ? `${held} automatic ${held === 1 ? "order" : "orders"} to approve` : nextDate ? `Next order ${nextDate === DEMO_TODAY ? "today" : fmtDate(nextDate, true)}` : ""].filter(Boolean).join(". ")}
+          // Held automatic orders are the thing to act on, so they lead; the month's total to buy stays on Predictions.
+          module="forecast" title="Predictions" number={held ? `${held} to approve` : local(sum(toOrder, (i) => i.cost))} tone={held ? "warn" : undefined} loading={!plan && loading}
+          line={held ? `Automatic ${held === 1 ? "order" : "orders"} from this morning, held for a check` : [`To buy by ${plan ? fmtDate(plan.period.to) : "month end"}`, nextDate ? `Next order ${nextDate === DEMO_TODAY ? "today" : fmtDate(nextDate, true)}` : ""].filter(Boolean).join(". ")}
           cta={held ? "See automatic orders" : "See what to order"} href={held ? "/forecast?tab=auto" : "/forecast"}
         />
         <Card

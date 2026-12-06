@@ -2,7 +2,8 @@
 // outlet's use; each user receives only their own outlets' dish detail and the requests they are entitled to see.
 import { INGREDIENTS, STAFF, USERS, ingredientById, itemById, outletById, outletsOfProperty, storeOwner, userById, propertyById } from "../data/catalog";
 import { getDataset } from "../data/generate";
-import { APPROVAL_POLICY, approvalSteps, quotesFor } from "../data/purchasing-rules";
+import { APPROVAL_POLICY, quotesFor } from "../data/purchasing-rules";
+import { stepAfter } from "./approval-policy";
 import { budgetForRequest, deptOfRequest } from "./finance";
 import { allowedOutlets, allowedProperties, can, hasWholeProperty } from "../domain/access";
 import {
@@ -849,10 +850,8 @@ export function handoff(s: Shape, r: PurchaseRequest, user: User) {
   }
 }
 
-const nextAfter = (r: PurchaseRequest, stage: "purchasing" | "accounting" | "fnb" | "manager"): RequestStatus => {
-  const steps = approvalSteps(r.propertyId, requestTotal(r));
-  return (steps[steps.indexOf(stage) + 1] ?? "approved") as RequestStatus;
-};
+// The next step follows the hotel's limits as they are now (lib/server/approval-policy.ts), and never goes back a step.
+const nextAfter = (r: PurchaseRequest, stage: "purchasing" | "accounting" | "fnb" | "manager"): RequestStatus => stepAfter(r.propertyId, requestTotal(r), stage) as RequestStatus;
 
 type Decision = "approve" | "changes" | "reject";
 

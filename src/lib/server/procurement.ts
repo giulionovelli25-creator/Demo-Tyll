@@ -6,12 +6,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { ingredientById, outletById, outletsOfProperty, propertyById, storeOwner, userById } from "../data/catalog";
 import { getDataset, getOutletStock } from "../data/generate";
-import { APPROVAL_POLICY, supplierName } from "../data/purchasing-rules";
+import { supplierName } from "../data/purchasing-rules";
+import { approvalPolicyFor } from "./approval-policy";
 import { STOCK_AREAS, stockAreaOf } from "../data/locations";
 import { allowedOutlets, allowedProperties, can } from "../domain/access";
-import { usageFromSales } from "../domain/inventory";
+import { usageFromSales, wasteQuantities } from "../domain/inventory";
+import { sharedWaste } from "./stock-log";
 import {
-  PO_STATUS, VALUATION_LABEL, VAT_SCHEMES, ceilToPack, creditLines, nextDeliveryDate, orderTotals, outstanding, parTrigger, poStatus, suggestPar, threeWay,
+  PO_STATUS, VALUATION_LABEL, VAT_SCHEMES, ceilToPack, creditLines, minutesOf, nextDeliveryDate, orderTotals, outstanding, parTrigger, poStatus, suggestPar, threeWay, trimForWaste, wasteShare,
   valueOnHand, type Lot, type MatchLineIn, type Par,
 } from "../domain/procurement";
 import type { CatalogueLine, CreditRequest, OutboxEmail, ParRecord, PurchaseRequest, PurchasingSettings, RequestLine, SendChannel, SupplierAccount, User, ValuationMethod } from "../types";
@@ -219,10 +221,14 @@ export interface ParRow {
   /** The main store orders from suppliers; an outlet is topped up from the main store. */
   action: "order" | "issue";
   onHand: number; onHandAt: string | null; onOrder: number; min: number; max: number; source: ParRecord["source"]; suggested: Par; avgDaily: number;
+  /** Share of four weeks' use logged as waste, when it is high enough to lower the suggested maximum. */
+  wasteShare?: number;
   below: boolean; qty: number; covered: boolean;
   supplierId: string; supplierName: string; packSize: number; packLabel: string; unitPrice: number; vatRate: number; value: number;
   /** A draft purchase order of this user's that already has the item. Drafts are not orders yet, so they do not count as on order. */
   inDraft?: string;
+  /** What to check before ordering, by fixed rules: expiring stock, a price above the contract, a fresh item over-ordered. */
+  notes?: string[];
 }
 
 /** Every par level the user can see, with stock against it: the main store from the stock position, an outlet from its last count. */
@@ -243,6 +249,15 @@ export function parRows(user: User, propertyId: string, entries: SessionEntries)
     if (!m) useCache.set(outletId, (m = usageFromSales(getDataset().dayItems, (r) => r.outletId === outletId && r.date >= from && r.date < DEMO_TODAY)));
     return (m.get(ingredientId) ?? 0) / 28;
   };
+  // Waste against use over the same four weeks, for the whole hotel: breakage is left out, it says nothing about how much
+  // was bought. A short window since the last count would swing on a single bad day.
+  const hotel = new Set(outletsOfProperty(propertyId).map((o) => o.id));
+  const used28 = usageFromSales(getDataset().dayItems, (r) => hotel.has(r.outletId) && r.date >= from && r.date < DEMO_TODAY);
+  const wasted28 = new Map<string, number>();
+  for (const w of [...getDataset().wasteLogs, ...sharedWaste(s)]) {
+    if (!hotel.has(w.outletId) || w.date < from || w.date > DEMO_TODAY || w.reason === "breakage" || w.reason === "damaged") continue;
+    for (const q of wasteQuantities(w)) wasted28.set(q.ingredientId, (wasted28.get(q.ingredientId) ?? 0) + q.qty);
+  }
   return p.pars.filter((x) => x.propertyId === propertyId && (x.location === "main" || outlets.has(x.location))).flatMap((par): ParRow[] => {
     const line = catalogueFor(propertyId, par.ingredientId, s)[0];
     const row = stock.get(par.ingredientId);
@@ -254,7 +269,8 @@ export function parRows(user: User, propertyId: string, entries: SessionEntries)
       const onHand = Math.max(0, row.estimated);
       const ordered = onOrder.get(par.ingredientId) ?? 0;
       const t = parTrigger(onHand, ordered, par, line.packSize);
-      return [{ ...base, action: "order", inDraft: draftOf(par.ingredientId), onHand: r3(onHand), onHandAt: null, onOrder: r3(ordered), suggested: suggestPar(row.avgDaily, acct?.leadDays ?? ingredientById[par.ingredientId].leadDays, cycle, 1, line.packSize), avgDaily: r3(row.avgDaily), below: t.below, qty: t.qty, covered: t.covered, value: round2(t.qty * line.agreedPrice) }];
+      const wasted = wasteShare(wasted28.get(par.ingredientId) ?? 0, used28.get(par.ingredientId) ?? 0);
+      return [{ ...base, action: "order", inDraft: draftOf(par.ingredientId), onHand: r3(onHand), onHandAt: null, onOrder: r3(ordered), suggested: trimForWaste(suggestPar(row.avgDaily, acct?.leadDays ?? ingredientById[par.ingredientId].leadDays, cycle, 1, line.packSize), wasted, line.packSize), ...(wasted ? { wasteShare: round2(wasted) } : {}), avgDaily: r3(row.avgDaily), below: t.below, qty: t.qty, covered: t.covered, value: round2(t.qty * line.agreedPrice) }];
     }
     const check = lastCheck(par.location, par.ingredientId);
     const onHand = check?.counted ?? 0;
@@ -306,10 +322,49 @@ export function savePar(user: User, propertyId: string, body: Record<string, unk
   return { ok: true, pars };
 }
 
-export function toOrderFor(user: User, propertyId: string, entries: SessionEntries): Result<{ rows: ParRow[]; mayCreate: boolean }> {
+/** A supplier's terms for an order placed now: the delivery day it would make, its cut-off and minimum order. */
+export interface SupplierTerms { supplierId: string; delivery: string; cutOff: string; afterCutOff: boolean; minOrderValue: number }
+
+/** Batches of an item on the shelf that expire within three days, as Expiring soon lists them. */
+export interface ExpiringLot { ingredientId: string; left: number; daysLeft: number; extra: number }
+
+const qtyWords = (n: number, unit: string) => `${unit === "units" ? Math.round(n) : Math.round(n * 10) / 10} ${unitLabel(unit)}`;
+const whenWords = (d: number) => (d <= 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`);
+
+/**
+ * What to order now, with what a buyer checks before sending, each by a fixed rule: the supplier's delivery day, cut-off
+ * and minimum; stock of the item that expires first (use it before the new delivery); a last invoice above the agreed
+ * price; and a fresh item ordered for more days than it keeps.
+ */
+export function toOrderFor(user: User, propertyId: string, entries: SessionEntries, expiring: readonly ExpiringLot[] = []): Result<{ rows: ParRow[]; mayCreate: boolean; terms: SupplierTerms[] }> {
   const all = parsFor(user, propertyId, entries);
   if (!all.ok) return all;
-  return { ok: true, rows: all.rows.filter((r) => r.below).sort((a, b) => a.action.localeCompare(b.action) || Number(a.covered) - Number(b.covered) || b.value - a.value), mayCreate: can(user, "purchase.create") };
+  const s = loadStore();
+  const points = pricePoints(propertyId, s);
+  const cur = propertyById[propertyId].currency;
+  const rows = all.rows.filter((r) => r.below).sort((a, b) => a.action.localeCompare(b.action) || Number(a.covered) - Number(b.covered) || b.value - a.value).map((r): ParRow => {
+    if (r.action !== "order") return r;
+    const notes: string[] = [];
+    const lots = expiring.filter((x) => x.ingredientId === r.ingredientId && x.daysLeft >= 0);
+    if (lots.length) {
+      const left = sum(lots, (x) => x.left);
+      const extra = sum(lots, (x) => x.extra);
+      const first = Math.min(...lots.map((x) => x.daysLeft));
+      notes.push(`Use first: ${qtyWords(left, r.unit)} on the shelf expires ${whenWords(first)}.${extra > 0 ? ` ${qtyWords(extra, r.unit)} will not sell in time; see Expiring soon.` : ""}`);
+    }
+    const last = lastPrice(propertyId, r.supplierId, r.ingredientId, points);
+    if (last?.above && last.agreed !== null) notes.push(`Last invoiced ${fmtMoney(last.price, cur, { decimals: true })}, above the agreed ${fmtMoney(last.agreed, cur, { decimals: true })}. Check with the supplier before sending.`);
+    const shelf = ingredientById[r.ingredientId].shelfLifeDays;
+    if (shelf <= 3 && r.avgDaily > 0 && (r.qty + r.onHand) / r.avgDaily > shelf + 0.5) notes.push(`Keeps ${shelf} ${shelf === 1 ? "day" : "days"}; this covers ${Math.round((r.qty + r.onHand) / r.avgDaily)} days of use.`);
+    return notes.length ? { ...r, notes } : r;
+  });
+  const lead = (supplierId: string) => Math.max(supplierAccount(propertyId, supplierId, s)?.leadDays ?? 1, ...rows.filter((r) => r.supplierId === supplierId).map((r) => ingredientById[r.ingredientId].leadDays));
+  const terms = [...new Set(rows.filter((r) => r.action === "order").map((r) => r.supplierId))].flatMap((id): SupplierTerms[] => {
+    const acct = supplierAccount(propertyId, id, s);
+    if (!acct) return [];
+    return [{ supplierId: id, delivery: nextDeliveryDate(DEMO_TODAY, DEMO_NOW_MIN, acct.cutOff, lead(id), acct.deliveryDays), cutOff: acct.cutOff, afterCutOff: DEMO_NOW_MIN > minutesOf(acct.cutOff), minOrderValue: acct.minOrderValue }];
+  });
+  return { ok: true, rows, mayCreate: can(user, "purchase.create"), terms };
 }
 
 // ---- Purchase orders by supplier ---------------------------------------------------------------------------------
@@ -838,11 +893,11 @@ export function valueRows<T extends { ingredientId: string; estimated: number; u
 export function purchasingSettingsFor(user: User, propertyId: string) {
   if (!allowedProperties(user).includes(propertyId)) return fail(403, "This hotel is outside your access.");
   const s = settingsOf(propertyId);
-  const policy = APPROVAL_POLICY[propertyId];
+  const policy = approvalPolicyFor(propertyId);
   return {
     ok: true as const, settings: s, valuationLabel: VALUATION_LABEL[s.valuation], currency: propertyById[propertyId].currency,
     vat: { scheme: s.vatScheme, label: VAT_SCHEMES[s.vatScheme].label, rates: STOCK_AREAS.map((a) => ({ area: a.name, rate: VAT_SCHEMES[s.vatScheme].rates[a.id] })) },
-    limits: policy, mayChange: can(user, "finance.review") || can(user, "purchase.approveManager"), maySending: mayManage(user), autoSend: s.autoSend !== false,
+    limits: policy, limitsSet: s.limits ? { by: userById[s.limits.by]?.name ?? s.limits.by, at: s.limits.at } : null, mayChange: can(user, "finance.review") || can(user, "purchase.approveManager"), maySending: mayManage(user), autoSend: s.autoSend !== false,
     statuses: Object.entries(PO_STATUS).map(([id, v]) => ({ id, label: v.label })),
   };
 }
@@ -855,6 +910,21 @@ export function savePurchasingSettings(user: User, propertyId: string, body: Rec
     const settings = mutateStore((x) => {
       x.procurement ??= seedProcurement();
       x.procurement.settings[propertyId] = { ...settingsOf(propertyId, x), autoSend: body.autoSend as boolean };
+      return x.procurement.settings[propertyId];
+    });
+    return { ok: true, settings };
+  }
+  // Approval limits, net of VAT: the financial controller or the general manager set them; they apply from the next step.
+  if (body.limits !== undefined) {
+    if (!(can(user, "finance.review") || can(user, "purchase.approveManager"))) return fail(403, "Only the financial controller or the general manager can change the approval limits.");
+    const l = body.limits as Record<string, unknown>;
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1_000_000 ? Math.round(v) : null);
+    const [accountingAbove, fnbAbove, managerAbove] = [num(l?.accountingAbove), num(l?.fnbAbove), num(l?.managerAbove)];
+    if (accountingAbove === null || fnbAbove === null || managerAbove === null) return fail(400, "Each limit is an amount from 0 to 1,000,000.");
+    if (!(accountingAbove <= fnbAbove && fnbAbove < managerAbove)) return fail(400, "The F&B limit must be at or above the accounting limit, and the general manager's above the F&B limit.");
+    const settings = mutateStore((x) => {
+      x.procurement ??= seedProcurement();
+      x.procurement.settings[propertyId] = { ...settingsOf(propertyId, x), limits: { accountingAbove, fnbAbove, managerAbove, by: user.id, at: new Date().toISOString().slice(0, 16) } };
       return x.procurement.settings[propertyId];
     });
     return { ok: true, settings };

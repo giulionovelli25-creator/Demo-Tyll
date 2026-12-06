@@ -110,7 +110,7 @@ export function Recipes() {
                             const g = ingredientById[l.ingredientId];
                             return (
                               <li key={l.ingredientId} className="num flex justify-between gap-3 border-b border-hair py-1.5 text-[13px]">
-                                <span className="text-graphite">{g.name}, {fmtQty(l.qty, g.unit)} <span className="text-steel">at {aed(l.unitCost)} per {g.unit === "each" ? "unit" : g.unit}</span></span>
+                                <span className="text-graphite">{g.name}, {fmtQty(l.qty, g.unit)} <span className="text-steel">at {aed(l.unitCost)} per {g.unit === "each" ? "unit" : g.unit === "l" ? "L" : g.unit}</span></span>
                                 <span className="text-ink">{aed(l.cost)}</span>
                               </li>
                             );

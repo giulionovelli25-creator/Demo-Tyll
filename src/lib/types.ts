@@ -1540,6 +1540,8 @@ export interface PurchasingSettings {
   marginAlertPts?: number;
   /** A weight on the receiving scale under the delivery note's by more than this share is "Short weight". 2% unless set. */
   shortWeightPct?: number;
+  /** Approval limits set on screen (net of VAT), with who set them and when. The demo's defaults apply unless set. */
+  limits?: { accountingAbove: number; fnbAbove: number; managerAbove: number; by: string; at: string };
 }
 
 /** An email Tyll prepared, with its attachments kept. In this demo emails to suppliers are logged, never sent. */

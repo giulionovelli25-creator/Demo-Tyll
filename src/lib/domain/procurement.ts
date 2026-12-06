@@ -20,6 +20,8 @@ export function packLabelFor(unit: "kg" | "l" | "each", packSize: number): strin
 /** "4 × Case of 12 (48)": packs first, the units behind them in brackets. */
 export function packsText(qty: number, packSize: number | undefined, packLabel: string | undefined, unitWord: string): string {
   if (!packSize || !packLabel || packSize <= 0) return `${round2(qty)} ${unitWord}`;
+  // Bought by the counting unit ("Per kg", "Per unit"): the quantity says it all, so no "15 × Per kg (15 kg)".
+  if (packSize === 1 && /^per\b/i.test(packLabel)) return `${round2(qty)} ${unitWord}`;
   const packs = qty / packSize;
   const whole = Math.abs(packs - Math.round(packs)) < 1e-6;
   return `${whole ? Math.round(packs) : round2(packs)} × ${packLabel} (${round2(qty)} ${unitWord})`;
@@ -42,6 +44,24 @@ export function suggestPar(avgDaily: number, leadDays: number, orderEveryDays: n
   const min = ceilToPack(Math.max(0, avgDaily) * (leadDays + safetyDays), pack);
   const max = ceilToPack(min + Math.max(0, avgDaily) * Math.max(1, orderEveryDays), pack);
   return { min, max: Math.max(max, min) };
+}
+
+/** Waste above this share of four weeks' use trims the suggested maximum. A fixed rule, not a prediction. */
+export const WASTE_TRIM_FROM = 0.1;
+const WASTE_TRIM_CAP = 0.3;
+
+/** Share of use thrown away, or 0 when it is below the threshold or there is no use to compare with. */
+export function wasteShare(waste: number, usage: number): number {
+  if (!(usage > 0) || !(waste > 0)) return 0;
+  const share = waste / usage;
+  return share >= WASTE_TRIM_FROM ? share : 0;
+}
+
+/** Where waste is high, less sits on the shelf: the maximum drops by the wasted share, at most 30%, never below the minimum. */
+export function trimForWaste(par: Par, share: number, pack: number): Par {
+  if (!(share > 0)) return par;
+  const max = ceilToPack(par.max * (1 - Math.min(share, WASTE_TRIM_CAP)), pack);
+  return { min: par.min, max: Math.max(par.min, max) };
 }
 
 // ---- VAT and totals ----------------------------------------------------------------------------------------------
@@ -283,13 +303,15 @@ export interface ExpiryAction { kind: ExpiryActionKind; text: string }
 export function expiryAction(x: { left: number; daysLeft: number; dailyUse: number; unitWord: string; transferTo?: { name: string; canUse: number }; dish?: string }): ExpiryAction {
   if (x.daysLeft < 0) return { kind: "waste", text: "Expired. Remove it and log it as waste with the reason Expired." };
   const days = Math.max(1, x.daysLeft + 1);
-  if (x.dailyUse * days >= x.left - 1e-9) return { kind: "use_first", text: `Normal use covers it (${round2(x.dailyUse)} ${x.unitWord} a day). Use this batch first.` };
+  if (x.dailyUse * days >= x.left - 1e-9) return { kind: "use_first", text: `Normal use covers it (${x.unitWord === "units" ? Math.round(x.dailyUse) : Math.round(x.dailyUse * 10) / 10} ${x.unitWord} a day). Use this batch first.` };
   const extra = round2(x.left - x.dailyUse * days);
+  // People cook whole buns and weigh to the tenth of a kilo: units are whole, weights and volumes one decimal.
+  const say = (n: number) => (x.unitWord === "units" ? String(Math.round(n)) : String(Math.round(n * 10) / 10));
   // A few grams or one unit over is not worth a transfer or a special.
-  if (extra <= Math.max(0.05 * x.left, x.unitWord === "units" ? 1 : 0.25)) return { kind: "use_first", text: `Normal use covers nearly all of it (${round2(x.dailyUse)} ${x.unitWord} a day). Use this batch first.` };
-  if (x.transferTo && x.transferTo.canUse >= extra - 1e-9) return { kind: "transfer", text: `Transfer ${extra} ${x.unitWord} to ${x.transferTo.name}, which can use ${round2(x.transferTo.canUse)} before it expires.` };
-  if (x.dish) return { kind: "special", text: `Use ${extra} ${x.unitWord} in a special, such as ${x.dish}.` };
-  return { kind: "staff_meal", text: `Use ${extra} ${x.unitWord} in the staff meal.` };
+  if (extra <= Math.max(0.05 * x.left, x.unitWord === "units" ? 1 : 0.25)) return { kind: "use_first", text: `Normal use covers nearly all of it (${say(x.dailyUse)} ${x.unitWord} a day). Use this batch first.` };
+  if (x.transferTo && x.transferTo.canUse >= extra - 1e-9) return { kind: "transfer", text: `Transfer ${say(extra)} ${x.unitWord} to ${x.transferTo.name}, which can use ${say(x.transferTo.canUse)} before it expires.` };
+  if (x.dish) return { kind: "special", text: `Use ${say(extra)} ${x.unitWord} in a special, such as ${x.dish}.` };
+  return { kind: "staff_meal", text: `Use ${say(extra)} ${x.unitWord} in the staff meal.` };
 }
 
 // ---- Stock take variance -----------------------------------------------------------------------------------------

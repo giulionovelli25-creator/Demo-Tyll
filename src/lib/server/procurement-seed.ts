@@ -4,11 +4,12 @@ import { INGREDIENTS, ingredientById, storeOwner, supplierById } from "../data/c
 import { getDataset, getOutletStock } from "../data/generate";
 import { quotesFor, supplierName } from "../data/purchasing-rules";
 import { stockAreaOf } from "../data/locations";
-import { avgDailyUsage, orderPack, usageFromSales } from "../domain/inventory";
+import { avgDailyUsage, usageFromSales } from "../domain/inventory";
 import { VAT_SCHEMES, suggestPar } from "../domain/procurement";
 import type { CatalogueLine, OutboxEmail, ParRecord, PurchasingSettings, SendChannel, SupplierAccount } from "../types";
 import type { InboxEntry } from "./supplier-sim";
 import { DEMO_TODAY, addDays, rel } from "../util";
+import { packOf } from "../domain/units";
 
 export interface ProcurementShape {
   suppliers: SupplierAccount[];
@@ -42,19 +43,8 @@ const TERMS: Record<string, Terms> = {
 };
 
 /** Packs as suppliers sell them. Liquids by the case or keg; everything else from the item's pack. */
-const LIQUID_PACKS: Record<string, { size: number; label: string }> = {
-  wine: { size: 9, label: "Case of 12 × 75 cl" }, rum: { size: 6, label: "Case of 6 × 1 L" }, vodka: { size: 6, label: "Case of 6 × 1 L" }, liqueur: { size: 6, label: "Case of 6 × 1 L" },
-  cream: { size: 6, label: "Case of 6 × 1 L" }, milk: { size: 12, label: "Case of 12 × 1 L" }, soda: { size: 6, label: "Case of 24 × 25 cl" }, beerkeg: { size: 30, label: "Keg of 30 L" },
-  stock: { size: 5, label: "Case of 5 × 1 L" }, oil: { size: 10, label: "Drum of 10 L" }, oliveoil: { size: 5, label: "Tin of 5 L" }, chem: { size: 5, label: "Can of 5 L" },
-};
-
-export function packOf(ingredientId: string): { size: number; label: string } {
-  const g = ingredientById[ingredientId];
-  if (LIQUID_PACKS[g.id]) return LIQUID_PACKS[g.id];
-  if (g.unit === "each") return { size: g.packSize, label: `Case of ${g.packSize}` };
-  const n = orderPack(g);
-  return { size: n, label: n === 1 ? "Per kg" : n < 1 ? `Pack of ${Math.round(n * 1000)} g` : `Pack of ${n} kg` };
-}
+/** The pack each item is bought in now lives with the unit conversions. */
+export { packOf };
 
 /** EAN-13 with a valid check digit, in the 29 range kept for in-house codes, so it can never match a real product. */
 export function ean13(n: number): string {

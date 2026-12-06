@@ -245,7 +245,9 @@ describe("navigation and dates", () => {
     expect(to("/money?tab=flags")).toBeNull();
     expect(to("/stock?tab=where", "/drinks")).toBeNull();
     expect(to("/stock?tab=counts", "/drinks")).toBeNull();
-    expect(to("/stock?tab=recipes", "/drinks")).toBe("/drinks");
+    // Recipes and costs is a menu item of its own since 6 December 2026; Item history is still a sub page.
+    expect(to("/stock?tab=recipes", "/drinks")).toBeNull();
+    expect(to("/stock?tab=inventory", "/drinks")).toBe("/drinks");
     expect(to("/forecast?tab=approvals")).toBeNull();
     expect(to("/forecast?tab=buy")).toBeNull();
     expect(to("/waste?log=1")).toBe("/waste");

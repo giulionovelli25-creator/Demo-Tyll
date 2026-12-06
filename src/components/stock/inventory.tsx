@@ -10,8 +10,9 @@ import { STOCK_AREAS, groupByStock } from "@/lib/data/locations";
 import { can } from "@/lib/domain/access";
 import { countVariance, countVarianceValue, type StockRow } from "@/lib/domain/inventory";
 import { personName, useCtx, useInvestigations, useServerStock, useUser } from "@/lib/hooks";
-import { STATUS_LABEL } from "@/lib/labels";
+import { REASON_LABEL, STATUS_LABEL } from "@/lib/labels";
 import { OpenStockCase } from "./stock-case";
+import { unitChain } from "@/lib/domain/units";
 import { fmtDate, fmtMoney, fmtNum, fmtQty, sum } from "@/lib/util";
 
 type Key = "name" | "estimated" | "usage" | "value" | "cover" | "waste";
@@ -151,8 +152,11 @@ function ItemDetail({ row, propertyId, money, cases, mayCount, mayLog }: {
 }) {
   const ctx = useCtx();
   const g = ingredientById[row.ingredientId];
+  const units = unitChain(row.ingredientId);
   const history = ctx.counts.filter((c) => c.propertyId === propertyId && c.ingredientId === row.ingredientId).sort((a, b) => b.date.localeCompare(a.date) || b.seq - a.seq).slice(0, 4);
   const shares = Object.entries(row.allocation ?? {}).filter(([, s]) => s > 0);
+  // Waste and breakage logged against this item since its last count: each one is already taken off the estimate.
+  const wasted = ctx.waste.filter((w) => w.ingredientId === row.ingredientId && outletById[w.outletId]?.propertyId === propertyId && w.date >= row.baselineDate && w.qty > 0).sort((a, b) => b.date.localeCompare(a.date) || b.seq - a.seq).slice(0, 4);
   // The table scrolls sideways on narrow screens. The detail stays pinned to the visible width.
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>();
@@ -183,6 +187,20 @@ function ItemDetail({ row, propertyId, money, cases, mayCount, mayLog }: {
             })}
           </ul>
         )}
+        {wasted.length > 0 && (
+          <>
+            <h3 className="mt-5 text-[15px]">Waste and breakage since the last count</h3>
+            <ul className="mt-2 divide-y divide-hair rounded-2xl border border-line bg-paper text-sm">
+              {wasted.map((w) => (
+                <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+                  <span className="min-w-[150px]">{fmtDate(w.date, true)}<span className="block text-xs text-steel">{REASON_LABEL[w.reason].en}, {outletById[w.outletId].name}</span></span>
+                  <span className="num text-graphite">−{fmtQty(w.qty, g.unit)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-steel">Already taken off the estimate, so a count will not show it as missing.</p>
+          </>
+        )}
       </div>
       <div className="space-y-5">
         {shares.length > 0 && (
@@ -202,6 +220,15 @@ function ItemDetail({ row, propertyId, money, cases, mayCount, mayLog }: {
             </ul>
           </div>
         )}
+        <div>
+          <h3 className="text-[15px]">Units</h3>
+          <dl className="mt-2 space-y-1 text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-graphite">Bought</dt><dd className="text-end text-ink">{units.bought}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-graphite">Counted in</dt><dd className="text-end text-ink">{units.stock}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-graphite">Recipes use</dt><dd className="text-end text-ink">{units.recipe}</dd></div>
+          </dl>
+          {(units.example || units.written.length > 0) && <p className="mt-1 text-xs text-steel">{[units.example, ...units.written].filter(Boolean).join(". ")}.</p>}
+        </div>
         {(mayCount || mayLog) && (
           <div className="flex flex-wrap gap-2">
             {mayCount && <Link href={`/stock?tab=counts&item=${row.ingredientId}`} className="inline-flex h-9 items-center rounded-full border border-line bg-paper px-4 text-[13px] hover:border-fog">Count this item</Link>}

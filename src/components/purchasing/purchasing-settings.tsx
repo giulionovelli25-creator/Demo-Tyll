@@ -1,7 +1,7 @@
 "use client";
 // Purchasing settings for a hotel: how stock is valued (the controller's or general manager's choice), VAT, currency,
 // approval limits and the statuses a purchase order goes through.
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Badge, Button, Field, Note, Panel, Segmented, Skeleton } from "@/components/ui";
 import { api } from "@/lib/api";
 import { can } from "@/lib/domain/access";
@@ -10,13 +10,53 @@ import { useUser } from "@/lib/hooks";
 import { toast } from "@/components/ui";
 import { propertyById } from "@/lib/data/catalog";
 import { usePurchasingSettings, useProcAction } from "@/lib/procurement-hooks";
-import { fmtMoney, fmtPct } from "@/lib/util";
+import { fmtDate, fmtMoney, fmtPct } from "@/lib/util";
 
 const METHODS = [
   { value: "wac", label: "Weighted average cost", text: "Every unit at the average price paid for the item's recent purchases. The usual choice for food and beverage." },
   { value: "fifo", label: "FIFO", text: "First in, first out: what is left is the newest stock, valued at the newest purchase prices." },
   { value: "last", label: "Last purchase price", text: "Every unit at the most recent invoiced price." },
 ] as const;
+
+type Settings = NonNullable<ReturnType<typeof usePurchasingSettings>["data"]>;
+
+/** Approval limits, net of VAT. The financial controller or the general manager change them; they apply from each order's next step. */
+function ApprovalLimits({ propertyId, data, money }: { propertyId: string; data: Settings; money: (n: number) => string }) {
+  const act = useProcAction();
+  const l = data.limits;
+  const [draft, setDraft] = useState<{ accountingAbove: string; fnbAbove: string; managerAbove: string } | null>(null);
+  const shown = draft ?? { accountingAbove: String(l.accountingAbove), fnbAbove: String(l.fnbAbove), managerAbove: String(l.managerAbove) };
+  const set = (k: keyof typeof shown) => (e: ChangeEvent<HTMLInputElement>) => setDraft({ ...shown, [k]: e.target.value });
+  const changed = !!draft && (Number(draft.accountingAbove) !== l.accountingAbove || Number(draft.fnbAbove) !== l.fnbAbove || Number(draft.managerAbove) !== l.managerAbove);
+  const save = async () => {
+    try {
+      await act("/api/procurement", { action: "save_settings", propertyId, limits: { accountingAbove: Number(shown.accountingAbove), fnbAbove: Number(shown.fnbAbove), managerAbove: Number(shown.managerAbove) } });
+      toast.done("Approval limits saved. Each order follows them from its next approval step.");
+      setDraft(null);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "The limits could not be saved."); }
+  };
+  return (
+    <section>
+      <h3 className="text-[13px] font-medium text-ink">Approval limits, before VAT</h3>
+      <ul className="mt-1 space-y-1 text-graphite">
+        <li>Purchasing reviews every order.</li>
+        <li>Accounting approves {l.accountingAbove > 0 ? `orders over ${money(l.accountingAbove)}` : "every order"}.</li>
+        <li>The {l.fnbLabel} approves orders over {money(l.fnbAbove)}.</li>
+        <li>The {l.managerLabel.toLowerCase()} also approves orders over {money(l.managerAbove)}.</li>
+        <li>Nobody approves an order they raised. The storekeeper receives; purchasing or the author sends.</li>
+      </ul>
+      {data.mayChange ? (
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <Field label="Accounting, over (0 is every order)" type="number" inputMode="numeric" min={0} step={100} value={shown.accountingAbove} onChange={set("accountingAbove")} className="w-56" />
+          <Field label={`${l.fnbLabel}, over`} type="number" inputMode="numeric" min={0} step={100} value={shown.fnbAbove} onChange={set("fnbAbove")} className="w-44" />
+          <Field label={`${l.managerLabel}, over`} type="number" inputMode="numeric" min={0} step={100} value={shown.managerAbove} onChange={set("managerAbove")} className="w-44" />
+          {changed && <Button variant="primary" onClick={save}>Save limits</Button>}
+        </div>
+      ) : <Note className="mt-2">The financial controller or the general manager sets the limits.</Note>}
+      {data.limitsSet && <p className="mt-2 text-xs text-steel">Set by {data.limitsSet.by} on {fmtDate(data.limitsSet.at.slice(0, 10))} at {data.limitsSet.at.slice(11, 16)}.</p>}
+    </section>
+  );
+}
 
 export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const { data } = usePurchasingSettings(propertyId);
@@ -64,16 +104,7 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
           <div><h3 className="text-[13px] font-medium text-ink">Currency</h3><p className="mt-1 text-graphite">{data.currency}. Each hotel reports in its own currency: EUR, AED or SAR. Amounts in different currencies are never added together.</p></div>
           <div><h3 className="text-[13px] font-medium text-ink">VAT</h3><p className="mt-1 text-graphite">{data.vat.label}: {data.vat.rates.map((r) => `${r.area.toLowerCase()} ${fmtPct(r.rate, 0)}`).join(", ")}. Shown on every purchase order and invoice. In the UAE 5% and in Saudi Arabia 15% apply.</p></div>
         </section>
-        <section>
-          <h3 className="text-[13px] font-medium text-ink">Approval limits, before VAT</h3>
-          <ul className="mt-1 space-y-1 text-graphite">
-            <li>Purchasing reviews every order.</li>
-            <li>Accounting approves {data.limits.accountingAbove > 0 ? `orders over ${money(data.limits.accountingAbove)}` : "every order"}.</li>
-            <li>The {data.limits.fnbLabel} approves orders over {money(data.limits.fnbAbove)}.</li>
-            <li>The {data.limits.managerLabel.toLowerCase()} also approves orders over {money(data.limits.managerAbove)}.</li>
-            <li>Nobody approves an order they raised. The storekeeper receives; purchasing or the author sends.</li>
-          </ul>
-        </section>
+        <ApprovalLimits propertyId={propertyId} data={data} money={money} />
         <section>
           <h3 className="text-[13px] font-medium text-ink">Sending approved orders</h3>
           <p className="mt-1 text-graphite">{data.autoSend ? "On: once an order has every approval it needs, it goes to the supplier on its own, by the supplier's channel (email or WhatsApp with the PDF, or the supplier's ordering system). Suppliers who take orders by phone wait for purchasing to call." : "Off: purchasing sends each approved order from the order itself."} Simulated in this demo: no supplier is contacted.</p>

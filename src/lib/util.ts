@@ -18,6 +18,13 @@ export function timeIn(timeZone: string, at: Date = new Date()): string {
 export const DAY_COOKIE = "tyll_day";
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The most recent Saturday on or before a day (YYYY-MM-DD). */
+export function lastSaturday(day: string): string {
+  const t = Date.parse(`${day}T00:00:00Z`);
+  const back = (new Date(t).getUTCDay() + 1) % 7;
+  return new Date(t - back * 86400000).toISOString().slice(0, 10);
+}
+
 /**
  * The business date, from one source per process. A pinned date (tests, screenshots) wins. In the browser it is the
  * server's day, from DAY_COOKIE, so labels worked out on screen agree with figures worked out on the server, also
@@ -25,6 +32,9 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function resolveBusinessDay(o: { pinned?: string; page?: string | null; cookie?: string; shared: { day?: string }; now: Date }): string {
   if (o.pinned && ISO_DAY.test(o.pinned)) return o.pinned;
+  // "last-saturday": the most recent Saturday in Lisbon, today included. The purchasing story of docs/radisson-presenter.md
+  // repeats each week and reads exactly as scripted on a Saturday, so a meeting on any day shows the same screens.
+  if (o.pinned === "last-saturday") return (o.shared.day ??= lastSaturday(dayIn(DEMO_TIME_ZONE, o.now)));
   // The day the page was rendered with by the server (a meta tag in the root layout). It comes from the same process as
   // every API figure, so labels on screen and server figures can never show two different days.
   if (o.page && ISO_DAY.test(o.page)) return o.page;

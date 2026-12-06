@@ -7,10 +7,12 @@ import { useState } from "react";
 import { Section } from "@/components/disclosure";
 import { Badge, Note, PageHeader, Panel, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink } from "@/components/ui";
 import { outletLabel } from "@/lib/data/catalog";
-import { can } from "@/lib/domain/access";
+import { allowedProperties, can } from "@/lib/domain/access";
 import { ROOM_STATUS_LABEL } from "@/lib/domain/room-charges";
 import { useApi, useUser } from "@/lib/hooks";
 import { useMenu } from "@/components/stock/menu-sync";
+import { ExportList } from "@/components/forecast/approvals";
+import { SIMPHONY_FIELDS, SIMPHONY_ITEMS } from "@/lib/server/integrations/simphony-mapping";
 import { SIMPHONY_READS } from "@/lib/server/integrations/simphony";
 import type { AdapterSampleView, SampleCharge } from "@/lib/server/integrations/sample";
 import { fmtDate, fmtMoney, fmtNum, fmtPct, fmtTime } from "@/lib/util";
@@ -65,7 +67,7 @@ export default function AdaptersPage() {
 
   const header = (
     <PageHeader
-      title="POS and PMS adapters"
+      title="Connections"
       question="Can Tyll read our own tills and guest bills?"
       lead="Oracle Simphony runs as a demo connection on recorded responses. Lightspeed Restaurant K Series and Mews adapters are built from their public API documentation and tested on sample responses only. None is connected to a live account."
     />
@@ -84,6 +86,12 @@ export default function AdaptersPage() {
       {header}
 
       <SimphonyPanel />
+
+      <SimphonyMapping />
+
+      <Panel title="Finance export" description="Approved purchase orders, goods receipts and supplier invoices for the group's procurement or accounting system. CSV opens in a spreadsheet; JSON is for a platform. These are files to download; no accounting system is connected.">
+        <ExportList propertyId={allowedProperties(user)[0] ?? "lis"} />
+      </Panel>
 
       <SummaryBar
         items={[
@@ -255,11 +263,36 @@ function FieldTable({ title, rows }: { title: string; rows: [string, string][] }
   );
 }
 
+/** Simphony data mapping: each field and what Tyll makes of it, then each menu item number and its Tyll dish. */
+function SimphonyMapping() {
+  const unmapped = SIMPHONY_ITEMS.filter((i) => !i.dish);
+  return (
+    <Panel title="Simphony data mapping" description="What each Simphony field becomes in Tyll, as the demo connection applies it to the recorded responses." flush>
+      <TableWrap>
+        <table className="w-full min-w-[760px] text-table">
+          <thead><tr><Th>Simphony</Th><Th>Field</Th><Th>In Tyll</Th><Th>Example</Th></tr></thead>
+          <tbody>{SIMPHONY_FIELDS.map((f) => <tr key={f.field} className={rowClass}><Td className="text-ink">{f.simphony}</Td><Td className="num text-xs text-steel">{f.field}</Td><Td>{f.tyll}</Td><Td className="text-graphite">{f.example}</Td></tr>)}</tbody>
+        </table>
+      </TableWrap>
+      <div className="px-5 pb-5 sm:px-6">
+        <Section id="adapters.items" title="Menu items" summary={`${SIMPHONY_ITEMS.length} on the Simphony menu, ${SIMPHONY_ITEMS.length - unmapped.length} mapped to a Tyll dish${unmapped.length ? `, ${unmapped.length} new and not costed yet` : ""}`}>
+          <TableWrap>
+            <table className="w-full min-w-[640px] text-table">
+              <thead><tr><Th>Number</Th><Th>Simphony item</Th><Th>Family group</Th><Th>Tyll dish</Th></tr></thead>
+              <tbody>{[...unmapped, ...SIMPHONY_ITEMS.filter((i) => i.dish)].map((i) => <tr key={i.num} className={rowClass}><Td className="num">{i.num}</Td><Td className="text-ink">{i.name}</Td><Td>{i.group}</Td><Td>{i.dish ? <>{i.dish}<span className="block text-xs text-steel">{i.recipe ? "Costed from its recipe" : "Standard cost, no recipe yet"}</span></> : <Badge tone="warn">New: add a recipe to cost it</Badge>}</Td></tr>)}</tbody>
+            </table>
+          </TableWrap>
+        </Section>
+      </div>
+    </Panel>
+  );
+}
+
 /** Simphony, the hotel's till: a demo connection on recorded responses, and what this morning's sync found. */
 function SimphonyPanel() {
   const { menu } = useMenu();
   return (
-    <Panel title="Oracle Simphony (MICROS)" description="PosAdapter: SimphonyPos">
+    <Panel title="Oracle Simphony (MICROS)" description="Point of sale: sales, menu items and prices.">
       <div className="space-y-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="accent">Demo connection</Badge>

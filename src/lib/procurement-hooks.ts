@@ -5,10 +5,11 @@ import { useCallback, useState } from "react";
 import { api } from "./api";
 import { usePost, useSessionEntries, useApi } from "./hooks";
 import { usePlanDrafts } from "./plan-hooks";
-import type { CatalogueView, ParRow, PricePoint, SupplierView } from "./server/procurement";
+import type { CatalogueView, ParRow, PricePoint, SupplierTerms, SupplierView } from "./server/procurement";
 import type { ExpiryRow } from "./server/expiry";
 import type { StockTakeView } from "./server/stocktake";
 import type { CashRow } from "./server/cash";
+import type { CostOfSalesOut } from "./server/cost-of-sales";
 import type { OutboxEmail, PurchasingSettings } from "./types";
 
 export function useProcurement<T>(action: string | null, propertyId: string | null, extra: Record<string, unknown> = {}) {
@@ -17,7 +18,7 @@ export function useProcurement<T>(action: string | null, propertyId: string | nu
   return usePost<T>("/api/procurement", action && propertyId ? { action, propertyId, version, ...entries, ...extra } : null);
 }
 
-export const useToOrder = (pid: string | null) => useProcurement<{ rows: ParRow[]; mayCreate: boolean }>("to_order", pid);
+export const useToOrder = (pid: string | null) => useProcurement<{ rows: ParRow[]; mayCreate: boolean; terms?: SupplierTerms[] }>("to_order", pid);
 export const usePars = (pid: string | null) => useProcurement<{ rows: ParRow[]; mayEdit: boolean }>("pars", pid);
 export const useSuppliers = (pid: string | null) => useProcurement<{ suppliers: SupplierView[]; catalogue: CatalogueView[]; mayEdit: boolean; currency: string }>("suppliers", pid);
 export const usePrices = (pid: string | null, ingredientId: string | null) => useProcurement<{ points: PricePoint[]; above: PricePoint[] }>(ingredientId ? "prices" : null, pid, { ingredientId });
@@ -26,6 +27,7 @@ export interface SettingsOut {
   settings: PurchasingSettings; valuationLabel: string; currency: string; mayChange: boolean; maySending: boolean; autoSend: boolean;
   vat: { scheme: string; label: string; rates: { area: string; rate: number }[] };
   limits: { accountingAbove: number; fnbAbove: number; fnbLabel: string; managerAbove: number; managerLabel: string };
+  limitsSet: { by: string; at: string } | null;
   statuses: { id: string; label: string }[];
 }
 export const usePurchasingSettings = (pid: string | null) => useProcurement<SettingsOut>("settings", pid);
@@ -54,6 +56,11 @@ export interface MonthEndOut {
   groups: { group: string; net: number; missing: number; surplus: number; items: number }[];
   totals: { net: number; missing: number; surplus: number; countedValue: number };
 }
+export function useCostOfSales(pid: string | null) {
+  const version = usePlanDrafts((s) => s.version);
+  return useApi<CostOfSalesOut>(pid ? `/api/stock/takes?propertyId=${pid}&cost=1&v=${version}` : null);
+}
+
 export function useMonthEnd(pid: string | null, month: string) {
   const version = usePlanDrafts((s) => s.version);
   return useApi<MonthEndOut>(pid ? `/api/stock/takes?propertyId=${pid}&month=${month}&v=${version}` : null);

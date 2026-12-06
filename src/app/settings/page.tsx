@@ -4,6 +4,7 @@ import { PurchasingSettings } from "@/components/purchasing/purchasing-settings"
 import { Check, Minus } from "lucide-react";
 import { Badge, Note, PageHeader, Panel, TableWrap, Td, Th, cn, rowClass, textLink } from "@/components/ui";
 import { DemoDataPanel, SavedChanges } from "@/components/shell/saved-changes";
+import { Section } from "@/components/disclosure";
 import Link from "next/link";
 import { DATA_SOURCES, type ConnectionState } from "@/lib/adapters";
 import { ROLE_LABEL, USERS, outletById, propertyById } from "@/lib/data/catalog";
@@ -57,11 +58,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" question="Who changed what, and is it saved?" lead="What this demo is connected to, who can see what, and every change saved on the demo server." />
+      <PageHeader title="Settings" question="Who changed what, and is it saved?" lead="Simulated data." />
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1fr_1.4fr]">
-        <Panel title="Your access">
-          <dl className="space-y-3 text-sm">
+      <Panel title="Your access">
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
             <div><dt className="text-[13px] text-steel">Signed in as</dt><dd>{user.name}, {user.title}</dd></div>
             <div><dt className="text-[13px] text-steel">Role</dt><dd>{ROLE_LABEL[user.role]}</dd></div>
             <div><dt className="text-[13px] text-steel">Hotels</dt><dd>{allowedProperties(user).map((p) => propertyById[p].name).join(", ")}</dd></div>
@@ -70,8 +70,9 @@ export default function SettingsPage() {
           <Note className="mt-4">The server checks your session, role and PIN before every page and every data request, and sends only the records your role may see. Every change you make is saved on the demo server with your name and role.</Note>
         </Panel>
 
-        <DemoDataPanel user={user} />
-      </div>
+      {/* Purchasing rules come straight after who you are (6 December 2026): approval limits, valuation and VAT are what a
+          buyer or a controller looks for first. Demo data, story resets and tours wait in one closed section at the foot. */}
+      {canOpen(user, "forecast") && <PurchasingSettings propertyId={allowedProperties(user)[0] ?? "lis"} />}
 
       <NotificationSettings />
 
@@ -117,7 +118,6 @@ export default function SettingsPage() {
         </TableWrap>
       </Panel>
 
-      {canOpen(user, "forecast") && <PurchasingSettings propertyId={allowedProperties(user)[0] ?? "lis"} />}
       <Panel title="Detection thresholds" description="The rules behind Finance's flags. A hotel agrees these during onboarding. They are fixed in this demo.">
         <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm md:grid-cols-4">
           <div><dt className="text-[13px] text-steel">Discount limit</dt><dd className="num text-lg">{POLICY.discountMaxPct}%</dd></div>
@@ -176,6 +176,7 @@ export default function SettingsPage() {
         </ul>
       </Panel>
 
+      <Section id="settings.demo" title="Demo data and tours" summary="Reset your demo workspace or one story, and start the guided tours."><DemoDataPanel user={user} /></Section>
     </div>
   );
 }

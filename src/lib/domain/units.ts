@@ -1,7 +1,8 @@
 // Written conversion rules from the units people write (on a requisition slip, a recipe card) to the unit an item is
 // stocked in. Every rule is a fixed number written here, shown on screen beside the converted quantity. Nothing is
 // guessed: an amount with no rule, or a vague one ("a handful", "to taste"), is highlighted for a person to confirm.
-import { ingredientById } from "../data/catalog";
+import { MENU_ITEMS, ingredientById } from "../data/catalog";
+import { orderPack } from "./inventory";
 
 /** How a written unit converts, for one stock item or for any item stocked in a given unit. */
 export interface UnitRule {
@@ -102,3 +103,58 @@ export const YIELD_RULES: YieldRule[] = [
   { ingredientId: "salmon", written: "whole", share: 0.55, text: "A whole salmon gives about 55% fillet" },
 ];
 export const yieldFor = (ingredientId: string) => YIELD_RULES.find((y) => y.ingredientId === ingredientId);
+
+// ---- From the supplier's pack to the recipe -----------------------------------------------------------------------
+
+const LIQUID_PACKS: Record<string, { size: number; label: string }> = {
+  wine: { size: 9, label: "Case of 12 × 75 cl" }, rum: { size: 6, label: "Case of 6 × 1 L" }, vodka: { size: 6, label: "Case of 6 × 1 L" }, liqueur: { size: 6, label: "Case of 6 × 1 L" },
+  cream: { size: 6, label: "Case of 6 × 1 L" }, milk: { size: 12, label: "Case of 12 × 1 L" }, soda: { size: 6, label: "Case of 24 × 25 cl" }, beerkeg: { size: 30, label: "Keg of 30 L" },
+  stock: { size: 5, label: "Case of 5 × 1 L" }, oil: { size: 10, label: "Drum of 10 L" }, oliveoil: { size: 5, label: "Tin of 5 L" }, chem: { size: 5, label: "Can of 5 L" },
+};
+
+/** The pack an item is bought in: its size in stock units and the label printed on the catalogue. */
+export function packOf(ingredientId: string): { size: number; label: string } {
+  const g = ingredientById[ingredientId];
+  if (LIQUID_PACKS[g.id]) return LIQUID_PACKS[g.id];
+  if (g.unit === "each") return { size: g.packSize, label: `Case of ${g.packSize}` };
+  const n = orderPack(g);
+  return { size: n, label: n === 1 ? "Per kg" : n < 1 ? `Pack of ${Math.round(n * 1000)} g` : `Pack of ${n} kg` };
+}
+
+export interface UnitChain {
+  /** How it is bought, and what one pack holds in stock units: "1 case = 12 × 75 cl = 9 L". */
+  bought: string;
+  /** The unit stock is counted and valued in. */
+  stock: string;
+  /** The unit recipes use, with the conversion from the stock unit. */
+  recipe: string;
+  /** One dish that uses it, in recipe units, when there is one. */
+  example: string | null;
+  /** The hotel's written rules for this item, such as "1 bottle of house wine is 75 cl". */
+  written: string[];
+}
+
+const STOCK_WORD = { kg: "kilograms (kg)", l: "litres (L)", each: "units" } as const;
+const SHORT = { kg: "kg", l: "L", each: "units" } as const;
+const num = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 1000) / 1000));
+
+/** The chain from the supplier's pack to the recipe, for one item. */
+export function unitChain(ingredientId: string, pack = packOf(ingredientId)): UnitChain {
+  const g = ingredientById[ingredientId];
+  const noun = pack.label.split(" ")[0].toLowerCase();
+  const inner = /(\d+)\s*×\s*(\d+(?:\.\d+)?\s*(?:cl|ml|L))/.exec(pack.label);
+  const bought = pack.label === "Per kg"
+    ? "By the kilogram"
+    : g.unit === "each"
+      ? `1 ${noun} = ${num(pack.size)} units`
+      : inner
+        ? `1 ${noun} = ${inner[1]} × ${inner[2]} = ${num(pack.size)} ${SHORT[g.unit]}`
+        : pack.label;
+  const recipe = g.unit === "kg" ? "grams, 1 kg = 1,000 g" : g.unit === "l" ? "millilitres, 1 L = 1,000 ml" : "units, as counted";
+  const dish = MENU_ITEMS.find((m) => m.recipe?.some((l) => l.ingredientId === ingredientId));
+  const line = dish?.recipe?.find((l) => l.ingredientId === ingredientId);
+  const example = dish && line ? `${dish.name}: ${g.unit === "each" ? num(line.qty) : `${num(line.qty * 1000)} ${g.unit === "kg" ? "g" : "ml"}`} a portion` : null;
+  // The hotel's own written rules for this item (bottles, cups, bunches), as used on requisition slips and recipe cards.
+  const written = UNIT_RULES.filter((r) => r.ingredientId === ingredientId).map((r) => r.text);
+  return { bought, stock: STOCK_WORD[g.unit], recipe, example, written };
+}

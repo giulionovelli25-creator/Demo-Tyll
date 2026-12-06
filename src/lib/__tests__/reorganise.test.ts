@@ -25,8 +25,9 @@ describe("sidebar in three sections", () => {
     // Purchasing is the flow hotels save most time in, and predictions are the main selling point (owner, 19 and 20
     // November 2026): To order, Automatic ordering, Predictions, Orders, Suppliers, Deliveries and invoices, as on the live
     // demo. The other sections keep four; Expiring soon and Other tools only return when switched on in lib/features.ts.
-    for (const s of SECTIONS) expect(s.items.length).toBeLessThanOrEqual(s.id === "purchasing" ? 6 : 4 + (s.id === "stock" && FEATURES.expiry ? 1 : 0));
-    expect(SECTIONS.find((s) => s.id === "purchasing")!.items.map((i) => i.label)).toEqual(["To order", "Automatic ordering", "Predictions", "Orders", "Suppliers", "Deliveries and invoices"]);
+    // Recipes and costs joined Stock and waste on 6 December 2026, so Michael sees the menu from Simphony in one click.
+    for (const s of SECTIONS) expect(s.items.length).toBeLessThanOrEqual(s.id === "purchasing" ? 6 : 4 + (s.id === "stock" ? 1 + (FEATURES.expiry ? 1 : 0) : 0));
+    expect(SECTIONS.find((s) => s.id === "purchasing")!.items.map((i) => i.label)).toEqual(["To order", "Orders", "Deliveries and invoices", "Automatic ordering", "Predictions", "Suppliers"]);
     for (const href of ["/", "/alerts", "/stock", "/waste", "/drinks", "/forecast", "/deliveries", "/money", "/reports", "/settings"]) expect(hrefs).toContain(href);
     expect(hrefs.includes("/more")).toBe(FEATURES.otherTools);
     expect(hrefs.includes("/stock?tab=expiry")).toBe(FEATURES.expiry);

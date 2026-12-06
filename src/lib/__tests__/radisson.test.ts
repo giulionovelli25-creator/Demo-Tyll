@@ -8,7 +8,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tyll-radisson-"));
 process.env.TYLL_AUTH_STORE = path.join(dir, "auth.json");
 process.env.TYLL_PURCHASING_STORE = path.join(dir, "purchasing.json");
 
-const { resetPurchasingStore, loadStore } = await import("../server/purchasing-store");
+const { resetPurchasingStore, loadStore, mutateStore } = await import("../server/purchasing-store");
 const P = await import("../server/purchasing");
 const PR = await import("../server/procurement");
 const { seedRequests } = await import("../server/orders-seed");
@@ -546,6 +546,8 @@ describe("Expiry with action", () => {
 
 const ST = await import("../server/stocktake");
 const CR = await import("../domain/count-review");
+const stockMod = await import("../server/stock");
+const PROC = await import("../domain/procurement");
 
 describe("Stock count variance review before approval", () => {
   it("a completed stock take waits for approval in the demo, counted by purchasing and the storekeeper", () => {
@@ -566,10 +568,64 @@ describe("Stock count variance review before approval", () => {
     if (!list.ok) throw new Error(list.error);
     const t = list.takes.find((x) => x.status === "submitted")!;
     expect(t.review.lamb).toMatchObject({ large: true });
-    expect(t.review.lamb.reason).toMatch(/Fresh item|Used without a record/);
+    expect(t.review.lamb.reason).toMatch(/^1\.2 kg was logged as waste at Banquets and Events after the count began\. \d+ g is still to explain\. (Fresh item|Used without a record)/);
     expect(t.review.vodka.reason).toMatch(/Over pouring/);
     expect(t.review.cheddar.reason).toMatch(/More than the system/);
     for (const r of Object.values(t.review)) expect(r.reason).not.toMatch(/theft|fraud|stole|steal|blame|waiter|bartender/i);
+  });
+  it("hero story: one tray of lamb logged as waste at the banquet lowers stock, shows on the item and explains part of the lamb gap", () => {
+    const gm = userById["u-gm"];
+    ST.ensureStockTakeStory("lis");
+    const w = loadStore().stockLog.waste.filter((x) => x.id.startsWith(ST.LAMB_WASTE_PREFIX));
+    expect(w).toHaveLength(1);
+    expect(w[0]).toMatchObject({ ingredientId: "lamb", outletId: "lis-banquets", qty: ST.LAMB_TRAY_KG, reason: "waste" });
+    // Stock on hand: the tray is taken off, and the item's movements count it as waste.
+    const S = stockMod;
+    const none = { waste: [], counts: [], overrides: [], recipes: [], receipts: [] };
+    const row = S.stockFor(gm, "lis", none).find((r) => r.ingredientId === "lamb")!;
+    expect(row.waste).toBeGreaterThanOrEqual(ST.LAMB_TRAY_KG - 1e-9);
+    const list = ST.stockTakesFor(userById["u-fnb"], "lis");
+    if (!list.ok) throw new Error(list.error);
+    const t = list.takes.find((x) => x.status === "submitted")!;
+    expect(t.review.lamb.waste).toBeCloseTo(ST.LAMB_TRAY_KG, 6);
+    // Running the story again does not plant a second tray.
+    ST.ensureStockTakeStory("lis");
+    expect(loadStore().stockLog.waste.filter((x) => x.id.startsWith(ST.LAMB_WASTE_PREFIX))).toHaveLength(1);
+    // Approved: the count becomes the starting point and the tray is not taken off a second time.
+    const ok = ST.decideStockTake(userById["u-fnb"], t.id, { decision: "approve" });
+    if (!ok.ok) throw new Error(ok.error);
+    const after = S.stockFor(gm, "lis", none).find((r) => r.ingredientId === "lamb")!;
+    expect(after.waste).toBe(0);
+    expect(after.estimated).toBeCloseTo(t.lines.find((l) => l.ingredientId === "lamb")!.counted!, 3);
+  });
+  it("hero story: a workspace whose stock take already waits from today gets the tray, once, and not after approval", () => {
+    ST.ensureStockTakeStory("lis");
+    mutateStore((x) => { x.stockLog.waste = x.stockLog.waste.filter((w) => !w.id.startsWith(ST.LAMB_WASTE_PREFIX)); });
+    ST.ensureStockTakeStory("lis");
+    ST.ensureStockTakeStory("lis");
+    expect(loadStore().stockLog.waste.filter((w) => w.id.startsWith(ST.LAMB_WASTE_PREFIX))).toHaveLength(1);
+    const t = (loadStore().stockTakes ?? []).find((x) => x.status === "submitted")!;
+    const ok = ST.decideStockTake(userById["u-fnb"], t.id, { decision: "approve" });
+    if (!ok.ok) throw new Error(ok.error);
+    mutateStore((x) => { x.stockLog.waste = x.stockLog.waste.filter((w) => !w.id.startsWith(ST.LAMB_WASTE_PREFIX)); });
+    ST.ensureStockTakeStory("lis");
+    expect(loadStore().stockLog.waste.filter((w) => w.id.startsWith(ST.LAMB_WASTE_PREFIX))).toHaveLength(0);
+  });
+  it("To order: the wasted share is four weeks of waste against four weeks of use, breakage left out", () => {
+    const rows = PR.parRows(userById["u-buy"], "lis", { waste: [], counts: [], overrides: [], recipes: [], receipts: [] }).filter((r) => r.location === "main");
+    const lowered = rows.filter((r) => r.wasteShare);
+    expect(lowered.length).toBeGreaterThan(0);
+    for (const r of lowered) { expect(r.wasteShare!).toBeGreaterThanOrEqual(0.1); expect(r.wasteShare!).toBeLessThan(0.3); }
+    expect(rows.find((r) => r.ingredientId === "tenderloin")?.wasteShare).toBeCloseTo(0.14, 2);
+  });
+  it("To order: where waste is high the suggested maximum drops by the wasted share, at most 30%, never below the minimum", () => {
+    expect(PROC.wasteShare(0.5, 10)).toBe(0);
+    expect(PROC.wasteShare(1, 10)).toBeCloseTo(0.1, 9);
+    expect(PROC.wasteShare(1, 0)).toBe(0);
+    expect(PROC.trimForWaste({ min: 4, max: 10 }, 0, 1)).toEqual({ min: 4, max: 10 });
+    expect(PROC.trimForWaste({ min: 4, max: 10 }, 0.2, 1)).toEqual({ min: 4, max: 8 });
+    expect(PROC.trimForWaste({ min: 4, max: 10 }, 0.9, 1)).toEqual({ min: 4, max: 7 });
+    expect(PROC.trimForWaste({ min: 9, max: 10 }, 0.3, 1)).toEqual({ min: 9, max: 9 });
   });
   it("the rules: counting error, surplus, short delivery, drinks, fresh, other; large at €50 or 15%", () => {
     const base = { system: 10, area: "dry" as const, shelfLifeDays: 30, deliveryShort: false };

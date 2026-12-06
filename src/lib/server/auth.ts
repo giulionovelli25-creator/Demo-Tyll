@@ -44,7 +44,7 @@ export const PUBLIC_DEMO_ROLES = [
   { userId: "u-lby", label: "Bar Manager" },
 ] as const;
 /** Used only when a deep link opens a page none of the four roles can see. */
-const PUBLIC_DEMO_FALLBACK = ["u-gm", "u-emp"];
+const PUBLIC_DEMO_FALLBACK = ["u-gm", "u-emp", "u-store"];
 
 /** A demo role that may open a module: the preferred one first, then the others. */
 export function demoRoleFor(canOpen: (user: User) => boolean, preferred?: string): string | null {

@@ -961,7 +961,8 @@ function buildDeliveries(dayItems: DayItem[]): Delivery[] {
           for (const k of ["ordered", "delivered", "invoiced"] as const) coke[k] += BOUGHT_STORY.extraPerDelivery;
         }
         if (p.id === "lis" && supplierId === "dry" && date <= addDays(DEMO_TODAY, -2) && date >= addDays(DEMO_TODAY, -4)) {
-          const l = lines.find((x) => x.ingredientId === "parmesan") ?? lines[0];
+          // On the brioche buns, which this morning's automatic order buys again: the flag shows on that order before it is sent.
+          const l = lines.find((x) => x.ingredientId === "brioche") ?? lines.find((x) => x.ingredientId === "parmesan") ?? lines[0];
           if (l.delivered > 0) Object.assign(l, { invoiced: l.delivered, invoicePrice: round2(l.poPrice + 180 / l.delivered) });
         }
         const delivery: Delivery = { id: `PO-${p.id.toUpperCase()}-${date.slice(5, 7)}${date.slice(8, 10)}-${supplierId.toUpperCase()}`, propertyId: p.id, supplierId, date, status: future ? "expected" : "delivered", lines };

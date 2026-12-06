@@ -4,7 +4,7 @@
 // levels the prediction would suggest beside them. Par levels work on their own; the suggestion is only a suggestion.
 import Link from "next/link";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { Search } from "lucide-react";
+import { AlertTriangle, Search } from "lucide-react";
 import { Badge, Button, Drawer, EmptyState, Note, PageHeader, Panel, Segmented, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, linkButton, rowClass, textLink, toast } from "@/components/ui";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { propertyById } from "@/lib/data/catalog";
@@ -17,6 +17,12 @@ import { fmtDate, fmtMoney, fmtNum, sum } from "@/lib/util";
 
 const TOP_UPS = 8;
 const qtyText = (n: number) => fmtNum(n, Math.abs(n % 1) < 1e-9 ? 0 : 1);
+
+/** What to check before ordering an item, each on its own line with a warning mark. */
+function OrderNotes({ notes }: { notes?: string[] }) {
+  if (!notes?.length) return null;
+  return <ul className="mt-1 max-w-md space-y-0.5">{notes.map((n) => <li key={n} className="flex gap-1.5 text-xs text-warn"><AlertTriangle size={13} className="mt-px shrink-0" aria-hidden /><span>{n}</span></li>)}</ul>;
+}
 
 function usePid() {
   const { propertyId: feedPid } = useAlertFeed();
@@ -43,7 +49,11 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
   const issue = rows.filter((r) => r.action === "issue");
   const qtyOf = (r: ParRow) => qty[r.ingredientId] ?? r.qty;
   const picked = order.filter((r) => !skip[r.ingredientId] && qtyOf(r) > 0);
-  const groups = [...new Set(order.map((r) => r.supplierId))].map((s) => ({ s, name: order.find((r) => r.supplierId === s)!.supplierName, list: order.filter((r) => r.supplierId === s) }));
+  const groups = [...new Set(order.map((r) => r.supplierId))].map((s) => ({ s, name: order.find((r) => r.supplierId === s)!.supplierName, list: order.filter((r) => r.supplierId === s), terms: data?.terms?.find((t) => t.supplierId === s) }));
+  const groupTotal = (g: (typeof groups)[number]) => sum(g.list.filter((r) => !skip[r.ingredientId]), (r) => qtyOf(r) * r.unitPrice);
+  // The supplier's terms for an order placed now, and a warning when the order is under its minimum.
+  const termsText = (g: (typeof groups)[number]) => g.terms ? `Delivery ${fmtDate(g.terms.delivery, true)}, cut-off ${g.terms.cutOff}, minimum ${money(g.terms.minOrderValue)}` : null;
+  const underMin = (g: (typeof groups)[number]) => (g.terms && groupTotal(g) > 0 && groupTotal(g) < g.terms.minOrderValue ? g.terms.minOrderValue - groupTotal(g) : 0);
 
   const create = async () => {
     setBusy(true);
@@ -61,7 +71,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Below minimum" question="What is below its minimum, and how much brings it back to the maximum?" lead="Simulated data." />
+      <PageHeader title="To order" question="What is below its minimum, and how much brings it back to the maximum?" lead="Simulated data." />
       {error ? <WidgetError>To order could not load.</WidgetError> : !data ? <div className="space-y-4" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" /></div> : (
         <>
           <SummaryBar
@@ -79,7 +89,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
               <ul className="md:hidden">
                 {groups.map((g) => (
                   <Fragment key={g.s}>
-                    <li className="flex justify-between border-t border-hair bg-cloud px-4 py-2 text-[13px]"><span className="font-semibold text-ink">{g.name}</span><span className="num font-semibold text-ink">{money(sum(g.list.filter((r) => !skip[r.ingredientId]), (r) => qtyOf(r) * r.unitPrice))}</span></li>
+                    <li className="border-t border-hair bg-cloud px-4 py-2 text-[13px]"><span className="flex justify-between"><span className="font-semibold text-ink">{g.name}</span><span className="num font-semibold text-ink">{money(groupTotal(g))}</span></span>{termsText(g) && <span className="block text-xs text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="mt-1">{money(underMin(g))} under the minimum</Badge>}</li>
                     {g.list.map((r) => (
                       <li key={r.ingredientId} className={cn("border-t border-hair px-4 py-3", skip[r.ingredientId] && "opacity-50")}>
                         <div className="flex items-start gap-3">
@@ -93,6 +103,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
                             </label>
                             <p className="mt-1 text-xs text-steel">{packsText(qtyOf(r), r.packSize, r.packLabel, r.unit)}</p>
                             {r.inDraft && <Link prefetch={false} href={`/forecast?tab=approvals&request=${r.inDraft}`} className="mt-1 block text-xs text-accent-ink underline-offset-4 hover:underline">In your draft {r.inDraft}</Link>}
+                            <OrderNotes notes={r.notes} />
                           </div>
                         </div>
                       </li>
@@ -106,11 +117,11 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
                   <tbody>
                     {groups.map((g) => (
                       <Fragment key={g.s}>
-                        <tr className="border-t border-hair bg-cloud"><td colSpan={6} className="px-5 py-2 text-[13px] sm:px-6"><span className="font-semibold text-ink">{g.name}</span><span className="ms-2 text-steel">{g.list.length} {g.list.length === 1 ? "item" : "items"}</span></td><td className="num px-5 py-2 text-end text-[13px] font-semibold text-ink sm:px-6">{money(sum(g.list.filter((r) => !skip[r.ingredientId]), (r) => qtyOf(r) * r.unitPrice))}</td></tr>
+                        <tr className="border-t border-hair bg-cloud"><td colSpan={6} className="px-5 py-2 text-[13px] sm:px-6"><span className="font-semibold text-ink">{g.name}</span><span className="ms-2 text-steel">{g.list.length} {g.list.length === 1 ? "item" : "items"}</span>{termsText(g) && <span className="ms-3 text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="ms-2">{money(underMin(g))} under the minimum</Badge>}</td><td className="num px-5 py-2 text-end text-[13px] font-semibold text-ink sm:px-6">{money(groupTotal(g))}</td></tr>
                         {g.list.map((r) => (
                           <tr key={r.ingredientId} className={cn(rowClass, skip[r.ingredientId] && "opacity-50")}>
                             <Td><input type="checkbox" aria-label={`Include ${r.name}`} checked={!skip[r.ingredientId] && qtyOf(r) > 0} disabled={r.covered && !qty[r.ingredientId]} onChange={(e) => setSkip({ ...skip, [r.ingredientId]: !e.target.checked })} className="h-4 w-4 accent-[var(--color-accent)]" /></Td>
-                            <Td><span className="text-ink">{r.name}</span><span className="block text-xs text-steel">{r.locationName}{r.covered ? ", already covered by open orders" : ""}</span>{r.inDraft && <Link prefetch={false} href={`/forecast?tab=approvals&request=${r.inDraft}`} className="mt-0.5 block text-xs text-accent-ink underline-offset-4 hover:underline">In your draft {r.inDraft}</Link>}</Td>
+                            <Td><span className="text-ink">{r.name}</span><span className="block text-xs text-steel">{r.locationName}{r.covered ? ", already covered by open orders" : ""}</span>{r.inDraft && <Link prefetch={false} href={`/forecast?tab=approvals&request=${r.inDraft}`} className="mt-0.5 block text-xs text-accent-ink underline-offset-4 hover:underline">In your draft {r.inDraft}</Link>}<OrderNotes notes={r.notes} /></Td>
                             <Td align="right"><span className="font-medium text-ink">{qtyText(r.onHand)}</span> <span className="text-xs text-steel">{r.unit}</span></Td>
                             <Td align="right">{qtyText(r.min)} / {qtyText(r.max)} <span className="text-xs text-steel">{r.unit}</span></Td>
                             <Td align="right">{r.onOrder ? <>{qtyText(r.onOrder)} <span className="text-xs text-steel">{r.unit}</span></> : <span className="text-steel">None</span>}</Td>
@@ -247,7 +258,7 @@ export function ParLevels({ tabs }: { tabs?: ReactNode }) {
                           <Td align="right">{qtyText(r.onHand)} <span className="text-xs text-steel">{r.unit}</span></Td>
                           <Td align="right">{input("min")}</Td>
                           <Td align="right">{input("max")}{e && <span className="mt-1 flex justify-end gap-2"><button type="button" className={textLink} disabled={busy || v.max < v.min} onClick={() => save(r, v)}>Save</button><button type="button" className="text-[13px] text-steel underline-offset-4 hover:underline" onClick={() => setEdit((x) => { const n = { ...x }; delete n[key(r)]; return n; })}>Cancel</button></span>}{e && v.max < v.min && <span className="block text-xs text-neg">Maximum below minimum</span>}</Td>
-                          <Td align="right"><span className="text-graphite">{qtyText(r.suggested.min)} / {qtyText(r.suggested.max)}</span>{data.mayEdit && (r.suggested.min !== r.min || r.suggested.max !== r.max) && <button type="button" className={cn(textLink, "block w-full justify-end")} onClick={() => save(r, r.suggested)} disabled={busy}>Use</button>}</Td>
+                          <Td align="right"><span className="text-graphite">{qtyText(r.suggested.min)} / {qtyText(r.suggested.max)}</span>{r.wasteShare ? <span className="block text-xs text-steel">Lower: {Math.round(r.wasteShare * 100)}% wasted</span> : null}{data.mayEdit && (r.suggested.min !== r.min || r.suggested.max !== r.max) && <button type="button" className={cn(textLink, "block w-full justify-end")} onClick={() => save(r, r.suggested)} disabled={busy}>Use</button>}</Td>
                           <Td className="text-xs text-steel">{r.source === "seed" ? "Starting level" : r.source === "suggested" ? "From the suggestion" : "Set by hand"}</Td>
                         </tr>
                       );
@@ -256,7 +267,7 @@ export function ParLevels({ tabs }: { tabs?: ReactNode }) {
                 </table>
               </TableWrap>
             )}
-            <details className="px-6 py-4"><summary className="cursor-pointer text-xs font-medium text-graphite">How this is worked out</summary><Note className="mt-2">The suggestion comes from the prediction: average daily use over four weeks, times the supplier&rsquo;s lead time plus one day of safety for the minimum, plus one delivery cycle for the maximum. Outlets: one day of use, topped up to two and a half. Par levels work on their own; the suggestion changes nothing until someone uses it.</Note></details>
+            <details className="px-6 py-4"><summary className="cursor-pointer text-xs font-medium text-graphite">How this is worked out</summary><Note className="mt-2">The suggestion comes from the prediction: average daily use over four weeks, times the supplier&rsquo;s lead time plus one day of safety for the minimum, plus one delivery cycle for the maximum. Outlets: one day of use, topped up to two and a half. Where more than a tenth of an item&rsquo;s use over the same four weeks was logged as waste (breakage left out), the suggested maximum drops by that share, up to 30%, so less sits on the shelf. Par levels work on their own; the suggestion changes nothing until someone uses it.</Note></details>
           </Panel>
         </>
       )}

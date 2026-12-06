@@ -131,7 +131,7 @@ const PERMISSIONS: Record<Role, Permission[]> = {
   concierge: ["settings.reset", "rooms.view", "fo.desk", "concierge"],
   bell_captain: ["settings.reset", "rooms.view", "bell.dispatch", "bell.task", "staff.request", "staff.lend"],
   event_manager: ["settings.reset", "purchase.create", "events.plan", "staff.request", "staff.lend", "sales.view"],
-  purchasing: ["stock.count", "settings.reset", "purchase.create", "purchase.review", "purchase.receive", "stock.review", "stock.boughtUsed", "deliveries.view", "deliveries.handle", "stock.issue"],
+  purchasing: ["stock.logWaste", "stock.count", "settings.reset", "purchase.create", "purchase.review", "purchase.receive", "stock.review", "stock.boughtUsed", "deliveries.view", "deliveries.handle", "stock.issue"],
   chef: ["stock.logWaste", "stock.count", "flow.updateOrder", "settings.reset", "purchase.create", "prep.plan", "prep.complete", "staff.request", "stock.review", "deliveries.view", "deliveries.handle", "stock.requisition"],
   employee: ["stock.logWaste", "stock.logEmpty", "stock.count", "flow.updateOrder", "settings.reset", "prep.complete", "hk.clean", "bell.task", "stock.requisition"],
   sales: ["settings.reset", "sales.work", "sales.view"],

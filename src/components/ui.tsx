@@ -3,11 +3,12 @@
 import clsx from "clsx";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Minus, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
-import { usePathname } from "next/navigation";
+import { createElement, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { create } from "zustand";
 import { MODULE_ICON, OUTLET_TONE } from "@/components/theme";
 import { moduleOfPath } from "@/lib/domain/access";
+import { activeItem, exactItem } from "@/lib/nav";
 
 export const cn = clsx;
 
@@ -98,17 +99,27 @@ export function Panel({ title, description, action, children, className, flush }
  * Every page starts the same way: title, the one question the page answers, a one line summary, the primary action top right.
  * Key numbers and detail follow.
  */
+/** The menu item this page is: its icon for the header, and what the page does when the page is that item's own address. */
+function usePageItem() {
+  const pathname = usePathname() ?? "/";
+  const tab = useSearchParams()?.get("tab") ?? null;
+  const own = exactItem(pathname, tab);
+  return { icon: (own ?? activeItem(pathname, tab))?.icon ?? MODULE_ICON[moduleOfPath(pathname)], does: own?.does };
+}
+
 export function PageHeader({ title, lead, children, crumbs }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode }) {
-  const Icon = MODULE_ICON[moduleOfPath(usePathname() ?? "/")];
+  const { icon, does } = usePageItem();
   return (
     <header data-tour="page" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-1">
-      <div className="min-w-0 max-w-[72ch] flex-1 basis-[280px]">
+      <div className="min-w-0 max-w-[76ch] flex-1 basis-[280px]">
         {crumbs && <div className="mb-2">{crumbs}</div>}
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-accent-soft text-accent-ink"><Icon size={18} aria-hidden /></span>
+          {/* The section's colour, solid: the one place on a page where it is strong, so each area is known at a glance. */}
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-ink text-paper shadow-panel">{createElement(icon, { size: 19, "aria-hidden": true })}</span>
           <h1 className="text-[26px] font-medium leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">{title}</h1>
         </div>
-        {/* The title says what the page is; a question repeating it was one more line to read, so it is not shown. */}
+        {/* What the page does, in one line from the menu (lib/nav.ts), so it explains itself when it is shown. */}
+        {does && <p className="mt-2.5 text-[15px] leading-snug text-graphite">{does}</p>}
         {lead && <p className="mt-1 text-[13px] leading-relaxed text-steel">{lead}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2 sm:pt-1">{children}</div>}
@@ -154,7 +165,8 @@ export function SummaryBar({ items, action, trend, header }: { items: StripItem[
   const tones = { pos: "text-pos", warn: "text-warn", neg: "text-neg", money: "text-money" };
   const cols = items.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : items.length === 3 ? "grid-cols-2 sm:grid-cols-3" : items.length === 2 ? "grid-cols-2" : "grid-cols-1";
   return (
-    <div className="rounded-panel border border-line bg-paper shadow-panel">
+    // The section's colour as a top edge: the page's key numbers belong to its area (teal stock, blue purchasing, violet revenue).
+    <div className="rounded-panel border border-line border-t-[3px] border-t-accent-ink bg-paper shadow-panel">
       {header && <div className="border-b border-hair px-4 py-4 sm:px-6 sm:py-5">{header}</div>}
       <div className={cn("flex flex-col", trend && "lg:flex-row")}>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -203,13 +215,13 @@ export const linkButton = (variant: "primary" | "secondary" | "quiet" = "seconda
 
 /** A friendly empty state: a small illustration in the module's colour, what this space is for, and what to do. */
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
-  const Icon = MODULE_ICON[moduleOfPath(usePathname() ?? "/")];
+  const { icon } = usePageItem();
   return (
     <div className="flex flex-col items-center justify-center overflow-hidden rounded-panel border border-dashed border-line bg-paper px-6 py-12 text-center">
       <span className="relative mb-4 flex h-16 w-16 items-center justify-center" aria-hidden>
         <span className="absolute inset-0 rounded-full bg-accent-soft" />
         <span className="absolute inset-2 rounded-full bg-paper shadow-panel" />
-        <span className="relative text-accent-ink"><Icon size={24} aria-hidden /></span>
+        <span className="relative text-accent-ink">{createElement(icon, { size: 24, "aria-hidden": true })}</span>
       </span>
       <p className="text-base font-medium text-ink">{title}</p>
       {children && <p className="mt-1 max-w-[52ch] text-[13px] text-steel">{children}</p>}

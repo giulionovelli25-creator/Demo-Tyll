@@ -10,9 +10,9 @@ import { ingredientById, outletsOfProperty, propertyById } from "@/lib/data/cata
 import { COUNT_LOCATIONS } from "@/lib/data/locations";
 import { can } from "@/lib/domain/access";
 import { personName, useView, useSessionEntries } from "@/lib/hooks";
-import { useMonthEnd, useProcAction, useStockTake, useStockTakes } from "@/lib/procurement-hooks";
+import { useCostOfSales, useMonthEnd, useProcAction, useStockTake, useStockTakes } from "@/lib/procurement-hooks";
 import type { StockTakeView } from "@/lib/server/stocktake";
-import { DEMO_TODAY, addDays, downloadCsv, fmtDate, fmtMoney, fmtQty } from "@/lib/util";
+import { DEMO_TODAY, addDays, downloadCsv, fmtDate, fmtMoney, fmtPct, fmtQty } from "@/lib/util";
 
 const STATUS: Record<StockTakeView["status"], { label: string; tone: "neutral" | "warn" | "pos" | "neg" | "ink" }> = {
   counting: { label: "Counting", tone: "ink" }, submitted: { label: "Waiting for approval", tone: "warn" }, approved: { label: "Approved, stock adjusted", tone: "pos" }, rejected: { label: "Rejected, stock unchanged", tone: "neg" },
@@ -146,13 +146,14 @@ function Detail({ id }: { id: string }) {
 
 function MonthEnd({ propertyId }: { propertyId: string }) {
   const months = [0, 1, 2].map((i) => addDays(`${DEMO_TODAY.slice(0, 7)}-01`, -i * 28).slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i);
-  const [month, setMonth] = useState(months[0]);
+  // In the first ten days of a month, while last month is being closed, the report opens on last month.
+  const [month, setMonth] = useState(Number(DEMO_TODAY.slice(8)) <= 10 && months[1] ? months[1] : months[0]);
   const { data } = useMonthEnd(propertyId, month);
   const money = (n: number) => fmtMoney(n, propertyById[propertyId].currency);
   const csv = () => data && downloadCsv(`tyll-stock-takes-${propertyId}-${month}.csv`, [["Stock take", "Date", "Location", "Kind", "Items counted", "System value", "Counted value", "Missing", "Surplus", "Net", "Approved by"], ...data.takes.map((t) => [t.id, t.date, t.location, t.kind, t.counted, t.systemValue, t.countedValue, t.missing, t.surplus, t.net, t.approvedBy ? personName(t.approvedBy) : ""])]);
   return (
     <Panel title="Month-end report" description="Approved stock takes only." action={<span className="flex items-center gap-3"><select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-9 rounded-full border border-line bg-paper px-3 text-sm">{months.map((m) => <option key={m} value={m}>{new Date(`${m}-01T00:00:00Z`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</option>)}</select>{data && data.takes.length > 0 && <button type="button" className={textLink} onClick={csv}>Download CSV</button>}</span>} flush>
-      {!data ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : data.takes.length === 0 ? <div className="p-6"><EmptyState title="No approved stock take this month" /></div> : (
+      {!data ? <div className="p-6"><Skeleton className="h-24 w-full" /></div> : data.takes.length === 0 ? <p className="px-6 pb-6 text-sm text-steel">No approved stock take this month yet. Once a manager who did not count approves one, its value, differences and who approved it show here.</p> : (
         <>
           <TableWrap>
             <table className="w-full min-w-[760px] text-table">
@@ -167,6 +168,42 @@ function MonthEnd({ propertyId }: { propertyId: string }) {
   );
 }
 
+/**
+ * Cost of sales, food and beverage, last 30 days: sales from the till, what they should have cost by the recipes, what was
+ * bought and what was logged as waste, each as a share of sales. The actual cost needs approved full stock takes at both ends.
+ */
+function CostOfSales({ propertyId }: { propertyId: string }) {
+  const { data, error } = useCostOfSales(propertyId);
+  if (error) return null;
+  if (!data) return <Panel title="Cost of sales"><Skeleton className="h-24 w-full" /></Panel>;
+  const money = (n: number) => fmtMoney(n, data.currency as "EUR");
+  const share = (n: number, sales: number) => (sales > 0 ? `${fmtPct(n / sales, 1)} of sales` : "");
+  const rows = [...data.lines, { dept: "total", label: "Food and beverage", ...data.total }];
+  const csv = () => downloadCsv(`tyll-cost-of-sales-${propertyId}-${data.to}.csv`, [["Department", "From", "To", "Sales", "Recipe cost", "Recipe cost %", "Bought", "Bought %", "Waste at cost", "Waste %"], ...rows.map((r) => [r.label, data.from, data.to, r.sales, r.recipeCost, r.sales ? Math.round((r.recipeCost / r.sales) * 1000) / 10 : "", r.bought, r.sales ? Math.round((r.bought / r.sales) * 1000) / 10 : "", r.waste, r.sales ? Math.round((r.waste / r.sales) * 1000) / 10 : ""])]);
+  return (
+    <Panel title="Cost of sales" description={`${fmtDate(data.from)} to ${fmtDate(data.to)}. An estimate.`} action={<button type="button" className={textLink} onClick={csv}>Download CSV</button>} flush>
+      <TableWrap>
+        <table className="w-full min-w-[720px] text-table">
+          <thead><tr><Th>Department</Th><Th align="right">Sales</Th><Th align="right">Recipe cost</Th><Th align="right">Bought</Th><Th align="right">Waste at cost</Th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.dept} className={cn(rowClass, r.dept === "total" && "font-medium")}>
+              <Td>{r.label}</Td>
+              <Td align="right">{money(r.sales)}</Td>
+              <Td align="right">{money(r.recipeCost)}<span className="block text-xs font-normal text-steel">{share(r.recipeCost, r.sales)}</span></Td>
+              <Td align="right">{money(r.bought)}<span className="block text-xs font-normal text-steel">{share(r.bought, r.sales)}</span></Td>
+              <Td align="right">{money(r.waste)}<span className="block text-xs font-normal text-steel">{share(r.waste, r.sales)}</span></Td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </TableWrap>
+      <div className="space-y-1 px-4 py-4 text-[13px] text-graphite sm:px-6">
+        <p>Sales from the till, net of discounts and refunds. Recipe cost is what the dishes and drinks sold should have cost by their recipes, at the prices paid. Bought is supplier deliveries at invoiced prices. A gap between them is stock built up or stock not explained: see Bought against used.</p>
+        <p>The actual cost of sales, opening stock plus purchases less closing stock, comes from the approved full stock takes at each month end.</p>
+      </div>
+    </Panel>
+  );
+}
+
 export function StockTakes({ propertyId, tabs }: { propertyId: string; tabs?: ReactNode }) {
   const take = useSearchParams().get("take");
   const { user } = useView();
@@ -177,13 +214,17 @@ export function StockTakes({ propertyId, tabs }: { propertyId: string; tabs?: Re
   const takes = useMemo(() => data?.takes ?? [], [data]);
   if (take) return <div className="space-y-6">{tabs}<Detail id={take} /></div>;
   const approved = takes.filter((t) => t.status === "approved" && t.date.startsWith(month));
+  const lastApproved = takes.filter((t) => t.status === "approved").sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
     <div className="space-y-6">
       {error ? <WidgetError>Stock takes could not load.</WidgetError> : !data ? <Skeleton className="h-64 w-full" /> : (
         <>
           <SummaryBar
             items={[
-              { label: "Approved this month", value: approved.length, compare: { text: `Net ${signed(approved.reduce((s, t) => s + t.report.totals.net, 0), money)}`, good: null } },
+              // Early in a month nothing is approved yet, so the figure shows the last approved count (usually last month end) instead of a zero.
+              approved.length || !lastApproved
+                ? { label: "Approved this month", value: approved.length, compare: { text: `Net ${signed(approved.reduce((s, t) => s + t.report.totals.net, 0), money)}`, good: null } }
+                : { label: "Last approved", value: fmtDate(lastApproved.date), compare: { text: `Net ${signed(lastApproved.report.totals.net, money)}`, good: null } },
               { label: "Waiting for approval", value: takes.filter((t) => t.status === "submitted").length, tone: takes.some((t) => t.status === "submitted") ? "warn" : undefined, compare: { text: "Stock changes only once approved", good: null } },
               { label: "Being counted", value: takes.filter((t) => t.status === "counting").length },
             ]}
@@ -210,6 +251,7 @@ export function StockTakes({ propertyId, tabs }: { propertyId: string; tabs?: Re
             )}
           </Panel>
           <MonthEnd propertyId={propertyId} />
+          <CostOfSales propertyId={propertyId} />
         </>
       )}
       <Drawer open={starting} onClose={() => setStarting(false)} title="Start a stock take" description="Choose where and what to count.">

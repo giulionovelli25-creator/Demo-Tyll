@@ -102,7 +102,7 @@ function NavLink({ item, active, count, compact, onPick }: { item: NavItem; acti
       {count && <span className={cn("num rounded-full bg-warn-soft px-1.5 text-center text-xs font-medium leading-[18px] text-warn", compact ? "absolute end-1 top-1 min-w-[18px]" : "ms-auto min-w-[20px]")}><span aria-hidden>{count.n}</span><span className="sr-only">{count.label}</span></span>}
     </>
   );
-  return <Link href={item.href} prefetch={false} aria-current={active ? "page" : undefined} className={className} onClick={onPick}>{body}</Link>;
+  return <Link href={item.href} prefetch={false} aria-current={active ? "page" : undefined} title={item.does} className={className} onClick={onPick}>{body}</Link>;
 }
 
 /** Overview and Alerts, then the three sections of tyll.ai. Each section is a title that opens its pages; only one is open at a time, starting with the one you are in. */
@@ -231,7 +231,7 @@ function RoleSwitcher({ user }: { user: User }) {
   };
   const current = roles.some((r) => r.userId === user.id) ? user.id : "";
   return (
-    <Select label="View the demo as" hideLabel className="w-[170px] sm:w-[176px]" value={current} disabled={busy} onChange={(e) => switchTo(e.target.value)}>
+    <Select label="View the demo as" hideLabel className="w-[170px] sm:w-[196px]" value={current} disabled={busy} onChange={(e) => switchTo(e.target.value)}>
       {!current && <option value="">{ROLE_LABEL[user.role]}</option>}
       {roles.map((r) => <option key={r.userId} value={r.userId}>{r.label}</option>)}
     </Select>

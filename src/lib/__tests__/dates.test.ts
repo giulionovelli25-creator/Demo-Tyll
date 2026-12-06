@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { caseIsPastDeadline, isPastDeadline } from "../domain/deadline";
-import { DAY_COOKIE, dayIn, resolveBusinessDay } from "../util";
+import { DAY_COOKIE, dayIn, lastSaturday, resolveBusinessDay } from "../util";
 
 const today = "2026-11-19";
 
@@ -43,5 +43,14 @@ describe("the hotel's day", () => {
     // The day the server wrote into the page wins over the cookie, which another part of the server may have set earlier.
     expect(resolveBusinessDay({ shared: {}, page: "2026-11-20", cookie: `${DAY_COOKIE}=2026-11-19`, now: new Date("2026-11-20T00:05:00Z") })).toBe("2026-11-20");
     expect(resolveBusinessDay({ shared: {}, page: "garbage", cookie: `${DAY_COOKIE}=2026-11-19`, now: new Date() })).toBe("2026-11-19");
+  });
+  it("can be held on the most recent Saturday, so the presenter's story reads the same on any day", () => {
+    expect(lastSaturday("2026-12-05")).toBe("2026-12-05");
+    expect(lastSaturday("2026-12-06")).toBe("2026-12-05");
+    expect(lastSaturday("2026-12-11")).toBe("2026-12-05");
+    expect(lastSaturday("2026-12-12")).toBe("2026-12-12");
+    // 00:30 on Sunday in Lisbon is still Sunday there: the Saturday before.
+    expect(resolveBusinessDay({ pinned: "last-saturday", shared: {}, now: new Date("2026-12-06T00:30:00Z") })).toBe("2026-12-05");
+    expect(resolveBusinessDay({ pinned: "last-saturday", shared: {}, now: new Date("2026-12-15T10:00:00Z") })).toBe("2026-12-12");
   });
 });

@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { APPROVAL_POLICY, approvalSteps, quotesFor } from "@/lib/data/purchasing-rules";
+import { quotesFor } from "@/lib/data/purchasing-rules";
+import { approvalPolicyFor, approvalStepsAt } from "@/lib/server/approval-policy";
 import { guard, json, sameOrigin } from "@/lib/server/guard";
 import { actOnRequest, budgetFor, canSee, demoApproveNext, requestTotal, requestsFor } from "@/lib/server/purchasing";
 import { publicDemo } from "@/lib/server/auth";
@@ -26,8 +27,8 @@ export async function GET(req: NextRequest, { params }: Params) {
   return json({
     request: r,
     total,
-    steps: approvalSteps(r.propertyId, total),
-    policy: APPROVAL_POLICY[r.propertyId],
+    steps: approvalStepsAt(r.propertyId, total),
+    policy: approvalPolicyFor(r.propertyId),
     budget: budgetFor(r),
     demoShortcut: publicDemo(),
     quotes: Object.fromEntries(r.lines.map((l) => [l.ingredientId, quotesFor(l.ingredientId, r.propertyId, DEMO_TODAY)])),

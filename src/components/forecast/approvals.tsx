@@ -1,6 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowLeft, Check } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowLeft, Check } from "lucide-react";
+import { useSuppliers } from "@/lib/procurement-hooks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Button, EmptyState, Field, Note, Panel, TableWrap, Td, Th, TextArea, cn, rowClass, textLink, toast } from "@/components/ui";
 import { ingredientById, outletById, propertyById } from "@/lib/data/catalog";
@@ -167,6 +168,14 @@ const KINDS = [["purchase_orders", "Approved purchase orders"], ["receipts", "Go
 function ExportLinks({ propertyId }: { propertyId: string }) {
   return (
     <Section id="orders.export" title="Procurement export" summary="For the group's procurement or accounting system.">
+      <ExportList propertyId={propertyId} />
+    </Section>
+  );
+}
+
+/** The export files, each as CSV, JSON and its field list. Also on Connections. */
+export function ExportList({ propertyId }: { propertyId: string }) {
+  return (
       <ul className="divide-y divide-hair text-table">
         {KINDS.map(([k, label]) => (
           <li key={k} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -179,7 +188,6 @@ function ExportLinks({ propertyId }: { propertyId: string }) {
           </li>
         ))}
       </ul>
-    </Section>
   );
 }
 
@@ -397,6 +405,8 @@ function RequestView({ id, base }: { id: string; base: string }) {
   const { user } = useView();
   const router = useRouter();
   const { data, error } = useRequest(id);
+  // The catalogue's last invoiced prices, so a line whose supplier last invoiced above the agreed price is flagged before sending.
+  const catalogue = useSuppliers(data?.request.supplierId ? data.request.propertyId : null).data?.catalogue;
   const mutate = useMutate();
   const [edits, setEdits] = useState<Record<string, { qty?: number; supplierId?: string; reason?: string }>>({});
   const [comment, setComment] = useState("");
@@ -486,8 +496,8 @@ function RequestView({ id, base }: { id: string; base: string }) {
         )}
         {r.auto && (
           <div className="mb-5 rounded-2xl border border-line bg-cloud px-5 py-4">
-            <p className="text-sm font-medium text-ink">{r.auto.decision === "sent" ? `Ordered automatically at ${r.auto.runAt.slice(11, 16)} and sent without waiting` : `Created automatically at ${r.auto.runAt.slice(11, 16)}, waiting for approval`}</p>
-            <p className="mt-1 text-sm text-graphite">{r.auto.decision === "sent" ? "Why it went straight to the supplier: " : "Why it waits: "}{r.auto.why} The quantities are the prediction&rsquo;s, with the reasoning on Predictions. In this demo nothing is sent to a supplier.</p>
+            <p className="text-sm font-medium text-ink">{r.auto.decision === "sent" ? `Ordered automatically at ${r.auto.runAt.slice(11, 16)} and sent without waiting` : ["purchasing", "accounting", "fnb", "manager"].includes(r.status) ? `Created automatically at ${r.auto.runAt.slice(11, 16)}, waiting for approval` : `Created automatically at ${r.auto.runAt.slice(11, 16)}, held for approval`}</p>
+            <p className="mt-1 text-sm text-graphite">{r.auto.decision === "sent" ? "Why it went straight to the supplier: " : ["purchasing", "accounting", "fnb", "manager"].includes(r.status) ? "Why it waits: " : "Why it was held: "}{r.auto.why} The quantities are the prediction&rsquo;s, with the reasoning on Predictions. In this demo nothing is sent to a supplier.</p>
           </div>
         )}
         <Progress d={data} />
@@ -531,7 +541,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
                     <Td align="right">
                       {editableBy ? (
                         <span className="inline-flex flex-col items-end gap-1">
-                          <span className="flex items-center gap-1.5"><input aria-label={`Quantity of ${ingredientById[g].name}`} type="number" min={0} step="any" value={qty} onChange={(e) => setEdits({ ...edits, [g]: { ...edits[g], qty: Math.max(0, Number(e.target.value)) } })} className="num h-9 w-24 rounded-xl border border-line px-2 text-end hover:border-fog" /><span className="w-8 text-start text-xs text-steel">{unitOf(g)}</span></span>
+                          <span className="flex items-center gap-1.5"><input aria-label={`Quantity of ${ingredientById[g].name}`} type="number" min={0} step="any" value={qty} onChange={(e) => setEdits({ ...edits, [g]: { ...edits[g], qty: Math.max(0, Number(e.target.value)) } })} className="num h-9 w-24 rounded-xl border border-line px-2 text-end hover:border-fog" /><span className="w-8 text-start text-xs text-steel">{unitLabel(unitOf(g))}</span></span>
                           {editableBy === "purchasing" && changed && <input aria-label={`Reason for changing ${ingredientById[g].name}`} placeholder="Reason for the change" value={edits[g]?.reason ?? ""} onChange={(e) => setEdits({ ...edits, [g]: { ...edits[g], reason: e.target.value } })} className="h-8 w-48 rounded-lg border border-warn/40 px-2 text-xs" />}
                         </span>
                       ) : <span className="num">{fmtQty(l.qty, ingredientById[g].unit)}</span>}
@@ -544,7 +554,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
                         </select>
                       ) : <span className="text-graphite">{supplierName(sup)}</span>}
                     </Td>
-                    {showMoney && <Td align="right" className="num">{money(priceOf(g, sup, l.unitPrice))}</Td>}
+                    {showMoney && <Td align="right" className="num">{money(priceOf(g, sup, l.unitPrice))}{(() => { const c = catalogue?.find((x) => x.supplierId === sup && x.ingredientId === g); return c?.aboveAgreed && c.lastPrice !== null && !["approved", "closed", "rejected"].includes(r.status) ? <span className="mt-0.5 flex items-start justify-end gap-1 text-xs text-warn"><AlertTriangle size={12} className="mt-px shrink-0" aria-hidden />Last invoiced {money(c.lastPrice)}, above the agreed price</span> : null; })()}</Td>}
                     {showMoney && <Td align="right" className="num text-ink">{money(qty * priceOf(g, sup, l.unitPrice))}</Td>}
                   </tr>
                 );
