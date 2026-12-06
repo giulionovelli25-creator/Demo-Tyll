@@ -8,7 +8,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { create } from "zustand";
 import { MODULE_ICON, OUTLET_TONE } from "@/components/theme";
 import { moduleOfPath } from "@/lib/domain/access";
-import { activeItem, exactItem } from "@/lib/nav";
+import { activeItem, exactItem, sectionOf } from "@/lib/nav";
 
 export const cn = clsx;
 
@@ -104,15 +104,18 @@ function usePageItem() {
   const pathname = usePathname() ?? "/";
   const tab = useSearchParams()?.get("tab") ?? null;
   const own = exactItem(pathname, tab);
-  return { icon: (own ?? activeItem(pathname, tab))?.icon ?? MODULE_ICON[moduleOfPath(pathname)], does: own?.does };
+  return { icon: (own ?? activeItem(pathname, tab))?.icon ?? MODULE_ICON[moduleOfPath(pathname)], does: own?.does, section: sectionOf(pathname, tab)?.title };
 }
 
 export function PageHeader({ title, lead, children, crumbs }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode }) {
-  const { icon, does } = usePageItem();
+  const { icon, does, section } = usePageItem();
   return (
-    <header data-tour="page" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-1">
+    // The header sits on a soft wash of the section's colour, fading to white, so each area is known at a glance
+    // (Stock and waste teal, Purchasing blue, Revenue violet; Overview and Settings their own quiet shade).
+    <header data-tour="page" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-panel bg-[linear-gradient(105deg,var(--color-accent-soft)_0%,color-mix(in_srgb,var(--color-accent-soft)_45%,transparent)_45%,transparent_85%)] px-4 py-5 sm:px-6">
       <div className="min-w-0 max-w-[76ch] flex-1 basis-[280px]">
         {crumbs && <div className="mb-2">{crumbs}</div>}
+        {section && <p className="mb-2 text-[13px] font-medium text-accent-ink">{section}</p>}
         <div className="flex items-center gap-3">
           {/* The section's colour, solid: the one place on a page where it is strong, so each area is known at a glance. */}
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-ink text-paper shadow-panel">{createElement(icon, { size: 19, "aria-hidden": true })}</span>

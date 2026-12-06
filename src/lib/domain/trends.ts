@@ -98,6 +98,20 @@ export const HOURLY_RATE = 30;
 /** Ordering to the forecast instead of to par: a small share of purchases not bought. An estimate. */
 export const OVER_ORDERING_SHARE = 0.006;
 
+/**
+ * The same estimate for a visitor's own hotel, from figures they type in: monthly food and beverage purchases, team
+ * hours a week and an hourly cost. Losses stopped follow this demo hotel's rate (saved in 30 days against purchases in
+ * 30 days); over-ordering and hours use the same assumptions as below. Every part is an estimate and says so on screen.
+ */
+export function valueForHotel({ purchasesMonth, savedShare, hoursWeek, rate }: { purchasesMonth: number; savedShare: number; hoursWeek: number; rate: number }) {
+  const ok = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+  const p = ok(purchasesMonth);
+  const stopped = Math.round((p * ok(savedShare) * 12) / 100) * 100;
+  const ordering = Math.round((p * OVER_ORDERING_SHARE * 12) / 100) * 100;
+  const hours = Math.round((ok(hoursWeek) * 52 * ok(rate)) / 100) * 100;
+  return { stopped, ordering, hours, total: stopped + ordering + hours };
+}
+
 /** What Tyll is worth in a year at the last 30 days' rate: losses stopped, less over-ordering and hours saved. */
 export function tyllValue(saved30: number, purchases30: number) {
   const stopped = yearly(saved30);

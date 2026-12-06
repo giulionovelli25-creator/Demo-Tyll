@@ -3,7 +3,7 @@
 // last night (/api/integrations/sample). Nothing here is live, and nothing read here changes a figure in the demo.
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Section } from "@/components/disclosure";
 import { Badge, Note, PageHeader, Panel, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink } from "@/components/ui";
 import { outletLabel } from "@/lib/data/catalog";
@@ -12,7 +12,7 @@ import { ROOM_STATUS_LABEL } from "@/lib/domain/room-charges";
 import { useApi, useUser } from "@/lib/hooks";
 import { useMenu } from "@/components/stock/menu-sync";
 import { ExportList } from "@/components/forecast/approvals";
-import { SIMPHONY_FIELDS, SIMPHONY_ITEMS } from "@/lib/server/integrations/simphony-mapping";
+import { SAMPLE_CHECK_JSON, SAMPLE_CHECK_READ, SIMPHONY_FIELDS, SIMPHONY_ITEMS } from "@/lib/server/integrations/simphony-mapping";
 import { SIMPHONY_READS } from "@/lib/server/integrations/simphony";
 import type { AdapterSampleView, SampleCharge } from "@/lib/server/integrations/sample";
 import { fmtDate, fmtMoney, fmtNum, fmtPct, fmtTime } from "@/lib/util";
@@ -86,6 +86,8 @@ export default function AdaptersPage() {
       {header}
 
       <SimphonyPanel />
+
+      <div id="connect" className="scroll-mt-20"><SimphonyReadiness /></div>
 
       <SimphonyMapping />
 
@@ -260,6 +262,51 @@ function FieldTable({ title, rows }: { title: string; rows: [string, string][] }
         </table>
       </TableWrap>
     </div>
+  );
+}
+
+/** The question every hotel asks first: one recorded check as Simphony sends it beside what Tyll reads, then what
+ * connecting a hotel's own Simphony takes. Honest about the demo: recorded responses, no Oracle account connected. */
+function SimphonyReadiness() {
+  // The full story tour opens this page at #connect; the page draws after its data loads, so scroll once it is here.
+  useEffect(() => { if (window.location.hash === "#connect") document.getElementById("connect")?.scrollIntoView({ block: "start" }); }, []);
+  return (
+    <Panel title="Connecting your Simphony" description="One guest check as Simphony sends it, and what Tyll reads from it. This is a recorded response; no Oracle account is connected.">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="mb-2 text-[13px] font-medium text-ink">As Simphony sends it</h3>
+          <pre translate="no" dir="ltr" className="max-h-[360px] overflow-auto rounded-[var(--radius-control)] border border-line bg-cloud px-4 py-3 font-mono text-[12px] leading-relaxed text-graphite">{SAMPLE_CHECK_JSON}</pre>
+        </div>
+        <div className="min-w-0">
+          <h3 className="mb-2 text-[13px] font-medium text-ink">What Tyll reads</h3>
+          <ol className="divide-y divide-hair rounded-[var(--radius-control)] border border-line">
+            {SAMPLE_CHECK_READ.map((r) => (
+              <li key={r.simphony} className="px-4 py-2.5 text-[13px]">
+                <span translate="no" dir="ltr" className="block font-mono text-[12px] text-steel">{r.simphony}</span>
+                <span className="mt-0.5 block text-ink">{r.tyll}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <div className="mt-5 border-t border-hair pt-4">
+        <h3 className="text-[13px] font-medium text-ink">To connect a hotel&apos;s own Simphony</h3>
+        <ol className="mt-2 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { t: "Access", d: "The hotel asks its Oracle partner for a sandbox or API account for its Simphony location." },
+            { t: "Mapping", d: "Revenue centres to outlets, menu item numbers to dishes, staff numbers and the room charge tender, set up together and checked on this page." },
+            { t: "Side by side", d: "Tyll reads recorded days and its daily sales are compared with Simphony's own report, until they match." },
+            { t: "Live", d: "The menu syncs each morning at 06:00 and sales through the day. Field names are confirmed against the sandbox first." },
+          ].map((s, i) => (
+            <li key={s.t} className="rounded-[var(--radius-control)] bg-accent-soft/60 px-4 py-3">
+              <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-accent-ink text-[12px] font-medium text-paper" aria-hidden>{i + 1}</span>
+              <span className="mt-2 block font-medium text-ink">{s.t}</span>
+              <span className="mt-0.5 block text-[13px] text-graphite">{s.d}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Panel>
   );
 }
 

@@ -35,7 +35,7 @@ import { ScanButton } from "./scan-action";
 import { CountRoute } from "@/components/stock/take-count";
 import { Login } from "./login";
 import { Welcome } from "./welcome";
-import { GuidedPath, WhatsNew, startGuidedPath } from "./early-access";
+import { GuidedPath, WhatsNew, startGuidedPath, startStoryTour } from "./early-access";
 import { NotificationBell } from "./notifications";
 import { DemoGuide, DemoPicker } from "./demo-guide";
 import { TakeTourButton, TourOffer, Walkthrough } from "./walkthrough";
@@ -92,12 +92,13 @@ function NavLink({ item, active, count, compact, onPick }: { item: NavItem; acti
   const className = cn(
     "relative flex items-center rounded-[var(--radius-control)] text-nav-quiet transition-colors duration-150 ease-tyll hover:bg-nav-hover hover:text-nav-ink",
     compact ? "flex-col gap-1 px-1 py-2 text-center text-xs leading-tight" : "min-h-9 gap-3 px-3 py-1.5 text-[13.5px]",
-    active && "bg-nav-active font-medium text-nav-ink shadow-panel hover:bg-nav-active",
+    // The page you are on, in its section's colour.
+    active && "bg-accent-soft font-medium text-accent-ink hover:bg-accent-soft hover:text-accent-ink",
   );
   const body = (
     <>
-      {active && <span aria-hidden className={cn("absolute rounded-full bg-accent", compact ? "inset-x-3 top-0 h-[3px]" : "inset-y-2 start-0 w-[3px]")} />}
-      <Icon size={17} className={cn("shrink-0", active ? "text-accent" : "text-accent-ink")} aria-hidden />
+      {active && <span aria-hidden className={cn("absolute rounded-full bg-accent-ink", compact ? "inset-x-3 top-0 h-[3px]" : "inset-y-2 start-0 w-[3px]")} />}
+      <Icon size={17} className="shrink-0 text-accent-ink" aria-hidden />
       <span className={cn("min-w-0", compact ? "truncate" : "leading-snug")}>{compact ? item.short ?? item.label : item.label}</span>
       {count && <span className={cn("num rounded-full bg-warn-soft px-1.5 text-center text-xs font-medium leading-[18px] text-warn", compact ? "absolute end-1 top-1 min-w-[18px]" : "ms-auto min-w-[20px]")}><span aria-hidden>{count.n}</span><span className="sr-only">{count.label}</span></span>}
     </>
@@ -178,7 +179,11 @@ function FootGroup({ user, compact, onPick }: { user: User; compact?: boolean; o
           {FOOT.filter(may).filter((i) => !(publicDemo && i.id === "more")).map((i) => <li key={i.id}><NavLink item={i} active={pathname === i.href} compact={compact} onPick={onPick} /></li>)}
           <li>
             {publicDemo ? (
-              <button type="button" onClick={() => { onPick?.(); startGuidedPath(); }} className={row}><CircleHelp size={17} aria-hidden /><span>Help and tour</span></button>
+              <>
+                <button type="button" onClick={() => { onPick?.(); startGuidedPath(); }} className={row}><CircleHelp size={17} aria-hidden /><span>Help and tour</span></button>
+                {/* The whole story in meeting order, on a fresh copy of the demo (early-access.tsx, STORY_TOUR). */}
+                <button type="button" onClick={() => { onPick?.(); void startStoryTour(); }} className={row}><PlayCircle size={17} aria-hidden /><span>Full story tour</span></button>
+              </>
             ) : <TakeTourButton user={user} className={cn(row, "!rounded-[var(--radius-control)] !border-0 !text-nav-quiet")} label="Help and tour" />}
           </li>
           {canTour && <li><button type="button" data-tour="guide" onClick={() => setPicking(true)} className={row}><PlayCircle size={17} aria-hidden /><span>Guided demo</span></button></li>}

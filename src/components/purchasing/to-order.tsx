@@ -89,7 +89,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
               <ul className="md:hidden">
                 {groups.map((g) => (
                   <Fragment key={g.s}>
-                    <li className="border-t border-hair bg-cloud px-4 py-2 text-[13px]"><span className="flex justify-between"><span className="font-semibold text-ink">{g.name}</span><span className="num font-semibold text-ink">{money(groupTotal(g))}</span></span>{termsText(g) && <span className="block text-xs text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="mt-1">{money(underMin(g))} under the minimum</Badge>}</li>
+                    <li className="border-t border-hair bg-accent-soft/60 px-4 py-2 text-[13px]"><span className="flex justify-between"><span className="font-semibold text-ink">{g.name}</span><span className="num font-semibold text-ink">{money(groupTotal(g))}</span></span>{termsText(g) && <span className="block text-xs text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="mt-1">{money(underMin(g))} under the minimum</Badge>}</li>
                     {g.list.map((r) => (
                       <li key={r.ingredientId} className={cn("border-t border-hair px-4 py-3", skip[r.ingredientId] && "opacity-50")}>
                         <div className="flex items-start gap-3">
@@ -117,7 +117,7 @@ export function ToOrder({ tabs }: { tabs?: ReactNode }) {
                   <tbody>
                     {groups.map((g) => (
                       <Fragment key={g.s}>
-                        <tr className="border-t border-hair bg-cloud"><td colSpan={6} className="px-5 py-2 text-[13px] sm:px-6"><span className="font-semibold text-ink">{g.name}</span><span className="ms-2 text-steel">{g.list.length} {g.list.length === 1 ? "item" : "items"}</span>{termsText(g) && <span className="ms-3 text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="ms-2">{money(underMin(g))} under the minimum</Badge>}</td><td className="num px-5 py-2 text-end text-[13px] font-semibold text-ink sm:px-6">{money(groupTotal(g))}</td></tr>
+                        <tr className="border-t border-hair bg-accent-soft/60"><td colSpan={6} className="px-5 py-2 text-[13px] sm:px-6"><span className="font-semibold text-ink">{g.name}</span><span className="ms-2 text-steel">{g.list.length} {g.list.length === 1 ? "item" : "items"}</span>{termsText(g) && <span className="ms-3 text-steel">{termsText(g)}</span>}{underMin(g) > 0 && <Badge tone="warn" className="ms-2">{money(underMin(g))} under the minimum</Badge>}</td><td className="num px-5 py-2 text-end text-[13px] font-semibold text-ink sm:px-6">{money(groupTotal(g))}</td></tr>
                         {g.list.map((r) => (
                           <tr key={r.ingredientId} className={cn(rowClass, skip[r.ingredientId] && "opacity-50")}>
                             <Td><input type="checkbox" aria-label={`Include ${r.name}`} checked={!skip[r.ingredientId] && qtyOf(r) > 0} disabled={r.covered && !qty[r.ingredientId]} onChange={(e) => setSkip({ ...skip, [r.ingredientId]: !e.target.checked })} className="h-4 w-4 accent-[var(--color-accent)]" /></Td>

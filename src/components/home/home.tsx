@@ -9,9 +9,11 @@ import { OrderNowButton, orderable } from "@/components/stock/order-now";
 import { ChevronRight, Sunrise } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { MODULE_ICON, MODULE_TONE } from "@/components/theme";
-import { Drawer, EmptyState, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
+import { Drawer, EmptyState, Field, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
+import { useSearchParams } from "next/navigation";
+import type { Currency } from "@/lib/types";
 import { StripTrend } from "@/components/charts";
-import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
+import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, valueForHotel, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
 import { useDailyTotals, useDeliveryChecks, useUnexplained } from "@/lib/strip-data";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { outletById, propertyById } from "@/lib/data/catalog";
@@ -29,9 +31,9 @@ const TONE: Record<string, string> = { neg: "text-neg", warn: "text-warn", pos: 
 function Card({ module, title, number, tone, line, cta, href, loading, action }: { module: ModuleId; title: string; number: ReactNode; tone?: Tone; line: ReactNode; cta: string; href: string; loading?: boolean; action?: ReactNode }) {
   const Icon = MODULE_ICON[module];
   return (
-    <section aria-label={title} data-mod={MODULE_TONE[module]} className="relative flex min-w-0 items-center gap-3 rounded-panel border border-line bg-paper p-3 shadow-panel transition-shadow duration-200 ease-tyll hover:shadow-lift sm:flex-col sm:items-stretch sm:gap-0 sm:p-4">
+    <section aria-label={title} data-mod={MODULE_TONE[module]} className="relative flex min-w-0 items-center gap-3 rounded-panel border border-line border-t-[3px] border-t-accent-ink bg-paper p-3 shadow-panel transition-shadow duration-200 ease-tyll hover:shadow-lift sm:flex-col sm:items-stretch sm:gap-0 sm:p-4">
       <div className="min-w-0 flex-1">
-        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft"><Icon size={15} aria-hidden /></span>{title}</h2>
+        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-ink text-paper"><Icon size={15} aria-hidden /></span>{title}</h2>
         {loading ? (
           <div className="space-y-2 pt-2" aria-hidden><Skeleton className="h-8 w-2/3" /><Skeleton className="h-4 w-full" /></div>
         ) : (
@@ -55,6 +57,36 @@ function Card({ module, title, number, tone, line, cta, href, loading, action }:
   );
 }
 
+
+/** Tyll's value for the visitor's own hotel, from three figures they type in. Nothing is saved or sent; every part is an estimate. */
+function YourHotel({ savedShare, hoursWeek, currency }: { savedShare: number; hoursWeek: number; currency: Currency }) {
+  const [purchases, setPurchases] = useState("");
+  const [hours, setHours] = useState(String(hoursWeek));
+  const [rate, setRate] = useState(String(HOURLY_RATE));
+  const v = valueForHotel({ purchasesMonth: Number(purchases), savedShare, hoursWeek: Number(hours), rate: Number(rate) });
+  const money = (n: number) => fmtMoney(n, currency);
+  return (
+    <section aria-labelledby="your-hotel" className="rounded-panel border border-line border-t-[3px] border-t-accent-ink px-4 py-4">
+      <h3 id="your-hotel" className="font-medium text-ink">For your hotel</h3>
+      <p className="mt-1 text-xs text-graphite">Type your own figures to see the same estimate for your hotel. Nothing is saved or sent.</p>
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Field label="Food and beverage purchases a month" type="number" inputMode="decimal" min={0} step={1000} placeholder="e.g. 120000" value={purchases} onChange={(e) => setPurchases(e.target.value)} suffix={currency} />
+        <Field label="Team hours a week on these tasks" type="number" inputMode="numeric" min={0} step={1} value={hours} onChange={(e) => setHours(e.target.value)} suffix="h" />
+        <Field label="Cost of an hour" type="number" inputMode="decimal" min={0} step={1} value={rate} onChange={(e) => setRate(e.target.value)} suffix={currency} />
+      </div>
+      {Number(purchases) > 0 ? (
+        <>
+          <div className="mt-4 rounded-[var(--radius-control)] bg-accent-soft px-4 py-3"><p className="text-xs text-steel">Your hotel, a year. Estimate.</p><p className="num mt-0.5 text-[24px] font-medium text-accent-ink">{money(v.total)}</p></div>
+          <ul className="mt-2 divide-y divide-hair text-[13px]">
+            <li className="flex items-baseline justify-between gap-3 py-2"><span><span className="block text-ink">Losses stopped</span><span className="text-xs text-steel">At this demo hotel&apos;s rate: {fmtPct(savedShare, 1)} of purchases.</span></span><span className="num font-medium text-ink">{money(v.stopped)}</span></li>
+            <li className="flex items-baseline justify-between gap-3 py-2"><span><span className="block text-ink">Less over-ordering</span><span className="text-xs text-steel">{fmtPct(OVER_ORDERING_SHARE, 1)} of purchases.</span></span><span className="num font-medium text-ink">{money(v.ordering)}</span></li>
+            <li className="flex items-baseline justify-between gap-3 py-2"><span><span className="block text-ink">Hours saved</span><span className="text-xs text-steel">{Number(hours) || 0} hours a week, 52 weeks.</span></span><span className="num font-medium text-ink">{money(v.hours)}</span></li>
+          </ul>
+        </>
+      ) : <p className="mt-3 text-xs text-steel">Enter your monthly purchases to see the estimate.</p>}
+    </section>
+  );
+}
 
 /** What one row saved, in words. Pace savings are estimates and say so; a row above last month's pace says that plainly. */
 function savedLine(r: LeakRow, money: (n: number, o?: { compact?: boolean }) => string, before: string) {
@@ -137,7 +169,9 @@ export function Home() {
   const flagValue = (i: (typeof openFlags)[number]) => i.exposure * fxRate(propertyById[i.propertyId].currency, sel.currency);
   const unexplained = useUnexplained(plan?.propertyId ?? propertyId ?? "lis");
   const [brief, setBrief] = useState(false);
-  const [breakdown, setBreakdown] = useState<"lost" | "saved" | "value" | null>(null);
+  // ?open=value opens Tyll's value straight away (the last stop of the full story tour).
+  const opened = useSearchParams()?.get("open");
+  const [breakdown, setBreakdown] = useState<"lost" | "saved" | "value" | null>(opened === "value" ? "value" : null);
   // This month: every kind of loss Tyll measures, and what was saved on each. Each part links to its records.
   const ledger = useMemo(() => {
     // The last 30 days, compared with the 30 days before.
@@ -312,6 +346,8 @@ export function Home() {
       <Drawer open={breakdown === "value"} onClose={() => setBreakdown(null)} title="Tyll value this year" description="At the rate of the last 30 days. Every part is an estimate, and the assumptions are listed. Simulated data.">
         <div className="space-y-5 text-sm">
           <div className="rounded-[var(--radius-control)] bg-cloud px-4 py-3"><p className="text-xs text-steel">Total, a year</p><p className="num mt-0.5 text-[24px] font-medium text-ink">{money(value.total)}</p></div>
+          {/* The visitor's own hotel comes right under this hotel's total, so it is in view when the panel opens. */}
+          <YourHotel savedShare={purchases30 > 0 ? ledger.saved / purchases30 : 0} hoursWeek={value.hoursWeek} currency={propertyById[plan?.propertyId ?? "lis"].currency} />
           <ul className="divide-y divide-hair">
             <li className="py-2.5"><Link href="#" onClick={(e) => { e.preventDefault(); setBreakdown("saved"); }} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Losses stopped</span><span className="text-xs text-graphite">Money saved in the last 30 days, {money(ledger.saved)}, for 12 months.</span></span><span className="num shrink-0 font-medium text-pos">{money(value.stopped)}</span></Link></li>
             <li className="py-2.5"><Link href="/forecast" prefetch={false} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Less over-ordering</span><span className="text-xs text-graphite">Orders sized to the forecast instead of to par: {fmtPct(OVER_ORDERING_SHARE, 1)} of {money(purchases30)} purchases in 30 days.</span></span><span className="num shrink-0 font-medium text-ink">{money(value.ordering)}</span></Link></li>

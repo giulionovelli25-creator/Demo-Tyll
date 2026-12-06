@@ -13,6 +13,10 @@ Every page says what it does in one line under its title, and the same line show
 3. Check the stories: Orders has an **Automatic** order from Mercearia Lusa waiting; Stock takes has one waiting for approval. If either is missing: Settings, Demo data and tours (at the foot), reset purchasing and stock records.
 4. Hand over `docs/materials-control-checklist.md` at the start: what Materials Control did and where Tyll stands, line by line.
 
+## The easy way: the Full story tour
+
+Overview, **Full story** in the tour strip (or Settings and help, **Full story tour**). It resets the demo, then walks the 11 steps below in order, switching role for you; each step says what the page shows, with Next and Back. Use it to rehearse, or to present without hunting for pages.
+
 ## Open (30 seconds)
 
 "When we spoke with your franchise team, Adam asked five things we could not show then. Each one is on screen today: purchase orders raised, approved and sent from Tyll; the menu taken from Simphony; expiry tracked by batch; a stock take that shows the variance before anything changes; and it runs in a browser, nothing to install."
@@ -43,13 +47,13 @@ Ask: "How do you build tomorrow's order today, and how long does it take?"
 
 | # | Click | Show | Say |
 |---|---|---|---|
-| 11 | Settings and help, **Connections** | Simphony panel, Simphony data mapping, Finance export | Each Simphony field and what it becomes in Tyll; files for the group's accounting system. A demo connection on recorded responses. |
+| 11 | Settings and help, **Connections** | Connecting your Simphony: a recorded check beside what Tyll reads, and the four steps to connect; then the data mapping and Finance export | "Here is exactly what we read from Simphony. Give us a sandbox account and we connect it." A demo connection on recorded responses. |
 | 12 | **Settings** | Purchasing: valuation, VAT, approval limits | As the Financial Controller or GM, the approval limits can be changed here; orders follow them from their next step. |
 | 13 | Revenue and reconciliation, **Flagged transactions** | Cash against sales; a meal with no drink | Cash against cash sales per shift; bills that look wrong, flagged from the sales alone. To check, never an accusation. |
 
 ## Close
 
-Overview, **Money saved**: the panel ends with an estimate of Tyll's value this year, every assumption listed. Ask: "Which of these would you want running first at your hotel?"
+Overview, **Money saved**, then **Tyll value this year**: under **For your hotel**, type Michael's monthly food and beverage purchases and the estimate for his hotel appears, every assumption listed. Ask: "Which of these would you want running first at your hotel?"
 
 ## If asked
 

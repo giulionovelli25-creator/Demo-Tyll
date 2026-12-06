@@ -684,10 +684,20 @@
 "Accetta con nota di credito",
 "قبول مع إشعار دائن"
 ],
+"Access": [
+"Zugang",
+"Accesso",
+"الوصول"
+],
 "Accounting approves every order.": [
 "Die Buchhaltung genehmigt jede Bestellung.",
 "La contabilità approva ogni ordine.",
 "تعتمد المحاسبة كل طلب."
+],
+"Accounting checks each supplier invoice against the order and the delivery before it is paid. Seen as the Financial Controller.": [
+"Die Buchhaltung prüft jede Lieferantenrechnung gegen Bestellung und Lieferung, bevor sie bezahlt wird. Aus Sicht des Financial Controllers.",
+"La contabilità controlla ogni fattura del fornitore rispetto all'ordine e alla consegna prima di pagarla. Vista come Financial Controller.",
+"تراجع المحاسبة كل فاتورة مورّد مقابل الطلب والتسليم قبل دفعها. معروضة بصفة المراقب المالي."
 ],
 "Accounting ledger and payroll": [
 "Hauptbuch und Lohnabrechnung",
@@ -1464,6 +1474,11 @@
 "Arriva {0}",
 "يصل {0}"
 ],
+"As Simphony sends it": [
+"Wie Simphony sie sendet",
+"Come lo invia Simphony",
+"كما يرسلها Simphony"
+],
 "As ordered": [
 "Wie bestellt",
 "Come ordinato",
@@ -1689,6 +1704,11 @@
 "Al ritmo degli ultimi {0} giorni. Ogni parte è una stima e le ipotesi sono elencate. Dati simulati.",
 "بمعدل آخر {0} يومًا. كل جزء تقدير، والافتراضات مذكورة. بيانات محاكاة."
 ],
+"At this demo hotel's rate: {0} of purchases.": [
+"Im Verhältnis dieses Demo-Hotels: {0} des Einkaufs.",
+"Al tasso di questo hotel demo: {0} degli acquisti.",
+"بمعدل فندق العرض هذا: {0} من المشتريات."
+],
 "At {0}": [
 "Um {0}",
 "Alle {0}",
@@ -1743,6 +1763,11 @@
 "Automatische Bestellung von heute Morgen, zur Prüfung angehalten",
 "Ordine automatico di stamattina, in attesa di verifica",
 "طلب تلقائي من هذا الصباح، موقوف للمراجعة"
+],
+"Automatic order, approved and sent": [
+"Automatische Bestellung, freigegeben und gesendet",
+"Ordine automatico, approvato e inviato",
+"طلب تلقائي، معتمد ومُرسَل"
 ],
 "Automatic ordering": [
 "Automatische Bestellung",
@@ -2048,6 +2073,11 @@
 "Ablaufende Chargen",
 "Lotti in scadenza",
 "دفعات تنتهي صلاحيتها"
+],
+"Batches that expire first, and what to do with each: use it, move it to another outlet, or make it tonight's special.": [
+"Chargen, die zuerst ablaufen, und was mit jeder zu tun ist: verwenden, in ein anderes Outlet verlegen oder zum Tagesgericht machen.",
+"I lotti che scadono per primi e cosa fare con ciascuno: usarlo, spostarlo in un altro punto vendita o farne il piatto del giorno.",
+"الدفعات التي تنتهي أولًا، وما يجب فعله بكل منها: استخدامها، أو نقلها إلى منفذ آخر، أو جعلها طبق الليلة الخاص."
 ],
 "Bath towels": [
 "Badetücher",
@@ -4124,6 +4154,16 @@
 "Collegare un sistema reale significa scrivere un adattatore. Schermate e calcoli restano come sono.",
 "ربط نظام حقيقي يعني كتابة محوّل واحد. تبقى الشاشات والحسابات كما هي."
 ],
+"Connecting to Simphony": [
+"Anbindung an Simphony",
+"Collegamento a Simphony",
+"الربط مع Simphony"
+],
+"Connecting your Simphony": [
+"Ihr Simphony anbinden",
+"Collegare il tuo Simphony",
+"ربط نظام Simphony الخاص بك"
+],
 "Connections": [
 "Verbindungen",
 "Connessioni",
@@ -4213,6 +4253,11 @@
 "Kostenabweichungen",
 "Eccezioni di costo",
 "استثناءات التكلفة"
+],
+"Cost of an hour": [
+"Kosten einer Stunde",
+"Costo di un'ora",
+"تكلفة الساعة"
 ],
 "Cost of recorded waste per day.": [
 "Kosten des erfassten Abfalls pro Tag.",
@@ -4777,7 +4822,7 @@
 "Deliveries": [
 "Lieferungen",
 "Consegne",
-"التوصيلات"
+"التسليمات"
 ],
 "Deliveries and invoices": [
 "Lieferungen und Rechnungen",
@@ -5794,6 +5839,11 @@
 "Inserisci il PIN",
 "أدخل رقم PIN"
 ],
+"Enter your monthly purchases to see the estimate.": [
+"Geben Sie Ihren monatlichen Einkauf ein, um die Schätzung zu sehen.",
+"Inserisci i tuoi acquisti mensili per vedere la stima.",
+"أدخل مشترياتك الشهرية لترى التقدير."
+],
 "Entered": [
 "Eingegeben",
 "Inserito",
@@ -6164,6 +6214,11 @@
 "Ogni cameriere, ogni turno",
 "كل نادل، كل وردية"
 ],
+"Everything below its minimum, as one order per supplier with its delivery day, cut-off and minimum. What open orders already cover is left out, and stock that expires soon is used first.": [
+"Alles unter seinem Minimum, als eine Bestellung pro Lieferant mit Liefertag, Bestellschluss und Mindestwert. Was offene Bestellungen schon abdecken, fällt weg, und Ware, die bald abläuft, wird zuerst verbraucht.",
+"Tutto ciò che è sotto il minimo, come un ordine per fornitore con giorno di consegna, termine d'ordine e minimo. Ciò che gli ordini aperti coprono già è escluso, e le scorte in scadenza si usano per prime.",
+"كل ما هو دون حدّه الأدنى، كطلب واحد لكل مورّد مع يوم التسليم وآخر موعد للطلب والحد الأدنى. يُستبعد ما تغطيه الطلبات المفتوحة، ويُستخدم المخزون الذي ينتهي قريبًا أولًا."
+],
 "Everything below its minimum, as one purchase order per supplier, with each supplier's delivery day and minimum.": [
 "Alles unter seinem Minimum, als eine Bestellung pro Lieferant, mit Liefertag und Mindestbestellwert jedes Lieferanten.",
 "Tutto ciò che è sotto il minimo, come un ordine per fornitore, con giorno di consegna e minimo di ogni fornitore.",
@@ -6233,6 +6288,11 @@
 "Soll gegen Ist, größter Fehlbestand zuerst.",
 "Previsto rispetto a reale, ammanco maggiore per primo.",
 "المتوقع مقابل الفعلي، بدءًا بأكبر نقص."
+],
+"Expected against counted, in units and euros. Nothing changes until a manager who did not count approves it. The month-end report and cost of sales are on the same page.": [
+"Soll gegen gezählt, in Einheiten und Euro. Nichts ändert sich, bis ein Manager, der nicht gezählt hat, freigibt. Monatsabschlussbericht und Wareneinsatz stehen auf derselben Seite.",
+"Atteso contro contato, in unità e in euro. Nulla cambia finché un manager che non ha contato non approva. Il report di fine mese e il costo del venduto sono nella stessa pagina.",
+"المتوقع مقابل المعدود، بالوحدات واليورو. لا يتغيّر شيء حتى يعتمده مدير لم يشارك في العدّ. تقرير نهاية الشهر وتكلفة المبيعات في الصفحة نفسها."
 ],
 "Expected demand": [
 "Erwartete Nachfrage",
@@ -6649,6 +6709,11 @@
 "Cibo e bevande",
 "الأغذية والمشروبات"
 ],
+"Food and beverage purchases a month": [
+"Einkauf Speisen und Getränke pro Monat",
+"Acquisti food and beverage al mese",
+"مشتريات الطعام والشراب شهريًا"
+],
 "Food and drink cost": [
 "Waren- und Getränkekosten",
 "Costo di cibo e bevande",
@@ -6778,6 +6843,11 @@
 "Für Sie",
 "Per te",
 "لك"
+],
+"For your hotel": [
+"Für Ihr Hotel",
+"Per il tuo hotel",
+"لفندقك"
 ],
 "For {0} guest": [
 "Für {0} Gast",
@@ -7013,6 +7083,16 @@
 "Volle Körbe",
 "Cestelli pieni",
 "حوامل ممتلئة"
+],
+"Full story": [
+"Die ganze Geschichte",
+"La storia completa",
+"القصة كاملة"
+],
+"Full story tour": [
+"Tour: die ganze Geschichte",
+"Tour: la storia completa",
+"جولة القصة كاملة"
 ],
 "GR {0}/{1}, {2}": [
 "GR {0}/{1}, {2}",
@@ -7638,6 +7718,11 @@
 "Wie viel Bestand ist noch da?",
 "Quante scorte restano?",
 "كم تبقى من المخزون؟"
+],
+"How often each supplier is on time, on which weekdays they run late and by how much. Tyll uses it to warn the day before when an item will arrive too late.": [
+"Wie oft jeder Lieferant pünktlich ist, an welchen Wochentagen er sich verspätet und um wie viel. Tyll warnt damit am Vortag, wenn ein Artikel zu spät kommen wird.",
+"Quanto spesso ogni fornitore è puntuale, in quali giorni ritarda e di quanto. Tyll lo usa per avvisare il giorno prima quando un articolo arriverà troppo tardi.",
+"مدى التزام كل مورّد بالمواعيد، وفي أي أيام الأسبوع يتأخر ومقدار التأخر. يستخدمه Tyll للتنبيه في اليوم السابق عندما سيصل صنف متأخرًا."
 ],
 "How this is calculated": [
 "So wird das berechnet",
@@ -9589,6 +9674,11 @@
 "Elencati in Da ordinare",
 "مدرجة في للطلب"
 ],
+"Live": [
+"Live",
+"Attivo",
+"تشغيل فعلي"
+],
 "Live calls made": [
 "Live-Abrufe",
 "Chiamate reali effettuate",
@@ -10098,6 +10188,11 @@
 "Prüfung durch die Leitung:",
 "Revisione del responsabile:",
 "مراجعة المدير:"
+],
+"Mapping": [
+"Zuordnung",
+"Mappatura",
+"المطابقة"
 ],
 "Mar Azul Pescados at {0}, delivers {1} days a week, {2} days from invoice": [
 "Mar Azul Pescados zu {0}, liefert an {1} Tagen pro Woche, {2} Tage ab Rechnung",
@@ -10623,6 +10718,11 @@
 "Verlorenes und gespartes Geld, letzte {0} Tage",
 "Denaro perso e risparmiato, ultimi {0} giorni",
 "المال المفقود والموفَّر، آخر {0} يومًا"
+],
+"Money lost and saved, the three things that need a manager today, and one card per area. Two items are critical and two automatic orders wait for a check.": [
+"Verlorenes und gespartes Geld, die drei Dinge, die heute einen Manager brauchen, und eine Karte pro Bereich. Zwei Artikel sind kritisch, und zwei automatische Bestellungen warten auf eine Prüfung.",
+"Denaro perso e risparmiato, le tre cose che oggi richiedono un manager e una scheda per area. Due articoli sono critici e due ordini automatici attendono un controllo.",
+"المال المفقود والموفَّر، والأمور الثلاثة التي تحتاج إلى مدير اليوم، وبطاقة لكل قسم. صنفان في وضع حرج، وطلبان تلقائيان بانتظار المراجعة."
 ],
 "Money lost per day, last {0} days": [
 "Verlorenes Geld pro Tag, letzte {0} Tage",
@@ -12309,6 +12409,11 @@
 "Un inserimento era destinato a un altro tavolo.",
 "كان أحد الإدخالين لطاولة أخرى."
 ],
+"One guest check as Simphony sends it, and what Tyll reads from it. This is a recorded response; no Oracle account is connected.": [
+"Eine Gastrechnung, wie Simphony sie sendet, und was Tyll daraus liest. Dies ist eine aufgezeichnete Antwort; kein Oracle-Konto ist verbunden.",
+"Un conto come lo invia Simphony e ciò che Tyll ne legge. È una risposta registrata; nessun account Oracle è collegato.",
+"فاتورة ضيف واحدة كما يرسلها Simphony، وما يقرؤه Tyll منها. هذه استجابة مسجّلة؛ لا يوجد حساب Oracle متصل."
+],
 "One item is not yet matched to the menu. It stays on the bill and is listed for onboarding.": [
 "Ein Artikel ist noch keinem Menüartikel zugeordnet. Er bleibt auf der Rechnung und wird für das Onboarding aufgeführt.",
 "Un articolo non è ancora abbinato al menu. Resta sul conto ed è elencato per l'avvio.",
@@ -12723,6 +12828,11 @@
 "Bestellungen und Verlauf öffnen",
 "Apri ordini e storico",
 "افتح الطلبات والسجل"
+],
+"Open the Automatic order from Mercearia Lusa. Tyll built it at 06:00 from stock, sales and expiry, and Why it waits gives the reason it was held. Approve it; Approve as signs the next steps, in the demo only. The order goes to the supplier with its PDF, and the supplier's change comes back to accept.": [
+"Öffnen Sie die automatische Bestellung von Mercearia Lusa. Tyll hat sie um 06:00 aus Bestand, Verkäufen und Ablaufdaten erstellt, und „Warum sie wartet“ nennt den Grund, warum sie angehalten wurde. Geben Sie sie frei; „Freigeben als“ zeichnet die nächsten Schritte, nur in der Demo. Die Bestellung geht mit ihrem PDF an den Lieferanten, und seine Änderung kommt zur Annahme zurück.",
+"Apri l'ordine automatico di Mercearia Lusa. Tyll l'ha creato alle 06:00 da scorte, vendite e scadenze, e «Perché attende» spiega perché è stato trattenuto. Approvalo; «Approva come» firma i passaggi successivi, solo nella demo. L'ordine va al fornitore con il suo PDF, e la modifica del fornitore torna da accettare.",
+"افتح الطلب التلقائي من Mercearia Lusa. أنشأه Tyll في الساعة 06:00 من المخزون والمبيعات وتواريخ الانتهاء، ويوضح «لماذا ينتظر» سبب إيقافه. اعتمده؛ يوقّع «اعتماد باسم» الخطوات التالية، في العرض التجريبي فقط. يُرسل الطلب إلى المورّد مع ملف PDF، ويعود تعديل المورّد لقبوله."
 ],
 "Open the Money Back List and sort by deadline.": [
 "Rückholliste öffnen und nach Frist sortieren.",
@@ -15394,6 +15504,11 @@
 "Ricavi e riconciliazione",
 "الإيرادات والمطابقة"
 ],
+"Revenue centres to outlets, menu item numbers to dishes, staff numbers and the room charge tender, set up together and checked on this page.": [
+"Umsatzzentren zu Outlets, Artikelnummern zu Gerichten, Personalnummern und das Zahlungsmittel für Zimmerbelastung, gemeinsam eingerichtet und auf dieser Seite geprüft.",
+"Centri di ricavo ai punti vendita, numeri degli articoli ai piatti, numeri del personale e il mezzo di pagamento addebito in camera, impostati insieme e verificati in questa pagina.",
+"مراكز الإيراد إلى المنافذ، وأرقام أصناف القائمة إلى الأطباق، وأرقام الموظفين ووسيلة الدفع على حساب الغرفة، تُضبط معًا وتُراجع في هذه الصفحة."
+],
 "Revenue is counted once.": [
 "Umsatz wird einmal gezählt.",
 "I ricavi sono contati una volta.",
@@ -17509,6 +17624,11 @@
 "Mostrato nel listino di gruppo (euro). Ogni punto vendita ha il suo livello di prezzo e ogni hotel il suo livello di costo, considerati da Rendimento del menu in Panoramica. Gli altri sei articoli usano un costo standard finché le ricette non sono pronte.",
 "معروض بقائمة أسعار المجموعة (باليورو). لكل منفذ مستوى سعره ولكل فندق مستوى تكلفته، ويراعي ذلك أداء القائمة في نظرة عامة. تستخدم الأصناف الستة الأخرى تكلفة قياسية حتى تُعد وصفاتها."
 ],
+"Side by side": [
+"Parallelbetrieb",
+"In parallelo",
+"جنبًا إلى جنب"
+],
 "Side plates": [
 "Beilagenteller",
 "Piattini",
@@ -18134,6 +18254,11 @@
 "La merce ancora sullo scaffale fa parte del divario finché un conteggio non lo conferma. Un divario non mostra cosa è successo alla merce.",
 "المخزون الذي ما زال على الرف جزء من الفرق حتى يؤكده الجرد. الفرق لا يُظهر ما حدث للمخزون."
 ],
+"Stock take": [
+"Inventur",
+"Inventario",
+"الجرد"
+],
 "Stock take {0} to approve": [
 "Inventur {0} zur Freigabe",
 "Inventario {0} da approvare",
@@ -18679,6 +18804,11 @@
 "Media del team in questo turno, {0} bevande per ospite",
 "متوسط الفريق في هذه الوردية، {0} مشروب لكل ضيف"
 ],
+"Team hours a week on these tasks": [
+"Teamstunden pro Woche für diese Aufgaben",
+"Ore del team a settimana su queste attività",
+"ساعات الفريق أسبوعيًا على هذه المهام"
+],
 "Team member": [
 "Teammitglied",
 "Membro del team",
@@ -19179,6 +19309,16 @@
 "L'addetta ha registrato la camera sbagliata.",
 "سجّل المضيف الغرفة الخطأ."
 ],
+"The hotel asks its Oracle partner for a sandbox or API account for its Simphony location.": [
+"Das Hotel bittet seinen Oracle-Partner um ein Sandbox- oder API-Konto für seinen Simphony-Standort.",
+"L'hotel chiede al suo partner Oracle un account sandbox o API per la sua sede Simphony.",
+"يطلب الفندق من شريك Oracle حساب بيئة اختبار أو حساب API لموقعه في Simphony."
+],
+"The hotel today": [
+"Das Hotel heute",
+"L'hotel oggi",
+"الفندق اليوم"
+],
 "The hotel today: money lost and saved, what needs you, and each area in one card.": [
 "Das Hotel heute: verlorenes und gespartes Geld, was Sie braucht, und jeder Bereich auf einer Karte.",
 "L'hotel oggi: denaro perso e risparmiato, cosa richiede la tua attenzione e ogni area in una scheda.",
@@ -19299,6 +19439,11 @@
 "Il pasto è stato servito e mai addebitato, o il gruppo è andato via senza pagare.",
 "قُدّمت الوجبة ولم تُحتسب قط، أو غادرت المجموعة دون دفع."
 ],
+"The menu and prices come from Simphony each morning. A new dish is flagged until it has a recipe, and each dish shows what it costs to make.": [
+"Menü und Preise kommen jeden Morgen aus Simphony. Ein neues Gericht wird markiert, bis es ein Rezept hat, und jedes Gericht zeigt seine Herstellungskosten.",
+"Menu e prezzi arrivano da Simphony ogni mattina. Un piatto nuovo resta segnalato finché non ha una ricetta, e ogni piatto mostra quanto costa prepararlo.",
+"تأتي القائمة والأسعار من Simphony كل صباح. يُميَّز الطبق الجديد حتى تكون له وصفة، ويعرض كل طبق تكلفة تحضيره."
+],
 "The menu and prices from Simphony each morning, each dish's recipe and what it costs to make.": [
 "Menü und Preise jeden Morgen aus Simphony, das Rezept jedes Gerichts und was es in der Herstellung kostet.",
 "Il menu e i prezzi da Simphony ogni mattina, la ricetta di ogni piatto e quanto costa prepararlo.",
@@ -19308,6 +19453,11 @@
 "Der Kartenpreis ist {0}.",
 "Il prezzo di listino è {0}.",
 "سعر القائمة {0}."
+],
+"The menu syncs each morning at 06:00 and sales through the day. Field names are confirmed against the sandbox first.": [
+"Das Menü wird jeden Morgen um 06:00 synchronisiert, die Umsätze über den Tag. Die Feldnamen werden zuerst gegen die Sandbox bestätigt.",
+"Il menu si sincronizza ogni mattina alle 06:00 e le vendite durante il giorno. I nomi dei campi vengono prima confermati sulla sandbox.",
+"تُزامَن القائمة كل صباح في الساعة 06:00 والمبيعات على مدار اليوم. تُؤكَّد أسماء الحقول أولًا في بيئة الاختبار."
 ],
 "The minibar was not checked before the guest settled the bill.": [
 "Die Minibar wurde nicht geprüft, bevor der Gast die Rechnung bezahlte.",
@@ -19688,6 +19838,11 @@
 "Der Betrag ist das, was dem Gast berechnet wurde, eine Erstattung ist also kein zurückgewonnenes Geld.",
 "L'importo è ciò che è stato addebitato all'ospite, quindi un rimborso non è denaro recuperato.",
 "القيمة هي ما حُسب على الضيف، لذا فالاسترداد ليس مالاً مستعاداً."
+],
+"The value this year at the rate of the last 30 days, every assumption listed. Under For your hotel, type your own monthly purchases to see the estimate for your hotel.": [
+"Der Wert in diesem Jahr im Tempo der letzten 30 Tage, jede Annahme aufgeführt. Unter „Für Ihr Hotel“ geben Sie Ihren eigenen monatlichen Einkauf ein, um die Schätzung für Ihr Hotel zu sehen.",
+"Il valore di quest'anno al ritmo degli ultimi 30 giorni, con ogni ipotesi elencata. In «Per il tuo hotel» inserisci i tuoi acquisti mensili per vedere la stima per il tuo hotel.",
+"القيمة هذا العام بوتيرة آخر 30 يومًا، مع ذكر كل افتراض. تحت «لفندقك»، أدخل مشترياتك الشهرية لترى التقدير لفندقك."
 ],
 "The value was charged to the guest. Refund the guest if needed and close as a legitimate correction.": [
 "Der Betrag wurde dem Gast berechnet. Erstatten Sie ihn bei Bedarf dem Gast und schließen Sie den Fall als berechtigte Korrektur.",
@@ -20088,6 +20243,11 @@
 "Für Coaching",
 "Da seguire",
 "للتوجيه"
+],
+"To connect a hotel's own Simphony": [
+"So wird das eigene Simphony eines Hotels angebunden",
+"Per collegare il Simphony di un hotel",
+"لربط نظام Simphony الخاص بالفندق"
 ],
 "To order": [
 "Zu bestellen",
@@ -20669,6 +20829,11 @@
 "Tyll legge dai sistemi esistenti dell'hotel e non vi cambia nulla. Ecco cosa c'è dietro ogni dato della demo.",
 "يقرأ Tyll من أنظمة الفندق الحالية ولا يغير فيها شيئًا. هذا ما يقف وراء كل رقم في هذه النسخة."
 ],
+"Tyll reads recorded days and its daily sales are compared with Simphony's own report, until they match.": [
+"Tyll liest aufgezeichnete Tage, und seine Tagesumsätze werden mit dem eigenen Bericht von Simphony verglichen, bis sie übereinstimmen.",
+"Tyll legge giorni registrati e le sue vendite giornaliere vengono confrontate con il report di Simphony, finché coincidono.",
+"يقرأ Tyll أيامًا مسجّلة وتُقارن مبيعاته اليومية بتقرير Simphony نفسه، حتى تتطابق."
+],
 "Tyll reads the supplier’s reply and proposes each change; one tap applies it to the order.": [
 "Tyll liest die Antwort des Lieferanten und schlägt jede Änderung vor; ein Tippen übernimmt sie in die Bestellung.",
 "Tyll legge la risposta del fornitore e propone ogni modifica; un tocco la applica all'ordine.",
@@ -20714,6 +20879,11 @@
 "Suggerimento di Tyll. Modifica ciò che conosci meglio.",
 "اقتراح Tyll. عدّل ما تعرفه أفضل."
 ],
+"Tyll's value": [
+"Der Wert von Tyll",
+"Il valore di Tyll",
+"قيمة Tyll"
+],
 "Tyll’s own forecasting model works out every quantity: predicted use from sales history, bookings, events and hotel occupancy, plus a safe buffer of {0} days, less what you have and what is on the way. No AI chooses a quantity.": [
 "Tylls eigenes Prognosemodell berechnet jede Menge: prognostizierter Verbrauch aus Verkaufshistorie, Buchungen, Events und Hotelauslastung, plus ein Puffer von {0} Tagen, abzüglich Bestand und Unterwegs. Keine KI wählt eine Menge.",
 "Il modello di previsione di Tyll calcola ogni quantità: uso previsto da storico vendite, prenotazioni, eventi e occupazione, più una scorta di sicurezza di {0} giorni, meno quanto hai e quanto è in arrivo. Nessuna IA sceglie una quantità.",
@@ -20728,6 +20898,11 @@
 "Menge eingeben",
 "Digita la quantità",
 "اكتب الكمية"
+],
+"Type your own figures to see the same estimate for your hotel. Nothing is saved or sent.": [
+"Geben Sie Ihre eigenen Zahlen ein, um dieselbe Schätzung für Ihr Hotel zu sehen. Nichts wird gespeichert oder gesendet.",
+"Inserisci i tuoi dati per vedere la stessa stima per il tuo hotel. Nulla viene salvato o inviato.",
+"أدخل أرقامك لترى التقدير نفسه لفندقك. لا يُحفظ شيء ولا يُرسل."
 ],
 "Unapproved removals in the last {0} days that cluster under one POS login.": [
 "Nicht freigegebene Entfernungen der letzten {0} Tage, gehäuft unter einem POS-Login.",
@@ -21639,10 +21814,20 @@
 "Cosa ha letto Tyll",
 "ما قرأه Tyll"
 ],
+"What Tyll reads": [
+"Was Tyll liest",
+"Cosa legge Tyll",
+"ما يقرؤه Tyll"
+],
 "What Tyll reads from Oracle Simphony, field by field, and the files for the accounting system.": [
 "Was Tyll aus Oracle Simphony liest, Feld für Feld, und die Dateien für die Buchhaltung.",
 "Cosa legge Tyll da Oracle Simphony, campo per campo, e i file per la contabilità.",
 "ما يقرؤه Tyll من Oracle Simphony حقلًا بحقل، والملفات لنظام المحاسبة."
+],
+"What Tyll reads from Simphony, field by field, a recorded response beside what Tyll makes of it, and the steps to connect a hotel's own Simphony.": [
+"Was Tyll aus Simphony liest, Feld für Feld, eine aufgezeichnete Antwort neben dem, was Tyll daraus macht, und die Schritte, um das eigene Simphony eines Hotels anzubinden.",
+"Cosa legge Tyll da Simphony, campo per campo, una risposta registrata accanto a ciò che Tyll ne ricava, e i passaggi per collegare il Simphony di un hotel.",
+"ما يقرؤه Tyll من Simphony حقلًا بحقل، واستجابة مسجّلة بجانب ما يستخلصه Tyll منها، وخطوات ربط نظام Simphony الخاص بالفندق."
 ],
 "What a manager reads at {0} AM. In this demo it is a preview: nothing is sent.": [
 "Was eine Führungskraft um {0} Uhr liest. In dieser Demo eine Vorschau: Es wird nichts gesendet.",
@@ -21673,6 +21858,11 @@
 "Was ankam gegen Bestelltes und Berechnetes, Zeile für Zeile, und die anzufordernde Gutschrift.",
 "Cosa è arrivato rispetto a ordinato e fatturato, riga per riga, e l'accredito da chiedere.",
 "ما وصل مقابل ما طُلب وما فُوتر، سطرًا بسطر، والرصيد الدائن المطلوب."
+],
+"What arrived against what was ordered and invoiced. Stock goes up by what arrived, not by what was ordered. A short delivery invoiced in full shows here, with the credit to ask for.": [
+"Was angekommen ist, verglichen mit Bestellung und Rechnung. Der Bestand steigt um das Angekommene, nicht um das Bestellte. Eine zu kurze Lieferung, die voll berechnet wurde, erscheint hier mit der anzufordernden Gutschrift.",
+"Ciò che è arrivato rispetto a quanto ordinato e fatturato. Le scorte aumentano di ciò che è arrivato, non di ciò che è stato ordinato. Una consegna incompleta fatturata per intero appare qui, con la nota di credito da chiedere.",
+"ما وصل مقارنةً بما طُلب وما فوتر. يزيد المخزون بما وصل، لا بما طُلب. يظهر هنا التسليم الناقص المفوتر بالكامل، مع الرصيد الدائن الواجب طلبه."
 ],
 "What arrived matches the order and the invoice.": [
 "Was angekommen ist, entspricht Bestellung und Rechnung.",
@@ -22608,6 +22798,11 @@
 "Ihre Zahlen erscheinen hier, sobald Sie oben ein Outlet wählen.",
 "I tuoi dati appaiono qui dopo aver scelto un punto vendita in alto.",
 "تظهر أرقامك هنا بعد اختيار منفذ من الشريط العلوي."
+],
+"Your hotel, a year. Estimate.": [
+"Ihr Hotel, pro Jahr. Schätzung.",
+"Il tuo hotel, in un anno. Stima.",
+"فندقك، في السنة. تقدير."
 ],
 "Your own demo workspace": [
 "Ihr eigener Demo-Arbeitsbereich",
@@ -25049,6 +25244,11 @@
 "{0} ore a settimana nel team, a {1} l'ora.",
 "{0} ساعة أسبوعيًا عبر الفريق، بسعر {1} للساعة."
 ],
+"{0} hours a week, 52 weeks.": [
+"{0} Stunden pro Woche, 52 Wochen.",
+"{0} ore a settimana, 52 settimane.",
+"{0} ساعة أسبوعيًا، 52 أسبوعًا."
+],
 "{0} hours late on average": [
 "im Schnitt {0} Stunden zu spät",
 "in media {0} ore di ritardo",
@@ -25853,6 +26053,11 @@
 "{0} Zitronen sind etwa {1} Zitronen.",
 "{0} di limoni sono circa {1} limoni.",
 "{0} من الليمون يساوي نحو {1} ليمونة."
+],
+"{0} of purchases.": [
+"{0} des Einkaufs.",
+"{0} degli acquisti.",
+"{0} من المشتريات."
 ],
 "{0} of sales": [
 "{0} des Umsatzes",

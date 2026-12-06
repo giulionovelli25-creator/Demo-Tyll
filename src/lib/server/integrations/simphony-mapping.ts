@@ -3,6 +3,8 @@
 // screen shows exactly what the code does. Demo connection: recorded responses, no live account.
 import { itemById, outletById, propertyById } from "../../data/catalog";
 import menu from "./fixtures/simphony-menu.json";
+import checks from "./fixtures/simphony-guest-checks.json";
+import type { SimphonyCheck } from "./simphony";
 import { SIMPHONY_CONFIG as CFG } from "./simphony-config";
 
 export interface FieldRow { simphony: string; field: string; tyll: string; example: string }
@@ -35,3 +37,32 @@ export const SIMPHONY_ITEMS: ItemRow[] = (menu as { menuItems: { miNum: number; 
   const dish = itemById[mapped(m.miNum)];
   return { num: m.miNum, name: m.name, group: m.famGrpName, dish: dish?.name ?? null, recipe: !!dish?.recipe?.length };
 });
+
+// ---- One recorded guest check, as Simphony sends it and as Tyll reads it (Connections, "Connecting your Simphony") ----
+
+const CHECK = (checks as unknown as { guestChecks: SimphonyCheck[] }).guestChecks[0];
+const condimentName = (n: number) => (menu as { condimentGroups: { condiments: { miNum: number; name: string }[] }[] }).condimentGroups.flatMap((g) => g.condiments).find((c) => c.miNum === n)?.name;
+const itemName = (n: number) => (menu as { menuItems: { miNum: number; name: string }[] }).menuItems.find((m) => m.miNum === n)?.name;
+const outletOf = Object.entries(CFG.outlets).find(([, o]) => o.rvcNum === CHECK.rvcNum);
+
+/** The check as recorded, trimmed to the fields Tyll reads, for showing beside the reading. */
+export const SAMPLE_CHECK_JSON = JSON.stringify({
+  chkNum: CHECK.chkNum, rvcNum: CHECK.rvcNum, gstCnt: CHECK.gstCnt, empNum: CHECK.empNum,
+  detailLines: CHECK.detailLines.map((l) => ({ lineNum: l.lineNum, dspQty: l.dspQty, dspTtl: l.dspTtl, menuItem: l.menuItem, ...(l.parentLineNum ? { parentLineNum: l.parentLineNum } : {}) })),
+  tenders: CHECK.tenders,
+}, null, 2);
+
+export interface ReadRow { simphony: string; tyll: string }
+
+/** What Tyll makes of that check, line by line, with the same configuration the adapter uses. */
+export const SAMPLE_CHECK_READ: ReadRow[] = [
+  { simphony: `Check ${CHECK.chkNum}, revenue centre ${CHECK.rvcNum}`, tyll: `Bill ${outletOf ? `${outletOf[1].code}-${CHECK.chkNum}` : CHECK.chkNum} at ${outletOf ? outletById[outletOf[0]].name : "an unmapped outlet"}` },
+  { simphony: `gstCnt ${CHECK.gstCnt}, empNum ${CHECK.empNum}`, tyll: `${CHECK.gstCnt} covers, served by ${CFG.staff[String(CHECK.empNum)] ?? "an unmapped staff number"}` },
+  ...CHECK.detailLines.map((l) => {
+    const n = l.menuItem?.miNum ?? 0;
+    if (l.parentLineNum) return { simphony: `Line ${l.lineNum}: condiment ${n} on line ${l.parentLineNum}`, tyll: `${condimentName(n) ?? "Condiment"}: the recipe on line ${l.parentLineNum} changes` };
+    const dish = itemById[mapped(n)];
+    return { simphony: `Line ${l.lineNum}: item ${n}, ${l.dspQty} for ${l.dspTtl}`, tyll: dish ? `${l.dspQty} × ${dish.name}, €${l.dspTtl}, costed from its recipe` : `${itemName(n) ?? `Item ${n}`}: new, flagged until it has a recipe` };
+  }),
+  ...CHECK.tenders.map((t) => ({ simphony: `Tender ${t.tmedName}, ${t.ttl}`, tyll: CFG.roomTender.includes(t.tmedName) ? `Room charge, €${t.ttl}, checked against the room folio` : `Paid by card or cash, €${t.ttl}` })),
+];
