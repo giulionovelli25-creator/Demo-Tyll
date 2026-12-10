@@ -254,7 +254,7 @@ describe("the planted stories", () => {
       expect(e, process.env.TYLL_DEMO_DATE).toBeDefined();
       expect(e!.booking!.party).toBe(4);
       expect(d.exceptions.find((x) => x.id === c.COVERS_EXAMPLE_EXCEPTION_ID), process.env.TYLL_DEMO_DATE).toBeDefined();
-      const kept = new Set(dc.demoCases(d.exceptions, d.seedInvestigations).map((x) => x.id));
+      const kept = new Set(dc.demoCases(d.exceptions.filter((e) => e.propertyId === "lis"), d.seedInvestigations).map((x) => x.id));
       expect(kept.has(c.COVERS_STORY_EXCEPTION_ID)).toBe(true);
       expect(kept.has(c.COVERS_EXAMPLE_EXCEPTION_ID)).toBe(true);
     }
@@ -328,7 +328,7 @@ describe("the covers check", () => {
       expect(r.total.noBillTables).toBe(r.cases.length);
       expect(r.cases.map((x) => x.caseId)).toEqual(expect.arrayContaining([COVERS_STORY_EXCEPTION_ID, COVERS_EXAMPLE_EXCEPTION_ID]));
       expect(r.total.booked).toBe(r.total.billed + r.total.gap);
-      const open = demoCases(d0.exceptions, d0.seedInvestigations).filter((e) => d0.seedInvestigations[e.id]?.status !== "closed");
+      const open = demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).filter((e) => d0.seedInvestigations[e.id]?.status !== "closed");
       expect(open.length).toBeLessThanOrEqual(12);
     } finally {
       if (was === undefined) delete process.env.TYLL_PUBLIC_DEMO;

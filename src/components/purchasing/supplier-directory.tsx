@@ -2,12 +2,15 @@
 // Suppliers at this hotel: contact, order email, delivery days, cut-off, minimum order and payment terms, and each
 // supplier's catalogue with packs, barcodes and agreed prices. Purchase prices follow the invoices: the last invoiced
 // price sits beside the agreed one, and a price above it is flagged. Another hotel keeps its own suppliers and terms.
+import { homeHotel } from "@/lib/domain/access";
 import { unitChain } from "@/lib/domain/units";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Badge, Button, Drawer, EmptyState, Field, Note, PageHeader, Panel, Segmented, Select, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink, toast } from "@/components/ui";
 import { useAlertFeed } from "@/lib/alert-feed";
-import { propertyById } from "@/lib/data/catalog";
+import { ingredientById, propertyById } from "@/lib/data/catalog";
+import { Section } from "@/components/disclosure";
+import { PriceImport } from "./price-import";
 import { useView } from "@/lib/hooks";
 import { usePrices, useProcAction, useSuppliers } from "@/lib/procurement-hooks";
 import type { CatalogueView, SupplierView } from "@/lib/server/procurement";
@@ -22,22 +25,43 @@ const daysText = (d: number[]) => (d.length === 7 ? "Every day" : d.length === 6
 
 function usePid() {
   const { propertyId: feedPid } = useAlertFeed();
-  const { propertyId } = useView();
-  return feedPid ?? propertyId ?? "lis";
+  const { propertyId, user } = useView();
+  return feedPid ?? propertyId ?? homeHotel(user);
 }
 
-function SupplierEditor({ s, pid, onClose }: { s: SupplierView; pid: string; onClose: () => void }) {
+const APPROVAL_LABEL = { group: "Approved for the group", hotel: "Approved for this hotel" } as const;
+
+function SupplierEditor({ s, pid, onClose, mayEdit, mayApprove }: { s: SupplierView; pid: string; onClose: () => void; mayEdit: boolean; mayApprove: { group: boolean; hotel: boolean } }) {
   const act = useProcAction();
+  const [approval, setApproval] = useState<"group" | "hotel" | "none">(s.approval ?? "none");
+  // A group approval is the regional manager's: a hotel's general manager sees it but cannot change it.
+  const lockedByGroup = s.approval === "group" && !mayApprove.group;
   const [v, setV] = useState({ contact: s.contact, phone: s.phone, orderEmail: s.orderEmail, cutOff: s.cutOff, minOrderValue: s.minOrderValue, paymentTerms: s.paymentTerms, leadDays: s.leadDays, deliveryDays: s.deliveryDays, channel: s.channel ?? "email" });
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
-    try { await act("/api/procurement", { action: "supplier", propertyId: pid, id: s.id, ...v }); toast.done(`${s.name} saved.`); onClose(); }
+    try {
+      if (approval !== (s.approval ?? "none")) await act("/api/procurement", { action: "approve", propertyId: pid, supplierId: s.id, level: approval });
+      if (mayEdit) await act("/api/procurement", { action: "supplier", propertyId: pid, id: s.id, ...v });
+      toast.done(`${s.name} saved.`);
+      onClose();
+    }
     catch (e) { toast.error(e instanceof Error ? e.message : "The supplier could not be saved."); }
     finally { setBusy(false); }
   };
   return (
     <div className="space-y-4">
+      {mayApprove.hotel && (
+        <div>
+          <Select label="Approved supplier" value={approval} disabled={lockedByGroup} onChange={(e) => setApproval(e.target.value as typeof approval)}>
+            <option value="none">Not approved</option>
+            <option value="hotel">Approved for this hotel</option>
+            {(mayApprove.group || s.approval === "group") && <option value="group">Approved for the group</option>}
+          </Select>
+          {lockedByGroup && <p className="mt-1 text-xs text-steel">Approved for the whole group by the regional manager.</p>}
+        </div>
+      )}
+      {mayEdit && <>
       <Field label="Contact" value={v.contact} onChange={(e) => setV({ ...v, contact: e.target.value })} />
       <Field label="Phone" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />
       <Field label="Order email" type="email" value={v.orderEmail} onChange={(e) => setV({ ...v, orderEmail: e.target.value })} hint="Purchase orders are sent here as a PDF." />
@@ -60,9 +84,33 @@ function SupplierEditor({ s, pid, onClose }: { s: SupplierView; pid: string; onC
       </div>
       <Field label="Minimum order value" type="number" min="0" value={v.minOrderValue} onChange={(e) => setV({ ...v, minOrderValue: Number(e.target.value) })} suffix={propertyById[pid].currency} />
       <Field label="Payment terms" value={v.paymentTerms} onChange={(e) => setV({ ...v, paymentTerms: e.target.value })} />
+      </>}
       <Button variant="primary" className="w-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save supplier"}</Button>
       <Note>These terms apply at {propertyById[pid].name} only. Another hotel in the group keeps its own terms, or its own supplier, for the same items.</Note>
     </div>
+  );
+}
+
+/** Open price rises above the hotel's threshold, with the button that marks one checked. */
+function PriceAlerts({ pid, data }: { pid: string; data: NonNullable<ReturnType<typeof useSuppliers>["data"]> }) {
+  const act = useProcAction();
+  const [busy, setBusy] = useState(false);
+  const name = (id: string) => data.suppliers.find((s) => s.id === id)?.name ?? id;
+  const check = async (id: string) => {
+    setBusy(true);
+    try { await act("/api/procurement", { action: "price_alert", propertyId: pid, id }); toast.done("Price checked. It applies from its start date."); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "The alert could not be closed."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <ul className="space-y-2">
+      {data.alerts.map((a) => (
+        <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warn/25 bg-warn-soft px-5 py-3 text-[13px] text-ink">
+          <span>{`${ingredientById[a.ingredientId].name} from ${name(a.supplierId)}: ${fmtMoney(a.was, a.currency, { decimals: true })} to ${fmtMoney(a.now, a.currency, { decimals: true })} from ${fmtDate(a.from)}, up ${fmtPct(a.rise, 1)}. Above the ${fmtPct(data.threshold, 0)} price rise alert.`}</span>
+          {data.mayImport && <Button size="sm" disabled={busy} onClick={() => check(a.id)}>Price checked</Button>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -110,7 +158,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
   const [onlyAbove, setOnlyAbove] = useState(false);
   const [allLines, setAllLines] = useState(false);
   // Lines invoiced above the agreed price come first; a long catalogue starts with the top lines.
-  const catalogue = useMemo(() => (data?.catalogue ?? []).filter((c) => (sup === "all" || c.supplierId === sup) && (!onlyAbove || c.aboveAgreed) && (!q.trim() || `${c.name} ${c.code} ${c.barcode}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => Number(b.aboveAgreed) - Number(a.aboveAgreed)), [data, sup, q, onlyAbove]);
+  const catalogue = useMemo(() => (data?.catalogue ?? []).filter((c) => (sup === "all" || c.supplierId === sup) && (!onlyAbove || c.aboveAgreed) && (!q.trim() || `${c.name} ${c.code} ${c.barcode}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => Number(!!b.next?.alert) - Number(!!a.next?.alert) || Number(b.aboveAgreed) - Number(a.aboveAgreed)), [data, sup, q, onlyAbove]);
   const filtered = sup !== "all" || onlyAbove || !!q.trim();
   const suppliers = data?.suppliers ?? [];
   const above = (data?.catalogue ?? []).filter((c) => c.aboveAgreed);
@@ -134,14 +182,14 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                   <tbody>
                     {suppliers.map((s) => (
                       <tr key={s.id} className={rowClass}>
-                        <Td><span className="font-medium text-ink">{s.name}</span><span className="block text-xs text-steel">{s.contact}, {s.phone}</span><span className="block text-xs text-steel">{s.orderEmail}</span><span className="block text-xs text-steel">{ORDERS_BY[s.channel ?? "email"]}</span></Td>
+                        <Td><span className="font-medium text-ink">{s.name}</span>{s.approval && <Badge tone="pos" className="ms-2">{APPROVAL_LABEL[s.approval]}</Badge>}{s.currency && <span className="block text-xs text-steel">{`Bills in ${s.currency}`}</span>}<span className="block text-xs text-steel">{s.contact}, {s.phone}</span><span className="block text-xs text-steel">{s.orderEmail}</span><span className="block text-xs text-steel">{ORDERS_BY[s.channel ?? "email"]}</span></Td>
                         <Td>{daysText(s.deliveryDays)}<span className="block text-xs text-steel">{s.leadDays} {s.leadDays === 1 ? "day" : "days"} lead time</span></Td>
                         <Td className="num">{s.cutOff}</Td>
                         <Td align="right">{money(s.minOrderValue)}</Td>
                         <Td className="text-graphite">{s.paymentTerms}</Td>
                         <Td align="right">{s.spend30 ? money(s.spend30) : <span className="text-steel">None</span>}</Td>
                         <Td align="right">{s.items}{s.aboveAgreed > 0 && <Badge tone="warn" className="ms-2">{s.aboveAgreed} above agreed</Badge>}</Td>
-                        <Td>{data.mayEdit && <button type="button" className={textLink} onClick={() => setEditing(s)}>Edit</button>}</Td>
+                        <Td>{(data.mayEdit || data.mayApprove.hotel) && <button type="button" className={textLink} onClick={() => setEditing(s)}>Edit</button>}</Td>
                       </tr>
                     ))}
                   </tbody>
@@ -149,6 +197,8 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
               </TableWrap>
             </Panel>
           ) : (
+            <>
+            {data.alerts.length > 0 && <PriceAlerts pid={pid} data={data} />}
             <Panel flush>
               <div className="flex flex-wrap items-center gap-2 p-4 sm:px-6">
                 <select aria-label="Supplier" value={sup} onChange={(e) => setSup(e.target.value)} className="h-10 rounded-full border border-line bg-paper px-3 text-sm text-ink"><option value="all">Every supplier</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
@@ -169,7 +219,11 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                             <Td><span className="text-ink">{c.name}</span><span className="num block text-xs text-steel">{c.code} · {c.barcode}</span></Td>
                             <Td>{suppliers.find((s) => s.id === c.supplierId)?.name ?? c.supplierId}{c.preferred ? <Badge className="ms-2">Preferred</Badge> : null}</Td>
                             <Td className="text-graphite">{c.packLabel}{c.packLabel.includes("×") && <span className="block text-xs text-steel">{unitChain(c.ingredientId, { size: c.packSize, label: c.packLabel }).bought}</span>}</Td>
-                            <Td align="right">{money(c.agreedPrice, true)}<span className="block text-xs text-steel">per {c.unit === "units" ? "unit" : c.unit}</span></Td>
+                            <Td align="right">
+                              {c.contract && c.contract.currency !== data.currency ? <>{fmtMoney(c.contract.price, c.contract.currency, { decimals: true })}<span className="block text-xs text-steel">{money(c.agreedPrice, true)} per {c.unit === "units" ? "unit" : c.unit}</span></> : <>{money(c.agreedPrice, true)}<span className="block text-xs text-steel">per {c.unit === "units" ? "unit" : c.unit}</span></>}
+                              {c.contract && <span className="block text-xs text-steel">{`Contract to ${fmtDate(c.contract.to, true)}`}</span>}
+                              {c.next && <span className={cn("block text-xs", c.next.alert ? "font-medium text-warn" : "text-steel")}>{`From ${fmtDate(c.next.from, true)}: ${fmtMoney(c.next.price, c.next.currency, { decimals: true })}, ${c.next.rise >= 0 ? "up" : "down"} ${fmtPct(Math.abs(c.next.rise), 1)}`}</span>}
+                            </Td>
                             <Td align="right">{c.lastPrice === null ? <span className="text-steel">No invoice</span> : <><span className={c.aboveAgreed ? "font-semibold text-ink" : "text-ink"}>{money(c.lastPrice, true)}</span>{c.aboveAgreed && <Badge tone="warn" className="ms-2">Above agreed</Badge>}</>}{c.lastDate && <span className="block text-xs text-steel">{fmtDate(c.lastDate, true)}</span>}</Td>
                             <Td align="right">{fmtPct(c.vatRate, 0)}</Td>
                             <Td><button type="button" className={textLink} onClick={() => setPriced(c)}>Prices</button></Td>
@@ -181,13 +235,19 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                 </TableWrap>
               )}
               {!filtered && catalogue.length > LINES && <div className="border-t border-hair px-5 py-3 sm:px-6"><button type="button" onClick={() => setAllLines((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allLines ? "Show less" : `Show all ${catalogue.length}`}</button></div>}
-              <Note className="px-6 py-4">Agreed prices, before VAT.</Note>
+              <Note className="px-6 py-4">Agreed prices, before VAT. A price under contract follows the contract in force that day.</Note>
             </Panel>
+            {data.mayImport && (
+              <Section id="catalogue.import" title="Import a price list" summary="Excel or CSV from a supplier. Every row is checked before anything is saved.">
+                <PriceImport pid={pid} suppliers={suppliers} />
+              </Section>
+            )}
+            </>
           )}
         </>
       )}
       <Drawer open={!!editing} onClose={() => setEditing(null)} title={editing ? editing.name : ""} description="Terms at this hotel.">
-        {editing && <SupplierEditor key={editing.id} s={editing} pid={pid} onClose={() => setEditing(null)} />}
+        {editing && data && <SupplierEditor key={editing.id} s={editing} pid={pid} onClose={() => setEditing(null)} mayEdit={data.mayEdit} mayApprove={data.mayApprove} />}
       </Drawer>
       <Drawer open={!!priced} onClose={() => setPriced(null)} title={priced ? `${priced.name}, ${suppliers.find((s) => s.id === priced.supplierId)?.name ?? ""}` : ""} description="Agreed price and every invoiced price.">
         {priced && <PriceHistory key={`${priced.supplierId}|${priced.ingredientId}`} pid={pid} line={priced} onClose={() => setPriced(null)} />}

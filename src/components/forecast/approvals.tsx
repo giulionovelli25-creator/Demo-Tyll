@@ -563,13 +563,14 @@ function RequestView({ id, base }: { id: string; base: string }) {
           </table>
         </TableWrap>
         {showMoney && (() => {
-          const t = orderTotals(r.lines.map((l) => ({ qty: lineQty(l.ingredientId, l.qty), unitPrice: priceOf(l.ingredientId, lineSupplier(l.ingredientId, l.supplierId), l.unitPrice), vatRate: l.vatRate })));
+          const t = orderTotals(r.lines.map((l) => ({ qty: lineQty(l.ingredientId, l.qty), unitPrice: priceOf(l.ingredientId, lineSupplier(l.ingredientId, l.supplierId), l.unitPrice), vatRate: l.vatRate })), data.currency);
           const withVat = r.lines.some((l) => l.vatRate !== undefined);
           return (
             <dl className="ms-auto max-w-sm space-y-1 px-6 py-4 text-sm">
               <div className="flex justify-between gap-6"><dt className="text-graphite">{withVat ? "Net" : "Expected total"}</dt><dd className="num text-ink">{money(t.net)}</dd></div>
               {withVat && t.rates.map((v) => <div key={v.rate} className="flex justify-between gap-6"><dt className="text-graphite">VAT {Math.round(v.rate * 100)}% on {money(v.net)}</dt><dd className="num text-ink">{money(v.vat)}</dd></div>)}
               {withVat && <div className="flex justify-between gap-6 border-t border-hair pt-1.5"><dt className="font-medium text-ink">Total ({data.currency})</dt><dd className="num text-[20px] text-ink">{money(t.gross)}</dd></div>}
+              {r.billing && <p className="pt-1.5 text-xs text-steel">{`Billed by the supplier in ${r.billing.currency}: ${fmtMoney(t.net / Number(r.billing.rate), r.billing.currency)} net. Converted at 1 ${r.billing.currency} = ${r.billing.rate} ${data.currency}, the rate set by finance on ${fmtDate(r.billing.rateDate)}.`}</p>}
             </dl>
           );
         })()}

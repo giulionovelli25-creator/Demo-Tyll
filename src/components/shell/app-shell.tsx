@@ -10,7 +10,10 @@ import { BrandLoader, TyllLogo, TyllMark } from "@/components/brand";
 import { Badge, Button, Drawer, EmptyState, Field, Segmented, Select, Toaster, cn, report, toast } from "@/components/ui";
 import { useRemembered } from "@/components/disclosure";
 import { ALL_ITEMS, FOOT, PINNED, SECTIONS, activeItem, moduleOfItem, sectionOf, type NavItem } from "@/lib/nav";
-import { ROLE_LABEL, outletById, propertyById } from "@/lib/data/catalog";
+import { GROUP_NAME, ROLE_LABEL, orgNow, outletById, propertyById, userById } from "@/lib/data/catalog";
+
+// In the browser, names that differ by hotel group (a group's own suppliers) follow the signed-in person's group.
+if (typeof window !== "undefined") orgNow.current = () => { const id = useDemo.getState().userId; return (id && userById[id]?.orgId) || null; };
 import { clearDataset, getDataset, hasDataset, hydrateDataset } from "@/lib/data/dataset";
 import { api, goToLogin, lockLocally, reloadTo, useSession } from "@/lib/api";
 import { MODULE_TONE, OUTLET_TONE } from "@/components/theme";
@@ -237,10 +240,13 @@ function RoleSwitcher({ user }: { user: User }) {
     }
   };
   const current = roles.some((r) => r.userId === user.id) ? user.id : "";
+  // Roles of the demo's own hotel first, then those of the separate demo group under its own heading.
+  const groups = [...new Set(roles.map((r) => r.group ?? ""))];
+  const option = (r: { userId: string; label: string }) => <option key={r.userId} value={r.userId}>{r.label}</option>;
   return (
     <Select label="View the demo as" hideLabel className="w-[170px] sm:w-[196px]" value={current} disabled={busy} onChange={(e) => switchTo(e.target.value)}>
       {!current && <option value="">{ROLE_LABEL[user.role]}</option>}
-      {roles.map((r) => <option key={r.userId} value={r.userId}>{r.label}</option>)}
+      {groups.length === 1 ? roles.map(option) : groups.map((g) => <optgroup key={g} label={g || GROUP_NAME}>{roles.filter((r) => (r.group ?? "") === g).map(option)}</optgroup>)}
     </Select>
   );
 }
@@ -253,7 +259,7 @@ interface SessionInfo {
   pinUnlocked: boolean;
   pinExpiresAt: number | null;
   demoPin?: string;
-  publicDemo?: { userId: string; label: string }[] | null;
+  publicDemo?: { userId: string; label: string; group?: string }[] | null;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {

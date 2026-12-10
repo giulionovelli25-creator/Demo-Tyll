@@ -2,6 +2,7 @@
 // or reaches another group's data: the server picks the record files from the signed-in person's group (see
 // `lib/server/tenant.ts`), and access rules never offer a hotel of another group. SECURITY.md explains the design.
 import { GROUP_NAME, PROPERTIES, userById } from "../data/catalog";
+import { DEMO_GROUP, DEMO_GROUP_NAME, DEMO_REGIONS } from "../data/demo-group";
 import type { Property, User } from "../types";
 
 /** Group > Region (optional) > Hotel > Outlet. A hotel names its region (`Property.regionId`); an outlet names its hotel. */
@@ -20,9 +21,9 @@ export interface Region {
 /** The demo's own group. Hotels and people without a group id belong to it, so existing records need no change. */
 export const DEFAULT_ORG = "lumiere";
 
-export const ORGS: Org[] = [{ id: DEFAULT_ORG, name: GROUP_NAME }];
+export const ORGS: Org[] = [{ id: DEFAULT_ORG, name: GROUP_NAME }, { id: DEMO_GROUP, name: DEMO_GROUP_NAME }];
 
-export const REGIONS: Region[] = [];
+export const REGIONS: Region[] = [...DEMO_REGIONS];
 
 /** Group ids become folder names on the server, so they are kept to plain lower-case letters, digits and dashes. */
 export const isOrgId = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9-]{1,39}$/.test(v);
@@ -35,7 +36,6 @@ export const orgOfUserId = (id: string | null | undefined): string | null => (id
 export const propertiesOfOrg = (orgId: string): Property[] => PROPERTIES.filter((p) => orgOfProperty(p) === orgId);
 export const regionById = (id: string): Region | undefined => REGIONS.find((r) => r.id === id);
 export const regionsOfOrg = (orgId: string): Region[] => REGIONS.filter((r) => r.orgId === orgId);
-/** A hotel's region, only if that region belongs to the hotel's own group, so a wrong id never joins two groups. */
 /** Hotels grouped under their regions, in the order given; hotels with no region come last, under no region. */
 export function hotelsByRegion(propertyIds: string[]): { region: Region | undefined; hotels: string[] }[] {
   const groups = new Map<string, { region: Region | undefined; hotels: string[] }>();
@@ -49,6 +49,7 @@ export function hotelsByRegion(propertyIds: string[]): { region: Region | undefi
   return [...groups.values()].sort((a, b) => Number(!a.region) - Number(!b.region));
 }
 
+/** A hotel's region, only if that region belongs to the hotel's own group, so a wrong id never joins two groups. */
 export const regionOfProperty = (p: Pick<Property, "orgId" | "regionId">): Region | undefined => {
   const r = p.regionId ? regionById(p.regionId) : undefined;
   return r && r.orgId === orgOfProperty(p) ? r : undefined;

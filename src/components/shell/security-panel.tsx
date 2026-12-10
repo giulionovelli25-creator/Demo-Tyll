@@ -45,7 +45,7 @@ export function SecurityPanel() {
   const entries = data.entries.filter((e) => filter === "all" || e.kind === filter);
 
   return (
-    <Panel title="Security" description={`Sign-in, where ${data.group}'s records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown.`} flush>
+    <Panel title="Security" description="Sign-in, where your group's records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown." flush>
       <dl className="grid grid-cols-1 gap-x-8 gap-y-4 px-6 pb-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <dt className="text-[13px] text-steel">Two-step sign-in</dt>
@@ -78,7 +78,7 @@ export function SecurityPanel() {
         </div>
       </dl>
       <div className="border-t border-hair px-6 py-4 text-sm text-graphite">
-        <p>{`${data.group}'s records are kept in their own files, apart from every other hotel group, and each file is checked on every read. Passwords, PINs and session keys are stored only as salted hashes.`}</p>
+        <p>{`The records of ${data.group} are kept in their own files, apart from every other hotel group, and each file is checked on every read. Passwords, PINs and session keys are stored only as salted hashes.`}</p>
       </div>
 
       <div className="border-t border-hair px-6 py-4">

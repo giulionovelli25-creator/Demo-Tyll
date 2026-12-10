@@ -11,7 +11,7 @@ import { api } from "@/lib/api";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { INGREDIENTS, ingredientById, propertyById } from "@/lib/data/catalog";
 import { supplierName } from "@/lib/data/purchasing-rules";
-import { RUN_TIMES, SEND_LIMITS, type AutoSettings } from "@/lib/domain/auto-order";
+import { RUN_TIMES, sendLimits, type AutoSettings } from "@/lib/domain/auto-order";
 import { orderStage } from "@/lib/domain/order-stage";
 import { OrderBadge } from "@/components/forecast/approvals";
 import { personName } from "@/lib/hooks";
@@ -86,7 +86,7 @@ function RulesDrawer({ open, onClose, settings, propertyId }: { open: boolean; o
         </div>
         <div>
           <p className="mb-2 text-[13px] font-medium text-ink">Send to the supplier without approval up to</p>
-          <Segmented label="Limit" value={String(draft.sendUnder)} onChange={(v) => setDraft({ ...draft, sendUnder: Number(v) })} options={SEND_LIMITS.map((n) => ({ value: String(n), label: money(n) }))} />
+          <Segmented label="Limit" value={String(draft.sendUnder)} onChange={(v) => setDraft({ ...draft, sendUnder: Number(v) })} options={sendLimits(propertyById[propertyId].currency).map((n) => ({ value: String(n), label: money(n) }))} />
           <p className="mt-2 text-xs text-steel">Per order. Anything above, or with an item that needs a manager&rsquo;s review, goes to purchasing as usual.</p>
         </div>
         <div>

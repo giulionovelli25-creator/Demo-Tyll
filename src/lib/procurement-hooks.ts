@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { api } from "./api";
 import { usePost, useSessionEntries, useApi } from "./hooks";
 import { usePlanDrafts } from "./plan-hooks";
+import type { PriceRiseAlert } from "./types";
 import type { CatalogueView, ParRow, PricePoint, SupplierTerms, SupplierView } from "./server/procurement";
 import type { ExpiryRow } from "./server/expiry";
 import type { StockTakeView } from "./server/stocktake";
@@ -20,7 +21,7 @@ export function useProcurement<T>(action: string | null, propertyId: string | nu
 
 export const useToOrder = (pid: string | null) => useProcurement<{ rows: ParRow[]; mayCreate: boolean; terms?: SupplierTerms[] }>("to_order", pid);
 export const usePars = (pid: string | null) => useProcurement<{ rows: ParRow[]; mayEdit: boolean }>("pars", pid);
-export const useSuppliers = (pid: string | null) => useProcurement<{ suppliers: SupplierView[]; catalogue: CatalogueView[]; mayEdit: boolean; currency: string }>("suppliers", pid);
+export const useSuppliers = (pid: string | null) => useProcurement<{ suppliers: SupplierView[]; catalogue: CatalogueView[]; mayEdit: boolean; currency: string; mayApprove: { group: boolean; hotel: boolean }; mayImport: boolean; threshold: number; alerts: PriceRiseAlert[] }>("suppliers", pid);
 export const usePrices = (pid: string | null, ingredientId: string | null) => useProcurement<{ points: PricePoint[]; above: PricePoint[] }>(ingredientId ? "prices" : null, pid, { ingredientId });
 export const useOutbox = (pid: string | null) => useProcurement<{ emails: OutboxEmail[] }>("outbox", pid);
 export interface SettingsOut {

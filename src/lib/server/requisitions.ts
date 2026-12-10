@@ -4,7 +4,7 @@
 // charged to the outlet that receives it. Every step is kept with who, which role and when; a slip keeps its photo.
 import { getDataset } from "../data/generate";
 import { ingredientById, outletById, outletsOfProperty, userById } from "../data/catalog";
-import { allowedOutlets, allowedProperties, can } from "../domain/access";
+import { allowedOutlets, allowedProperties, can, homeHotel } from "../domain/access";
 import { ingredientCostAt } from "../domain/pricing";
 import { STATUS_LABEL, chargedByOutlet, issuedOf, itemsText, leaks, matchItem, matchOutlet, placeName, statusOf, stillToCome, type Leak, type ReqLine, type Requisition } from "../domain/requisitions";
 import { convert, normUnit } from "../domain/units";
@@ -29,7 +29,7 @@ const mayRequest = (u: User) => can(u, "stock.requisition");
 const seesAll = (u: User) => mayIssue(u) || ["owner", "regional_manager", "gm", "fnb_director", "controller"].includes(u.role);
 
 /** What the main store holds now: the stock position on Stock levels, which issues already reduce. */
-export function mainStock(user: User, propertyId = "lis"): Map<string, number> {
+export function mainStock(user: User, propertyId = homeHotel(user)): Map<string, number> {
   const rows = stockFor(user, propertyId, cleanEntries(user, {}));
   // Counted items (lemons, bottles) are whole: a part of one cannot be issued.
   return new Map(rows.filter((r) => r.store === null).map((r) => [r.ingredientId, Math.max(0, ingredientById[r.ingredientId].unit === "each" ? Math.floor(r.estimated + 1e-9) : Math.round(r.estimated * 1000) / 1000)]));
@@ -90,7 +90,7 @@ function reviewLines(user: User, data: { lines: { text: string; qty: { value: nu
 }
 
 /** What Tyll reads from a slip photo, matched to an outlet and stock items, with what the main store holds. Saves nothing. */
-export async function readSlip(user: User, body: Record<string, unknown>, propertyId = "lis"): Promise<Result<{ review: SlipReview } | { wrongDocument: { looksLike: string; open: string } }>> {
+export async function readSlip(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Promise<Result<{ review: SlipReview } | { wrongDocument: { looksLike: string; open: string } }>> {
   if (!(mayRequest(user) || mayIssue(user)) || !allowedProperties(user).includes(propertyId)) return fail(403, "Outlet teams and the storekeeper read requisition slips.");
   if (body.sampleId === WRONG_DOCUMENT.id) return { ok: true, wrongDocument: { looksLike: "delivery_note", open: "/deliveries#notes" } };
   const uploaded = body.uploaded === true;
@@ -147,7 +147,7 @@ function cleanLines(raw: unknown): LineIn[] | string {
  * "Confirm": the person's authorisation. A slip becomes a requisition from its outlet; the storekeeper can issue it in the
  * same step. Every highlighted field must have been looked at (`checked`), which the server checks against its own reading.
  */
-export async function confirmSlip(user: User, body: Record<string, unknown>, propertyId = "lis", opts: { at?: string; story?: string; planted?: boolean } = {}): Promise<Result<{ requisition: Requisition }>> {
+export async function confirmSlip(user: User, body: Record<string, unknown>, propertyId = homeHotel(user), opts: { at?: string; story?: string; planted?: boolean } = {}): Promise<Result<{ requisition: Requisition }>> {
   const read = await readSlip(user, body, propertyId);
   if (!read.ok) return read;
   if ("wrongDocument" in read) return fail(400, "This photo is not a requisition slip.");
@@ -178,7 +178,7 @@ export async function confirmSlip(user: User, body: Record<string, unknown>, pro
 }
 
 /** A requisition raised in Tyll, on a phone: the outlet's own items and quantities, in stock units. */
-export function requestInApp(user: User, body: Record<string, unknown>, propertyId = "lis"): Result<{ requisition: Requisition }> {
+export function requestInApp(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Result<{ requisition: Requisition }> {
   if (!mayRequest(user)) return fail(403, "Outlet teams raise requisitions.");
   const to = String(body.to ?? "");
   if (!requestOutlets(user, propertyId).includes(to)) return fail(403, "You cannot raise a requisition for this outlet.");
@@ -295,7 +295,7 @@ export interface RequisitionsOut {
   costs: Record<string, number>;
 }
 
-export function requisitionsFor(user: User, propertyId = "lis"): Result<RequisitionsOut> {
+export function requisitionsFor(user: User, propertyId = homeHotel(user)): Result<RequisitionsOut> {
   if (!(mayRequest(user) || mayIssue(user) || seesAll(user)) || !allowedProperties(user).includes(propertyId)) return fail(403, "Your role cannot see requisitions.");
   const mine = new Set(allowedOutlets(user));
   const all = (loadStore().requisitions ?? []).filter((r) => r.propertyId === propertyId);

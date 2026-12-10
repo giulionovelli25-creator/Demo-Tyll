@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, { params }: Params) {
     demoShortcut: publicDemo(),
     quotes: Object.fromEntries(r.lines.map((l) => [l.ingredientId, quotesFor(l.ingredientId, r.propertyId, DEMO_TODAY)])),
     poStatus: poStatus(r),
-    totals: orderTotals(r.lines),
+    totals: orderTotals(r.lines, propertyById[r.propertyId].currency),
     currency: propertyById[r.propertyId].currency,
     supplier: r.supplierId ? supplierAccount(r.propertyId, r.supplierId) ?? null : null,
     costCentres: settingsOf(r.propertyId).costCentres.map((c) => `${c.id} ${c.name}`),

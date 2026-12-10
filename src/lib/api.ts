@@ -13,7 +13,7 @@ interface SessionState {
   /** Two-step sign-in still to do after the password: a code from the app, or setting the app up first. */
   mfa?: "code" | "enrol" | null;
   /** Public demo only: the roles a visitor can switch between. */
-  demoRoles?: { userId: string; label: string }[] | null;
+  demoRoles?: { userId: string; label: string; group?: string }[] | null;
   set(patch: Partial<Omit<SessionState, "set">>): void;
 }
 

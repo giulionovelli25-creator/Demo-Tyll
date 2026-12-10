@@ -1,5 +1,8 @@
 // Demo translation layer. Screens are written in English; this turns any English text into the chosen language.
 // Figures, dates and names are lifted out first, so one template covers every value: "{0} items" serves 4 items and 63 items.
+import type { DisplayFormat } from "../domain/hotel-local";
+import { hotelDate, hotelMoney, hotelNumber } from "./hotel-format";
+
 export type Lang = "en" | "de" | "it" | "ar";
 export const LANGS: { id: Lang; code: string; name: string }[] = [
   { id: "en", code: "EN", name: "English" },
@@ -29,7 +32,8 @@ const DATE = `(?:(?:${DAYS.join("|")}) )?\\d{1,2} (?:${MONTHS.join("|")})(?: \\d
 // "8:55 PM", "9:34:12 PM" or a 24 hour "15:00", lifted as one value so a right to left page never reads it as "00:15".
 const TIME = "(?<![\\d:])\\d{1,2}:\\d{2}(?::\\d{2})?(?: (?:AM|PM)\\b|(?![\\d:]))";
 const FIGURE = "\\d(?:[\\d,.]*\\d)?";
-const MONEY = `[−-]?€[−-]?${FIGURE}[kKmM]?`;
+// Amounts in euros, and in other currencies written with their code first ("OMR 4.125") or the pound sign.
+const MONEY = `[−-]?€[−-]?${FIGURE}[kKmM]?|[−-]?(?:£|(?:AED|SAR|OMR|KWD|BHD|USD)[\\u00a0 ])[−-]?${FIGURE}[kKmM]?`;
 const CODE = "\\b[A-Z]{2,8}-[A-Za-z0-9-]*\\d[A-Za-z0-9-]*\\b";
 const QTY = `[−+-]?${FIGURE} ?(?:kg|ml|g|l)\\b`;
 const NUMBER = `[−+-]?${FIGURE}%?`;
@@ -46,6 +50,9 @@ export class Translator {
     private readonly messages: Messages,
     /** Items are translated when they appear in a sentence. Places and people keep their names. */
     entities: { items: string[]; names: string[] },
+    /** The hotel's own number and date format (Settings > Hotel), or null to write them as the language does. */
+    private readonly format: DisplayFormat | null = null,
+    private readonly today = "",
   ) {
     this.items = new Set(entities.items);
     const names = [...entities.items, ...entities.names].sort((a, b) => b.length - a.length).map(esc);
@@ -61,8 +68,12 @@ export class Translator {
   /** A date, time or item in the chosen language. Figures and names stay as they are. */
   /** €12,450.50 becomes 12.450,50 € in German and Italian. Arabic keeps the English form, kept in reading order. */
   private money(value: string) {
+    if (this.format) {
+      const hotel = hotelMoney(value, this.format);
+      if (hotel) return this.lang === "ar" ? `\u2066${hotel}\u2069` : hotel;
+    }
     const m = /^([−-]?)€([−-]?)([\d,]+)(?:\.(\d+))?([kKmM]?)$/.exec(value);
-    if (!m) return undefined;
+    if (!m) return /^[−-]?(?:£|AED|SAR|OMR|KWD|BHD|USD)/.test(value) ? (this.lang === "ar" ? `\u2066${value}\u2069` : value) : undefined;
     if (this.lang === "ar") return `\u2066${value}\u2069`;
     return `${m[1] || m[2]}${m[3].replace(/,/g, ".")}${m[4] ? `,${m[4]}` : ""}${m[5]} €`;
   }
@@ -72,6 +83,11 @@ export class Translator {
     const money = this.money(value);
     if (money) return money;
     const date = new RegExp(`^(?:(${DAYS.join("|")}) )?(\\d{1,2}) (${MONTHS.join("|")})( \\d{4})?$`).exec(value);
+    if (date && this.format && this.format.date !== "short") {
+      const d = hotelDate(value, this.format, this.today)!;
+      const text = `${d.day ? `${DAY_NAME[this.lang][DAYS.indexOf(d.day)]} ` : ""}${d.text}`;
+      return this.lang === "ar" ? `\u2066${text}\u2069` : text;
+    }
     if (date) {
       const day = date[1] ? `${DAY_NAME[this.lang][DAYS.indexOf(date[1])]} ` : "";
       const month = MONTH_NAME[this.lang][MONTHS.indexOf(date[3])];
@@ -85,8 +101,10 @@ export class Translator {
       return this.lang === "ar" ? `\u2066${clock}\u2069` : clock;
     }
     if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(value)) return this.lang === "ar" ? `\u2066${value}\u2069` : value;
+    // Figures in the hotel's separators where it has its own format: "1.234,5 kg".
+    const figure = this.format && /^[−+-]?\d/.test(value) && /[,.]/.test(value) ? hotelNumber(value, this.format) : value;
     // Keeps "3,000 ml" and "8:55 PM" in reading order inside right to left text.
-    return this.lang === "ar" && /\d/.test(value) ? `\u2066${value}\u2069` : value;
+    return this.lang === "ar" && /\d/.test(figure) ? `\u2066${figure}\u2069` : figure;
   }
 
   private sentence(text: string): string | undefined {

@@ -176,7 +176,7 @@ describe("financial aggregation", () => {
   });
 
   it("shows Mercado with the lowest and falling margin and the most adjustments", () => {
-    const rows = totalsByOutlet(ctx(), sel());
+    const rows = totalsByOutlet(ctx(), sel()).filter((r) => r.outletId.startsWith("lis-"));
     const terrace = rows.find((r) => r.outletId === "lis-terrace")!;
     expect(Math.min(...rows.map((r) => r.now.gpMargin))).toBe(terrace.now.gpMargin);
     expect(terrace.now.gpMargin).toBeLessThan(terrace.before.gpMargin);
@@ -367,7 +367,8 @@ describe("access", () => {
     expect(clampScope(manager, { propertyId: "lis", outletId: "lis-lobby", dept: "all" })).toEqual({ propertyId: "lis", outletId: "lis-terrace", dept: "all" });
     expect(scopeOutlets(manager, { propertyId: "all", outletId: "all", dept: "all" })).toEqual(["lis-terrace"]);
     expect(scopeOutlets(userById["u-gm"], { propertyId: "doh", outletId: "all", dept: "all" }).every((id) => id.startsWith("lis"))).toBe(true);
-    expect(allowedOutlets(owner)).toHaveLength(OUTLETS.length);
+    // Every outlet of the owner's own group; the separate demo group's are never theirs.
+    expect(allowedOutlets(owner)).toHaveLength(OUTLETS.filter((o) => o.propertyId === "lis").length);
     expect(scopeCurrency(owner, { propertyId: "all", outletId: "all", dept: "all" })).toBe("EUR");
     expect(scopeCurrency(owner, { propertyId: "lis", outletId: "all", dept: "all" })).toBe("EUR");
   });

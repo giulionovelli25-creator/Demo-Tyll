@@ -153,9 +153,22 @@ export const isWeekend = (iso: string, city: string) => {
 };
 
 // ---- Money ------------------------------------------------------------------
-// Each hotel reports in its own currency: EUR, AED or SAR. Amounts in different currencies are never added together,
-// so fxRate only ever converts a currency to itself.
-export const fxRate = (from: Currency, to: Currency) => (from === to ? 1 : 1);
+// Each hotel reports in its own currency. A view across hotels in different currencies (a regional manager's "All
+// hotels") converts each hotel's amounts at the rates the group's finance team set, never a live feed, and never adds
+// two currencies as they stand. The rates are registered once (`setFxRates`, from the catalogue and, in the browser,
+// from the group's saved rates). A pair with no rate gives NaN, so a missing rate shows instead of a wrong total.
+let FX: { from: Currency; to: Currency; rate: number }[] = [];
+export function setFxRates(rates: { from: Currency; to: Currency; rate: string | number }[]) {
+  FX = rates.map((r) => ({ from: r.from, to: r.to, rate: Number(r.rate) })).filter((r) => r.rate > 0);
+}
+export function fxRate(from: Currency, to: Currency): number {
+  if (from === to) return 1;
+  const direct = FX.find((r) => r.from === from && r.to === to);
+  if (direct) return direct.rate;
+  const inverse = FX.find((r) => r.from === to && r.to === from);
+  if (inverse) return 1 / inverse.rate;
+  return NaN;
+}
 const SIGN = (c: Currency) => CURRENCIES[c]?.sign ?? `${c}\u00a0`;
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

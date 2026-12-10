@@ -5,7 +5,7 @@ import { ownsProperty } from "./tenant";
 import { ingredientById, outletsOfProperty, propertyById, userById } from "../data/catalog";
 import { supplierName } from "../data/purchasing-rules";
 import { can } from "../domain/access";
-import { RUN_TIMES, SEND_LIMITS, defaultAuto, reviewReason, type AutoRun, type AutoSettings } from "../domain/auto-order";
+import { RUN_TIMES, defaultAuto, sendLimits, reviewReason, type AutoRun, type AutoSettings } from "../domain/auto-order";
 import type { PurchaseRequest, User } from "../types";
 import { DEMO_TODAY, addDays, fmtMoney, sum } from "../util";
 import { handoff, monthPlanFor, requestTotal, canSee, type PlanItem, type Result } from "./purchasing";
@@ -152,7 +152,7 @@ export function saveAutoSettings(user: User, propertyId: string, body: Record<st
     next.time = body.time as string;
   }
   if (body.sendUnder !== undefined) {
-    if (!(SEND_LIMITS as readonly unknown[]).includes(body.sendUnder)) return fail(400, "Choose a limit.");
+    if (!(sendLimits(propertyById[propertyId].currency) as readonly unknown[]).includes(body.sendUnder)) return fail(400, "Choose a limit.");
     next.sendUnder = body.sendUnder as number;
   }
   if (body.never !== undefined) {

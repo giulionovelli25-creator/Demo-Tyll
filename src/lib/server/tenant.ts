@@ -4,13 +4,15 @@
 // The demo's own group (Lumière Hotels) keeps the files it always had, so nothing changes for it.
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import { propertyById } from "../data/catalog";
+import { orgNow, propertyById } from "../data/catalog";
 import { DEFAULT_ORG, isOrgId, orgOfProperty } from "../domain/orgs";
 
 const context = new AsyncLocalStorage<string>();
 
 /** The group of the request being handled. Code that runs outside a request (tests, scripts) works for the demo's group. */
 export const currentOrg = (): string => context.getStore() ?? DEFAULT_ORG;
+// Names that differ by group (a group's own suppliers) follow the request's group.
+orgNow.current = () => context.getStore() ?? null;
 
 /** Runs a function for one group. Used by tests, and by sign-in, which reads a group's settings before a session exists. */
 export function inOrg<T>(orgId: string, run: () => T): T {

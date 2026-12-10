@@ -222,7 +222,7 @@ describe("the planted stories", () => {
       expect(e, process.env.TYLL_DEMO_DATE).toBeDefined();
       expect(e!.breakfast).toMatchObject({ guests: 1, rate: "ADV-RO", notCharged: 1, staysOn: true });
       expect(d.exceptions.find((x) => x.id === c.BREAKFAST_EXAMPLE_EXCEPTION_ID), process.env.TYLL_DEMO_DATE).toBeDefined();
-      const kept = dc.demoCases(d.exceptions, d.seedInvestigations);
+      const kept = dc.demoCases(d.exceptions.filter((e) => e.propertyId === "lis"), d.seedInvestigations);
       expect(kept.some((x) => x.id === c.BREAKFAST_STORY_EXCEPTION_ID), process.env.TYLL_DEMO_DATE).toBe(true);
       expect(kept.filter((x) => d.seedInvestigations[x.id]?.status !== "closed").length, process.env.TYLL_DEMO_DATE).toBeLessThanOrEqual(12);
     }
@@ -231,7 +231,7 @@ describe("the planted stories", () => {
   });
 
   it("keeps the public demo's usage above sales from today's counts and the one linked to the reopened bill", () => {
-    const kept = new Set(demoCases(d0.exceptions, d0.seedInvestigations).map((e) => e.id));
+    const kept = new Set(demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).map((e) => e.id));
     const open = d0.exceptions.filter((e) => e.type === "usage_variance" && d0.seedInvestigations[e.id].status !== "closed");
     for (const e of open.filter((x) => x.date === DEMO_TODAY)) expect(kept.has(e.id), e.id).toBe(true);
     for (const e of open.filter((x) => x.period?.removals.some((r) => kept.has(`EX-${r.orderId}`)))) expect(kept.has(e.id), e.id).toBe(true);

@@ -344,7 +344,9 @@ export function Home() {
   const critical = items.filter((i) => i.health === "critical");
   const low = items.filter((i) => i.health === "low");
   const net = week.now.net;
-  const place = sel.outletIds.length === 1 ? outletById[sel.outletIds[0]].name : propertyId ? propertyById[propertyId].name : "All hotels";
+  // Hotels in more than one currency are added up in the view's currency at the group's rates, and the header says so.
+  const mixed = new Set(sel.outletIds.map((o) => propertyById[outletById[o].propertyId].currency)).size > 1;
+  const place = sel.outletIds.length === 1 ? outletById[sel.outletIds[0]].name : propertyId ? propertyById[propertyId].name : mixed ? `All hotels, in ${sel.currency} at the group's exchange rates` : "All hotels";
   const top = topAlerts(open);
   const greeting = DEMO_NOW_MIN < 720 ? "Good morning" : DEMO_NOW_MIN < 1020 ? "Good afternoon" : "Good evening";
 

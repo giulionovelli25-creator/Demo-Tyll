@@ -2,6 +2,7 @@
 // To order: items below their minimum, with the quantity back to the maximum, grouped by supplier. One click turns them
 // into draft purchase orders, one per supplier. Par levels: the minimum and maximum per item and location, with the
 // levels the prediction would suggest beside them. Par levels work on their own; the suggestion is only a suggestion.
+import { homeHotel } from "@/lib/domain/access";
 import Link from "next/link";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, Search } from "lucide-react";
@@ -26,8 +27,8 @@ function OrderNotes({ notes }: { notes?: string[] }) {
 
 function usePid() {
   const { propertyId: feedPid } = useAlertFeed();
-  const { propertyId } = useView();
-  return feedPid ?? propertyId ?? "lis";
+  const { propertyId, user } = useView();
+  return feedPid ?? propertyId ?? homeHotel(user);
 }
 
 export function ToOrder({ tabs }: { tabs?: ReactNode }) {

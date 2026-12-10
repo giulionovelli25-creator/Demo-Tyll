@@ -113,7 +113,7 @@ describe("room charge data and totals", () => {
     const e = d.exceptions.find((x) => x.id === ROOM_STORY_EXCEPTION_ID)!;
     expect(e).toMatchObject({ type: "room_charge_wrong_room", exposure: c.expected, outletId: "lis-terrace" });
     expect(d.seedInvestigations[e.id].status).toBe("new");
-    expect(demoCases(d.exceptions, d.seedInvestigations).some((x) => x.id === e.id)).toBe(true);
+    expect(demoCases(d.exceptions.filter((e) => e.propertyId === "lis"), d.seedInvestigations).some((x) => x.id === e.id)).toBe(true);
     const why = explain(e, d, d.counts, []);
     expect(why.recommended[0]).toContain(`from room ${ROOM_STORY.folioRoom} to room ${ROOM_STORY.room}`);
     expect(why.facts.join(" ")).toContain(`Room ${ROOM_STORY.room} checked out`);
@@ -127,7 +127,7 @@ describe("room charge data and totals", () => {
   });
 
   it("keeps every open room charge case in the public demo, so each listed difference can be reviewed", () => {
-    const kept = new Set(demoCases(d.exceptions, d.seedInvestigations).map((e) => e.id));
+    const kept = new Set(demoCases(d.exceptions.filter((e) => e.propertyId === "lis"), d.seedInvestigations).map((e) => e.id));
     for (const e of roomCases.filter((x) => d.seedInvestigations[x.id].status !== "closed")) expect(kept.has(e.id)).toBe(true);
   });
 
@@ -200,7 +200,7 @@ describe("room charge check on the server", () => {
     const was = process.env.TYLL_PUBLIC_DEMO;
     process.env.TYLL_PUBLIC_DEMO = "on";
     try {
-      const kept = demoCases(d0.exceptions, d0.seedInvestigations);
+      const kept = demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations);
       const keptIds = new Set(kept.map((e) => e.id));
       for (const [from, to] of [[addDays(DEMO_TODAY, -29), DEMO_TODAY], [addDays(DEMO_TODAY, -6), DEMO_TODAY], [addDays(DEMO_TODAY, -1), addDays(DEMO_TODAY, -1)], [DEMO_TODAY, DEMO_TODAY]]) {
         const r = roomCheckFor(fnb, { from, to });
@@ -220,7 +220,7 @@ describe("room charge check on the server", () => {
       expect(far.ok && far.from).toBe(demoRoomCheckFrom());
       // Closed room cases have their own rule, so the twelve newest other closed cases per hotel stay too, plus a share of
       // the other closed cases of the last 30 days, and nothing older.
-      const otherClosed = d0.exceptions.filter((e) => !ROOM_TYPES.includes(e.type) && d0.seedInvestigations[e.id].status === "closed");
+      const otherClosed = d0.exceptions.filter((e) => e.propertyId === "lis" && !ROOM_TYPES.includes(e.type) && d0.seedInvestigations[e.id].status === "closed");
       const newest = [...otherClosed].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
       for (const e of newest) expect(keptIds.has(e.id)).toBe(true);
       const keptClosed = otherClosed.filter((e) => keptIds.has(e.id));
@@ -238,7 +238,7 @@ describe("room charge check on the server", () => {
   it("keeps room charges a minority of the public demo's flagged bills, and the Overview's money lost near the story's figure", () => {
     // The Overview's "Flagged bills" row: every case of the last 30 days that is not a stock count, open or closed.
     const from = addDays(DEMO_TODAY, -29);
-    const bills = demoCases(d0.exceptions, d0.seedInvestigations).filter((e) => e.date >= from && !e.period);
+    const bills = demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).filter((e) => e.date >= from && !e.period);
     const lost = bills.reduce((t, e) => t + e.exposure, 0);
     const room = bills.filter((e) => ROOM_TYPES.includes(e.type)).reduce((t, e) => t + e.exposure, 0);
     expect(room).toBeGreaterThan(0);

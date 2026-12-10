@@ -8,17 +8,18 @@ import { Section } from "@/components/disclosure";
 import Link from "next/link";
 import { DATA_SOURCES, type ConnectionState } from "@/lib/adapters";
 import { ROLE_LABEL, USERS, outletById, propertyById } from "@/lib/data/catalog";
-import { allowedOutlets, allowedProperties, can, canOpen, type ModuleId, type Permission } from "@/lib/domain/access";
+import { allowedOutlets, allowedProperties, can, canOpen, type ModuleId, type Permission, homeHotel } from "@/lib/domain/access";
 import { POLICY } from "@/lib/domain/detect";
 import { BOUGHT_USED_RULES } from "@/lib/domain/bought-used";
 import { COVER_RULES } from "@/lib/domain/covers";
 import { MIX_RULES } from "@/lib/domain/till-rules";
 import { WAITER_RULES } from "@/lib/domain/waiters";
-import { useUser } from "@/lib/hooks";
+import { useUser, useView } from "@/lib/hooks";
 import { NotificationSettings } from "@/components/shell/notification-settings";
 import { VisitConsentSetting } from "@/components/shell/visit-consent";
 import { MfaLine } from "@/components/shell/mfa";
 import { SecurityPanel } from "@/components/shell/security-panel";
+import { HotelSettings } from "@/components/shell/hotel-settings";
 import type { Role } from "@/lib/types";
 
 
@@ -40,7 +41,7 @@ const PERMISSION_LABEL: Record<Permission, string | null> = {
   "adapters.view": "See the POS and PMS adapters on sample data",
   "deliveries.view": "See deliveries at risk of arriving late", "deliveries.handle": "Act on a late delivery",
   "stock.requisition": "Raise requisitions and photograph slips", "stock.issue": "Issue stock from the main store", "menu.update": "Update the menu from a photo",
-  "reports.export": "Export reports", "settings.audit": "See the audit trail", "settings.reset": null, "security.manage": null,
+  "reports.export": "Export reports", "settings.audit": "See the audit trail", "settings.reset": null, "security.manage": null, "hotel.settings": "Change the hotel's country, currency, VAT and formats", "suppliers.approveGroup": "Approve suppliers for the whole group", "suppliers.approveHotel": "Approve suppliers for one hotel",
   "purchase.create": null, "purchase.review": null, "purchase.approveFinance": null, "purchase.approveFnb": null, "purchase.approveManager": null, "purchase.receive": null,
   "prep.plan": null, "prep.complete": null, "events.plan": null, "staff.request": null, "staff.lend": null, "rooms.view": null, "hk.manage": null, "hk.clean": null,
   "fo.desk": null, "concierge": null, "bell.dispatch": null, "bell.task": null, "gc.respond": null, "finance.view": null, "finance.review": null,
@@ -54,6 +55,7 @@ const Mark = ({ on }: { on: boolean }) => (on ? <Check size={16} className="mx-a
 export default function SettingsPage() {
   const user = useUser()!;
   const mayAudit = can(user, "settings.audit");
+  const { propertyId: inView } = useView();
   const maySample = can(user, "adapters.view");
   const sample = (role: Role) => USERS.find((u) => u.role === role)!;
 
@@ -75,7 +77,10 @@ export default function SettingsPage() {
 
       {/* Purchasing rules come straight after who you are (6 December 2026): approval limits, valuation and VAT are what a
           buyer or a controller looks for first. Demo data, story resets and tours wait in one closed section at the foot. */}
-      {canOpen(user, "forecast") && <PurchasingSettings propertyId={allowedProperties(user)[0] ?? "lis"} />}
+      {/* Settings > Hotel (Step 3): country, currency, VAT, time zone and formats, for the hotel's admins only. */}
+      {can(user, "hotel.settings") && <HotelSettings />}
+
+      {canOpen(user, "forecast") && <PurchasingSettings propertyId={inView ?? homeHotel(user)} />}
 
       <NotificationSettings />
 

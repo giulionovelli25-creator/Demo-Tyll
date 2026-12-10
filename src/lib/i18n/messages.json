@@ -119,6 +119,11 @@
 ". Costo {0}. Consumo fino al {1}: {2}.",
 ". التكلفة {0}. الاستخدام حتى {1}: {2}."
 ],
+"0 to 50": [
+"0 bis 50",
+"Da 0 a 50",
+"من 0 إلى 50"
+],
 "1 change is waiting to reach the server.": [
 "1 Änderung wartet darauf, den Server zu erreichen.",
 "1 modifica è in attesa di arrivare al server.",
@@ -384,6 +389,11 @@
 "Un nuovo ordine a {0}.",
 "طلب جديد إلى {0}."
 ],
+"A number above 0": [
+"Eine Zahl über 0",
+"Un numero sopra 0",
+"رقم أكبر من 0"
+],
 "A number with kg, quilos or كغ is a quantity; a number with € or euros is a price; tomorrow, amanhã or غدًا is a day.": [
 "Eine Zahl mit kg, quilos oder كغ ist eine Menge; eine Zahl mit € oder Euro ist ein Preis; tomorrow, amanhã oder غدًا ist ein Tag.",
 "Un numero con kg, quilos o كغ è una quantità; un numero con € o euro è un prezzo; tomorrow, amanhã o غدًا è un giorno.",
@@ -579,6 +589,11 @@
 "Un addebito di {0} per la camera {1} è arrivato sul conto della camera {2}.",
 "وصلت رسوم بقيمة {0} للغرفة {1} إلى فاتورة الغرفة {2}."
 ],
+"AED, UAE dirham": [
+"AED, VAE-Dirham",
+"AED, dirham degli Emirati",
+"AED، درهم إماراتي"
+],
 "About as many drinks per guest as colleagues on the same shifts.": [
 "Etwa so viele Getränke pro Gast wie die Kollegen in denselben Schichten.",
 "Circa tante bevande per ospite quanto i colleghi negli stessi turni.",
@@ -639,6 +654,16 @@
 "Circa {0} di vino non fatturato.",
 "نحو {0} من النبيذ غير مفوتر."
 ],
+"Above agreed": [
+"Über vereinbart",
+"Sopra il concordato",
+"فوق المتفق عليه"
+],
+"Above agreed ({0})": [
+"Über vereinbart ({0})",
+"Sopra il concordato ({0})",
+"فوق المتفق عليه ({0})"
+],
 "Above delivery or price": [
 "Über Lieferung oder Preis",
 "Oltre la consegna o il prezzo",
@@ -658,6 +683,11 @@
 "Über dem Team",
 "Sopra il team",
 "أعلى من الفريق"
+],
+"Above the {0} alert": [
+"Über dem Alarm von {0}",
+"Sopra l'avviso del {0}",
+"أعلى من تنبيه {0}"
 ],
 "Accept": [
 "Annehmen",
@@ -909,6 +939,11 @@
 "Prezzi concordati, IVA esclusa.",
 "الأسعار المتفق عليها، قبل الضريبة."
 ],
+"Agreed prices, before VAT. A price under contract follows the contract in force that day.": [
+"Vereinbarte Preise, ohne MwSt. Ein Vertragspreis folgt dem an diesem Tag gültigen Vertrag.",
+"Prezzi concordati, IVA esclusa. Un prezzo a contratto segue il contratto in vigore quel giorno.",
+"الأسعار المتفق عليها قبل ضريبة القيمة المضافة. يتبع السعر المتعاقد عليه العقد الساري في ذلك اليوم."
+],
 "Agreed prices, before VAT. Nothing is sent until a draft is approved.": [
 "Vereinbarte Preise, ohne MwSt. Nichts wird gesendet, bevor ein Entwurf freigegeben ist.",
 "Prezzi concordati, IVA esclusa. Nulla viene inviato finché una bozza non è approvata.",
@@ -918,6 +953,11 @@
 "Austausch Klimaanlagenfilter (simulierter Verlauf)",
 "Sostituzione filtri aria condizionata (storico simulato)",
 "استبدال فلاتر التكييف (سجل محاكاة)"
+],
+"Alert above (%)": [
+"Alarm ab (%)",
+"Avviso sopra (%)",
+"التنبيه فوق (%)"
 ],
 "Alert back in open alerts": [
 "Warnung wieder offen",
@@ -1009,6 +1049,11 @@
 "Tutti gli hotel",
 "جميع الفنادق"
 ],
+"All hotels, in {0} at the group's exchange rates. Simulated data.": [
+"Alle Hotels, in {0} zu den Wechselkursen der Gruppe. Simulierte Daten.",
+"Tutti gli hotel, in {0} ai tassi di cambio del gruppo. Dati simulati.",
+"جميع الفنادق، بعملة {0} وفق أسعار الصرف المعتمدة لدى المجموعة. بيانات محاكاة."
+],
 "All invoices": [
 "Alle Rechnungen",
 "Tutte le fatture",
@@ -1018,6 +1063,11 @@
 "Alle Artikel",
 "Tutti gli articoli",
 "جميع الأصناف"
+],
+"All lines": [
+"Alle Zeilen",
+"Tutte le righe",
+"كل البنود"
 ],
 "All my outlets": [
 "Alle meine Outlets",
@@ -1153,6 +1203,11 @@
 "Bereits gebucht",
 "Già prenotati",
 "محجوز بالفعل"
+],
+"Already ended": [
+"Bereits abgelaufen",
+"Già scaduto",
+"انتهى بالفعل"
 ],
 "Already matched to booking {0}": [
 "Bereits der Reservierung {0} zugeordnet",
@@ -1369,6 +1424,16 @@
 "Approva suggerimenti d'acquisto",
 "الموافقة على اقتراحات الشراء"
 ],
+"Approve suppliers for one hotel": [
+"Lieferanten für ein Hotel freigeben",
+"Approvare fornitori per un hotel",
+"اعتماد الموردين لفندق واحد"
+],
+"Approve suppliers for the whole group": [
+"Lieferanten für die ganze Gruppe freigeben",
+"Approvare fornitori per tutto il gruppo",
+"اعتماد الموردين للمجموعة كلها"
+],
 "Approved": [
 "Freigegeben",
 "Approvato",
@@ -1394,6 +1459,26 @@
 "Approvato da",
 "وافق عليه"
 ],
+"Approved by the automatic ordering rule": [
+"Von der Regel für automatische Bestellungen freigegeben",
+"Approvato dalla regola degli ordini automatici",
+"اعتمدته قاعدة الطلب التلقائي"
+],
+"Approved for the group": [
+"Für die Gruppe freigegeben",
+"Approvato per il gruppo",
+"معتمد للمجموعة"
+],
+"Approved for the whole group by the regional manager.": [
+"Vom Regionalmanager für die ganze Gruppe freigegeben.",
+"Approvato per tutto il gruppo dal regional manager.",
+"اعتمده المدير الإقليمي للمجموعة كلها."
+],
+"Approved for this hotel": [
+"Für dieses Hotel freigegeben",
+"Approvato per questo hotel",
+"معتمد لهذا الفندق"
+],
 "Approved or delivered, not yet a recorded expense.": [
 "Freigegeben oder geliefert, noch keine erfasste Ausgabe.",
 "Approvati o consegnati, non ancora spesa registrata.",
@@ -1404,10 +1489,25 @@
 "Ordini di acquisto approvati",
 "أوامر الشراء المعتمدة"
 ],
+"Approved purchase orders, goods receipts and supplier invoices for the group's procurement or accounting system. CSV opens in a spreadsheet; JSON is for a platform. These are files to download; no accounting system is connected.": [
+"Freigegebene Bestellungen, Wareneingänge und Lieferantenrechnungen für das Einkaufs- oder Buchhaltungssystem der Gruppe. CSV öffnet sich in einer Tabelle, JSON ist für eine Plattform. Es sind Dateien zum Herunterladen; kein Buchhaltungssystem ist angebunden.",
+"Ordini approvati, entrate merci e fatture fornitori per il sistema acquisti o contabile del gruppo. Il CSV si apre in un foglio di calcolo; il JSON è per una piattaforma. Sono file da scaricare; nessun sistema contabile è collegato.",
+"أوامر الشراء المعتمدة وإيصالات استلام البضائع وفواتير الموردين لنظام المشتريات أو المحاسبة في المجموعة. يُفتح CSV في جدول بيانات، وJSON مخصص للمنصات. هذه ملفات للتنزيل، ولا يوجد نظام محاسبة متصل."
+],
 "Approved stock takes only.": [
 "Nur freigegebene Inventuren.",
 "Solo inventari approvati.",
 "عمليات الجرد المعتمدة فقط."
+],
+"Approved supplier": [
+"Freigegebener Lieferant",
+"Fornitore approvato",
+"مورد معتمد"
+],
+"Approved suppliers, catalogues and contract prices with their dates": [
+"Freigegebene Lieferanten, Kataloge und Vertragspreise mit ihren Daten",
+"Fornitori approvati, cataloghi e prezzi contrattuali con le loro date",
+"الموردون المعتمدون والكتالوجات وأسعار العقود مع تواريخها"
 ],
 "Approved, not sent": [
 "Genehmigt, nicht gesendet",
@@ -1498,6 +1598,11 @@
 "Wie bestellt",
 "Come ordinato",
 "كما طُلب"
+],
+"As the chosen language": [
+"Wie die gewählte Sprache",
+"Come la lingua scelta",
+"حسب اللغة المختارة"
 ],
 "Ask for a credit by email": [
 "Gutschrift per E-Mail anfordern",
@@ -1764,6 +1869,11 @@
 "Registro di controllo",
 "سجل التدقيق"
 ],
+"Austria": [
+"Österreich",
+"Austria",
+"النمسا"
+],
 "Auto order": [
 "Autobestellung",
 "Ordine auto",
@@ -1873,6 +1983,11 @@
 "BARBON",
 "COMANDA BAR",
 "تذكرة البار"
+],
+"BHD, Bahraini dinar": [
+"BHD, Bahrain-Dinar",
+"BHD, dinaro del Bahrein",
+"BHD، دينار بحريني"
 ],
 "Bacalhau à Brás": [
 "Bacalhau à Brás",
@@ -2003,6 +2118,11 @@
 "Zurück zu {0}",
 "Torna a {0}",
 "العودة إلى {0}"
+],
+"Bahrain": [
+"Bahrain",
+"Bahrein",
+"البحرين"
 ],
 "Bakery": [
 "Backwaren",
@@ -2144,6 +2264,11 @@
 "In verifica",
 "قيد المتابعة"
 ],
+"Belgium": [
+"Belgien",
+"Belgio",
+"بلجيكا"
+],
 "Bell captain": [
 "Bell Captain",
 "Capo facchini",
@@ -2264,6 +2389,11 @@
 "Addebitato come {0}",
 "حُسب كـ {0}"
 ],
+"Billed by the supplier in {0}: {1} net. Converted at {2} {3} = {4} {5}, the rate set by finance on {6}.": [
+"Vom Lieferanten in {0} berechnet: {1} netto. Umgerechnet zu {2} {3} = {4} {5}, dem Kurs der Finanzabteilung vom {6}.",
+"Fatturato dal fornitore in {0}: {1} netto. Convertito a {2} {3} = {4} {5}, il tasso fissato dall'amministrazione il {6}.",
+"فوترة المورد بعملة {0}: {1} صافي. حُوّل بسعر {2} {3} = {4} {5}، وهو السعر الذي حددته الإدارة المالية في {6}."
+],
 "Billed, a double as two": [
 "Berechnet, ein Doppelter als zwei",
 "Addebitato, un doppio come due",
@@ -2293,6 +2423,11 @@
 "Gemeldete Rechnungen",
 "Conti segnalati",
 "الفواتير المُشار إليها"
+],
+"Bills in {0}": [
+"Rechnet in {0} ab",
+"Fattura in {0}",
+"يصدر فواتيره بعملة {0}"
 ],
 "Bills read from the sample": [
 "Aus dem Beispiel gelesene Rechnungen",
@@ -3209,6 +3344,11 @@
 "Cambia quantità o fornitori nella tabella sopra. Ogni modifica richiede un motivo.",
 "غيّر الكميات أو الموردين في الجدول أعلاه. كل تغيير يحتاج إلى سبب."
 ],
+"Change the hotel's country, currency, VAT and formats": [
+"Land, Währung, MwSt. und Formate des Hotels ändern",
+"Cambiare paese, valuta, IVA e formati dell'hotel",
+"تغيير بلد الفندق وعملته وضريبة القيمة المضافة والتنسيقات"
+],
 "Change the rules": [
 "Regeln ändern",
 "Cambia le regole",
@@ -3939,6 +4079,11 @@
 "Colori",
 "الألوان"
 ],
+"Columns: Code (or item name, or barcode), Price per unit before VAT, Valid from, Valid to. The file is read in this browser and not uploaded.": [
+"Spalten: Code (oder Artikelname oder Barcode), Preis pro Einheit ohne MwSt., Gültig ab, Gültig bis. Die Datei wird in diesem Browser gelesen und nicht hochgeladen.",
+"Colonne: Codice (o nome articolo, o codice a barre), Prezzo unitario IVA esclusa, Valido dal, Valido al. Il file viene letto in questo browser e non viene caricato.",
+"الأعمدة: الرمز (أو اسم الصنف أو الباركود)، سعر الوحدة قبل الضريبة، صالح من، صالح حتى. يُقرأ الملف في هذا المتصفح ولا يُرفع."
+],
 "Coming soon": [
 "Demnächst",
 "Prossimamente",
@@ -4219,10 +4364,35 @@
 "Consideralo solo dopo aver verificato le altre spiegazioni.",
 "لا تنظر فيه إلا بعد التحقق من التفسيرات الأخرى."
 ],
+"Contact": [
+"Kontakt",
+"Contatto",
+"جهة الاتصال"
+],
 "Contract": [
 "Vertrag",
 "Contratto",
 "العقد"
+],
+"Contract or price list name": [
+"Name des Vertrags oder der Preisliste",
+"Nome del contratto o del listino",
+"اسم العقد أو قائمة الأسعار"
+],
+"Contract prices imported": [
+"Vertragspreise importiert",
+"Prezzi contrattuali importati",
+"استيراد أسعار العقود"
+],
+"Contract prices set": [
+"Vertragspreise festgelegt",
+"Prezzi contrattuali fissati",
+"تحديد أسعار العقود"
+],
+"Contract to {0}": [
+"Vertrag bis {0}",
+"Contratto fino al {0}",
+"العقد حتى {0}"
 ],
 "Converted by a written rule:": [
 "Mit einer festen Regel umgerechnet:",
@@ -4499,6 +4669,11 @@
 "Contate: {0} bottiglie vuote per {1}, {2} turno di notte. Il sovradosaggio ora lavora su queste.",
 "عُدّت: {0} زجاجات فارغة لـ {1}، {2} المناوبة المتأخرة. يعمل الإفراط في السكب الآن بناءً عليها."
 ],
+"Country": [
+"Land",
+"Paese",
+"البلد"
+],
 "Counts": [
 "Zählungen",
 "Conteggi",
@@ -4709,6 +4884,11 @@
 "Modalità scura",
 "الوضع الداكن"
 ],
+"Data loaded": [
+"Daten geladen",
+"Dati caricati",
+"تم تحميل البيانات"
+],
 "Data region": [
 "Datenregion",
 "Regione dei dati",
@@ -4748,6 +4928,11 @@
 "Daten",
 "Date",
 "التواريخ"
+],
+"Dates must be like {0} or {1}": [
+"Daten wie {0} oder {1} angeben",
+"Le date devono essere come {0} o {1}",
+"يجب أن تكون التواريخ مثل {0} أو {1}"
 ],
 "Day": [
 "Tag",
@@ -4968,6 +5153,11 @@
 "Liefertag:",
 "Giorno di consegna:",
 "يوم التسليم:"
+],
+"Delivery days": [
+"Liefertage",
+"Giorni di consegna",
+"أيام التوريد"
 ],
 "Delivery difference recorded": [
 "Lieferdifferenz erfasst",
@@ -5324,6 +5514,11 @@
 "In calo da {0} nei {1} giorni precedenti",
 "انخفاض من {0} في الأيام الـ {1} السابقة"
 ],
+"Down {0}": [
+"Minus {0}",
+"Meno {0}",
+"انخفاض {0}"
+],
 "Down {0} points": [
 "{0} Punkte niedriger",
 "Giù di {0} punti",
@@ -5508,6 +5703,11 @@
 "Doppelt",
 "Duplicato",
 "مكرر"
+],
+"EUR, Euro": [
+"EUR, Euro",
+"EUR, euro",
+"EUR، يورو"
 ],
 "EUR. Each hotel reports in its own currency: EUR, AED or SAR. Amounts in different currencies are never added together.": [
 "EUR. Jedes Hotel berichtet in seiner eigenen Währung: EUR, AED oder SAR. Beträge in verschiedenen Währungen werden nie addiert.",
@@ -5868,6 +6068,11 @@
 "Schichtabschluss, Stornos und Einladungen, Barzählungen",
 "Controlli di fine turno, storni e omaggi, conteggi del bar",
 "مراجعات نهاية الوردية والإلغاءات والضيافة وجرد البار"
+],
+"Ends before it starts": [
+"Endet, bevor es beginnt",
+"Finisce prima di iniziare",
+"ينتهي قبل أن يبدأ"
 ],
 "Engineering & maintenance": [
 "Technik und Instandhaltung",
@@ -6259,6 +6464,11 @@
 "Ogni passaggio registrato dalla cassa.",
 "كل خطوة سجلتها نقطة البيع."
 ],
+"Every supplier": [
+"Alle Lieferanten",
+"Tutti i fornitori",
+"كل الموردين"
+],
 "Every supplier has a record": [
 "Jeder Lieferant hat Lieferdaten",
 "Ogni fornitore ha uno storico",
@@ -6358,6 +6568,21 @@
 "Beispiel für {0}, Woche bis {1}.",
 "Esempio per {0}, settimana fino al {1}.",
 "مثال لـ {0}، الأسبوع حتى {1}."
+],
+"Excel or CSV from a supplier. Every row is checked before anything is saved.": [
+"Excel oder CSV eines Lieferanten. Jede Zeile wird geprüft, bevor etwas gespeichert wird.",
+"Excel o CSV di un fornitore. Ogni riga viene controllata prima di salvare.",
+"ملف Excel أو CSV من مورد. يُفحص كل سطر قبل حفظ أي شيء."
+],
+"Exchange rates": [
+"Wechselkurse",
+"Tassi di cambio",
+"أسعار الصرف"
+],
+"Exchange rates set": [
+"Wechselkurse festgelegt",
+"Tassi di cambio fissati",
+"تحديد أسعار الصرف"
 ],
 "Exit count": [
 "Zählung verlassen",
@@ -6559,6 +6784,11 @@
 "Conto finale emesso",
 "أُصدرت الفاتورة النهائية"
 ],
+"Finance export": [
+"Finanzexport",
+"Esportazione contabile",
+"التصدير المالي"
+],
 "Financial Controller": [
 "Finanzcontroller",
 "Controller finanziario",
@@ -6583,6 +6813,11 @@
 "Artikel suchen",
 "Trova un articolo",
 "ابحث عن صنف"
+],
+"Find in the catalogue": [
+"Im Katalog suchen",
+"Cerca nel catalogo",
+"البحث في الكتالوج"
 ],
 "Find them under Automatic ordering in the menu.": [
 "Sie finden sie unter Automatische Bestellung im Menü.",
@@ -6984,6 +7219,11 @@
 "Quattro settimane prima",
 "قبل أربعة أسابيع"
 ],
+"France": [
+"Frankreich",
+"Francia",
+"فرنسا"
+],
 "Free-text investigation summaries": [
 "Freitext-Zusammenfassungen von Prüfungen",
 "Riepiloghi liberi delle verifiche",
@@ -7164,6 +7404,16 @@
 "Dalla risposta del fornitore, {0} {1}",
 "من رد المورد، {0} {1}"
 ],
+"From {0}: {1}, down {2}": [
+"Ab {0}: {1}, minus {2}",
+"Dal {0}: {1}, meno {2}",
+"اعتبارًا من {0}: {1}، بانخفاض {2}"
+],
+"From {0}: {1}, up {2}": [
+"Ab {0}: {1}, plus {2}",
+"Dal {0}: {1}, più {2}",
+"اعتبارًا من {0}: {1}، بارتفاع {2}"
+],
 "Front office": [
 "Front Office",
 "Front office",
@@ -7188,6 +7438,11 @@
 "Tour: die ganze Geschichte",
 "Tour: la storia completa",
 "جولة القصة كاملة"
+],
+"GBP, Pound sterling": [
+"GBP, Pfund Sterling",
+"GBP, sterlina",
+"GBP، جنيه إسترليني"
 ],
 "GR {0}/{1}, {2}": [
 "GR {0}/{1}, {2}",
@@ -7218,6 +7473,11 @@
 "Generaldirektor hat freigegeben",
 "Approvato dal direttore generale",
 "وافق المدير العام"
+],
+"Germany": [
+"Deutschland",
+"Germania",
+"ألمانيا"
 ],
 "Gin and tonic": [
 "Gin Tonic",
@@ -7363,6 +7623,31 @@
 "Gruppe",
 "Gruppo",
 "المجموعة"
+],
+"Group agreement, this quarter": [
+"Gruppenvertrag, dieses Quartal",
+"Accordo di gruppo, questo trimestre",
+"اتفاقية المجموعة لهذا الربع"
+],
+"Group agreement, this quarter: every approved supplier, all three hotels.": [
+"Gruppenvertrag, dieses Quartal: jeder freigegebene Lieferant, alle drei Hotels.",
+"Accordo di gruppo, questo trimestre: ogni fornitore approvato, tutti e tre gli hotel.",
+"اتفاقية المجموعة لهذا الربع: كل الموردين المعتمدين في الفنادق الثلاثة."
+],
+"Group purchasing platform": [
+"Einkaufsplattform der Gruppe",
+"Piattaforma acquisti del gruppo",
+"منصة المشتريات الخاصة بالمجموعة"
+],
+"Group totals in {0}.": [
+"Gruppensummen in {0}.",
+"Totali del gruppo in {0}.",
+"إجماليات المجموعة بعملة {0}."
+],
+"Group totals in {0}. Set by the group financial controller, {1}.": [
+"Gruppensummen in {0}. Festgelegt vom Finanzcontroller der Gruppe, {1}.",
+"Totali del gruppo in {0}. Fissato dal controller finanziario del gruppo, {1}.",
+"إجماليات المجموعة بعملة {0}. حدده المراقب المالي للمجموعة، {1}."
 ],
 "Grouped by supplier, the way orders are placed. Quantities are in the supplier's packs; untick a line to leave it out.": [
 "Nach Lieferant gruppiert, wie bestellt wird. Mengen in den Gebinden des Lieferanten; eine Zeile abwählen, um sie wegzulassen.",
@@ -7614,6 +7899,11 @@
 "Bicchieri highball",
 "كؤوس طويلة"
 ],
+"Higher": [
+"Höher",
+"Più alto",
+"أعلى"
+],
 "History": [
 "Verlauf",
 "Cronologia",
@@ -7648,6 +7938,11 @@
 "Hotelauslastung",
 "Occupazione dell'hotel",
 "إشغال الفندق"
+],
+"Hotel settings changed": [
+"Hoteleinstellungen geändert",
+"Impostazioni dell'hotel modificate",
+"تغيير إعدادات الفندق"
 ],
 "Hotel supplies": [
 "Hotelbedarf",
@@ -7943,6 +8238,11 @@
 "Wurde das Essen serviert und nicht berechnet, den Betrag als Verlust erfassen, oder als zurückgeholt, wenn er bezahlt wird.",
 "Se il pasto è stato servito e non addebitato, registrate l'importo come perdita, o come recuperato se viene pagato.",
 "إذا قُدّمت الوجبة ولم تُحتسب، سجّل المبلغ كخسارة، أو كمسترد إذا دُفع."
+],
+"Import a price list": [
+"Preisliste importieren",
+"Importa un listino",
+"استيراد قائمة أسعار"
 ],
 "In Tyll": [
 "In Tyll",
@@ -8249,6 +8549,11 @@
 "Fatturato più di quanto ricevuto",
 "فوترة أكثر مما استُلم"
 ],
+"Invoiced in {0}: {1} net. Shown here in {2} at {3} {4} = {5} {6}, the rate set by finance on {7}.": [
+"In {0} berechnet: {1} netto. Hier in {2} angezeigt zu {3} {4} = {5} {6}, dem Kurs der Finanzabteilung vom {7}.",
+"Fatturato in {0}: {1} netto. Mostrato qui in {2} a {3} {4} = {5} {6}, il tasso fissato dall'amministrazione il {7}.",
+"فوترة بعملة {0}: {1} صافي. معروض هنا بعملة {2} بسعر {3} {4} = {5} {6}، وهو السعر الذي حددته الإدارة المالية في {7}."
+],
 "Invoiced, not delivered": [
 "Berechnet, nicht geliefert",
 "Fatturato, non consegnato",
@@ -8268,6 +8573,11 @@
 "Rechnungen früherer Bestellungen stammen aus den Demodaten; passende wurden vor Tyll erfasst. Eine Differenz ist mit dem Lieferanten zu klären und kein Beweis für Fehlverhalten. Tyll erfasst keine Zahlungen.",
 "Le fatture degli ordini precedenti vengono dai dati demo; quelle corrispondenti sono state registrate prima di Tyll. Una differenza va chiarita con il fornitore e non è prova di illecito. Tyll non registra pagamenti.",
 "فواتير الطلبات السابقة من البيانات التجريبية، والمطابقة منها سُجلت قبل Tyll. الفرق يُتحقق منه مع المورد وليس دليلًا على مخالفة. لا يسجل Tyll المدفوعات."
+],
+"Ireland": [
+"Irland",
+"Irlanda",
+"أيرلندا"
 ],
 "Is the bar over pouring, and are any drinks missing?": [
 "Wird an der Bar zu viel ausgeschenkt, und fehlen Getränke?",
@@ -8444,6 +8754,11 @@
 "Era già abbinato a un'altra prenotazione:",
 "كانت مطابقة بالفعل لحجز آخر:"
 ],
+"Italy": [
+"Italien",
+"Italia",
+"إيطاليا"
+],
 "Item": [
 "Artikel",
 "Articolo",
@@ -8453,6 +8768,11 @@
 "Artikelverlauf",
 "Storico articolo",
 "سجل الصنف"
+],
+"Item, code or barcode": [
+"Artikel, Code oder Barcode",
+"Articolo, codice o codice a barre",
+"الصنف أو الرمز أو الباركود"
 ],
 "Items": [
 "Artikel",
@@ -8558,6 +8878,11 @@
 "KÜCHENBON",
 "COMANDA CUCINA",
 "تذكرة المطبخ"
+],
+"KWD, Kuwaiti dinar": [
+"KWD, Kuwait-Dinar",
+"KWD, dinaro kuwaitiano",
+"KWD، دينار كويتي"
 ],
 "Keep it": [
 "Behalten",
@@ -8693,6 +9018,11 @@
 "Küchen und Lager haben oft keinen Empfang. Offline-Einträge bleiben auf dem Gerät und werden gesendet, sobald die Verbindung zurück ist.",
 "Cucine e magazzini spesso non hanno segnale. Le voci offline restano sul dispositivo e partono al ritorno della connessione.",
 "غالبًا لا تتوفر إشارة في المطابخ والمخازن. تبقى الإدخالات على الجهاز وتُرسل عند عودة الاتصال."
+],
+"Kuwait": [
+"Kuwait",
+"Kuwait",
+"الكويت"
 ],
 "L": [
 "L",
@@ -8848,6 +9178,11 @@
 "Zuletzt freigegeben",
 "Ultimo approvato",
 "آخر اعتماد"
+],
+"Last changed by {0} on {1} at {2}.": [
+"Zuletzt geändert von {0} am {1} um {2}.",
+"Ultima modifica di {0} il {1} alle {2}.",
+"آخر تغيير بواسطة {0} في {1} الساعة {2}."
 ],
 "Last count": [
 "Letzte Zählung",
@@ -9549,6 +9884,11 @@
 "Prodotti per lavanderia (storico simulato)",
 "مواد الغسيل الكيميائية (سجل محاكاة)"
 ],
+"Lead time, days": [
+"Lieferzeit, Tage",
+"Tempi di consegna, giorni",
+"مدة التوريد بالأيام"
+],
 "Learning this supplier": [
 "Lieferant wird noch gelernt",
 "Fornitore in apprendimento",
@@ -9773,6 +10113,11 @@
 "In Zu bestellen gelistet",
 "Elencati in Da ordinare",
 "مدرجة في للطلب"
+],
+"Listed twice": [
+"Doppelt aufgeführt",
+"Elencato due volte",
+"مذكور مرتين"
 ],
 "Live": [
 "Live",
@@ -10073,6 +10418,11 @@
 "Niedrig {0}",
 "Bassi {0}",
 "منخفض {0}"
+],
+"Lower": [
+"Niedriger",
+"Più basso",
+"أقل"
 ],
 "Lunch": [
 "Mittagessen",
@@ -10684,6 +11034,11 @@
 "Ordine minimo",
 "الحد الأدنى للطلب"
 ],
+"Minimum order value": [
+"Mindestbestellwert",
+"Valore minimo d'ordine",
+"الحد الأدنى لقيمة الطلب"
+],
 "Minimum order {0}. {1} days end of month.": [
 "Mindestbestellung {0}. {1} Tage zum Monatsende.",
 "Ordine minimo {0}. {1} giorni fine mese.",
@@ -11189,6 +11544,11 @@
 "Vendite nette, questo periodo",
 "صافي المبيعات، هذه الفترة"
 ],
+"Netherlands": [
+"Niederlande",
+"Paesi Bassi",
+"هولندا"
+],
 "Never late": [
 "Nie verspätet",
 "Mai in ritardo",
@@ -11203,6 +11563,11 @@
 "Neu",
 "Nuovo",
 "جديد"
+],
+"New ({0})": [
+"Neu ({0})",
+"Nuovo ({0})",
+"الجديد ({0})"
 ],
 "New dishes": [
 "Neue Gerichte",
@@ -11233,6 +11598,11 @@
 "Neue Marge {0}, vorher {1}",
 "Nuovo margine {0}, prima {1}",
 "الهامش الجديد {0}، كان {1}"
+],
+"New price": [
+"Neuer Preis",
+"Nuovo prezzo",
+"سعر جديد"
 ],
 "New price: {0} to {1}": [
 "Neuer Preis: {0} auf {1}",
@@ -11779,6 +12149,11 @@
 "Non giustificato",
 "غير مُفسَّر"
 ],
+"Not approved": [
+"Nicht freigegeben",
+"Non approvato",
+"غير معتمد"
+],
 "Not asked for": [
 "Nicht angefordert",
 "Non richiesti",
@@ -11894,6 +12269,11 @@
 "Non trovato: serve un controllo più attento",
 "غير موجود: يحتاج إلى نظرة أدق"
 ],
+"Not in this supplier's catalogue": [
+"Nicht im Katalog dieses Lieferanten",
+"Non è nel catalogo di questo fornitore",
+"غير موجود في كتالوج هذا المورد"
+],
 "Not included": [
 "Nicht enthalten",
 "Non inclusa",
@@ -11963,6 +12343,11 @@
 "Nicht verlangt",
 "Non richiesto",
 "غير مطلوب"
+],
+"Not saved": [
+"Nicht gespeichert",
+"Non salvato",
+"لم يُحفظ"
 ],
 "Not sent": [
 "Nicht gesendet",
@@ -12179,6 +12564,11 @@
 "Niente da ordinare qui",
 "لا شيء للطلب هنا"
 ],
+"Nothing to save": [
+"Nichts zu speichern",
+"Niente da salvare",
+"لا شيء للحفظ"
+],
 "Nothing to use up today.": [
 "Heute nichts aufzubrauchen.",
 "Niente da consumare oggi.",
@@ -12299,6 +12689,16 @@
 "Ora vedi la demo come {0}.",
 "تعرض النسخة الآن بصفة {0}."
 ],
+"Numbers": [
+"Zahlen",
+"Numeri",
+"الأرقام"
+],
+"OMR, Omani rial": [
+"OMR, Omanischer Rial",
+"OMR, rial omanita",
+"OMR، ريال عماني"
+],
 "Occupancy": [
 "Belegung",
 "Occupazione",
@@ -12358,6 +12758,11 @@
 "Olivenöl",
 "Olio d'oliva",
 "زيت زيتون"
+],
+"Oman": [
+"Oman",
+"Oman",
+"عُمان"
 ],
 "On": [
 "An",
@@ -13149,10 +13554,20 @@
 "L'ordine copre",
 "يكفي الطلب"
 ],
+"Order cut-off": [
+"Bestellschluss",
+"Orario limite ordini",
+"آخر موعد للطلب"
+],
 "Order date": [
 "Bestelldatum",
 "Data ordine",
 "تاريخ الطلب"
+],
+"Order email": [
+"Bestell-E-Mail",
+"Email per gli ordini",
+"بريد الطلبات الإلكتروني"
 ],
 "Order from backup supplier": [
 "Beim Ersatzlieferanten bestellen",
@@ -13694,6 +14109,16 @@
 "Accesso POS {0} · motivo: nessuno registrato · approvazione: nessuna registrata",
 "دخول {0} · السبب: لم يُسجل · الموافقة: لم تُسجل"
 ],
+"Pack": [
+"Gebinde",
+"Confezione",
+"العبوة"
+],
+"Pack of {0}": [
+"Gebinde zu {0}",
+"Confezione da {0}",
+"عبوة من {0}"
+],
 "Pages": [
 "Seiten",
 "Pagine",
@@ -13879,6 +14304,11 @@
 "Stato pagamento: saldato al punto vendita",
 "حالة الدفع: سُدد في المنفذ"
 ],
+"Payment terms": [
+"Zahlungsbedingungen",
+"Termini di pagamento",
+"شروط الدفع"
+],
 "Peixaria Atlântico replied on WhatsApp: only {0} of salmon, at {1} a kilo. Tyll read two proposed changes from the reply. Apply each one to the order, or keep the order as it is.": [
 "Peixaria Atlântico hat per WhatsApp geantwortet: nur {0} Lachs, zu {1} pro Kilo. Tyll hat zwei vorgeschlagene Änderungen gelesen. Übernehmen Sie jede in die Bestellung oder lassen Sie sie unverändert.",
 "Peixaria Atlântico ha risposto su WhatsApp: solo {0} di salmone, a {1} al chilo. Tyll ha letto due modifiche proposte. Applicale all'ordine o mantienilo così.",
@@ -13918,6 +14348,11 @@
 "Person",
 "Persona",
 "الشخص"
+],
+"Phone": [
+"Telefon",
+"Telefono",
+"الهاتف"
 ],
 "Photo attached": [
 "Foto angehängt",
@@ -14049,6 +14484,11 @@
 "Previsto",
 "مخطط له"
 ],
+"Planned, not built. Today these come from the Excel or CSV import on Suppliers, checked in a preview before anything is saved.": [
+"Geplant, nicht gebaut. Heute kommen sie aus dem Excel- oder CSV-Import unter Lieferanten und werden in einer Vorschau geprüft, bevor etwas gespeichert wird.",
+"Previsto, non realizzato. Oggi arrivano dall'importazione Excel o CSV in Fornitori, controllata in anteprima prima di salvare.",
+"مخطط لها ولم تُبنَ بعد. تأتي حاليًا من استيراد ملف Excel أو CSV في صفحة الموردين، مع معاينة للتحقق قبل حفظ أي شيء."
+],
 "Planned. Flow uses simulated live tickets.": [
 "Geplant. Flow nutzt simulierte Bons.",
 "Previsto. Flow usa comande simulate.",
@@ -14153,6 +14593,11 @@
 "Portionen {0}",
 "Porzioni di {0}",
 "حصص {0}"
+],
+"Portugal": [
+"Portugal",
+"Portogallo",
+"البرتغال"
 ],
 "Portugal, IVA: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice. In the UAE {3} and in Saudi Arabia {4} apply.": [
 "Portugal, IVA: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben. In den VAE gelten {3} und in Saudi-Arabien {4}.",
@@ -14374,6 +14819,11 @@
 "Previsioni, demo Tyll",
 "التوقعات، عرض Tyll"
 ],
+"Preferred": [
+"Bevorzugt",
+"Preferito",
+"المفضل"
+],
 "Premium bottles against what was billed": [
 "Premiumflaschen im Vergleich zum Berechneten",
 "Bottiglie premium rispetto a quanto addebitato",
@@ -14479,6 +14929,16 @@
 "Prezzo sopra l'ordine",
 "سعر أعلى من الطلب"
 ],
+"Price alert": [
+"Preisalarm",
+"Avviso prezzo",
+"تنبيه السعر"
+],
+"Price alert checked": [
+"Preisalarm geprüft",
+"Avviso prezzo verificato",
+"تم التحقق من تنبيه السعر"
+],
 "Price change": [
 "Preisänderung",
 "Variazione prezzo",
@@ -14489,10 +14949,35 @@
 "Variazioni di prezzo",
 "تغييرات الأسعار"
 ],
+"Price checked": [
+"Preis geprüft",
+"Prezzo verificato",
+"تم التحقق من السعر"
+],
+"Price checked. It applies from its start date.": [
+"Preis geprüft. Er gilt ab seinem Startdatum.",
+"Prezzo verificato. Vale dalla sua data di inizio.",
+"تم التحقق من السعر. يُطبق من تاريخ بدايته."
+],
 "Price for {0}": [
 "Preis für {0}",
 "Prezzo per {0}",
 "السعر لـ {0}"
+],
+"Price list, Excel or CSV": [
+"Preisliste, Excel oder CSV",
+"Listino, Excel o CSV",
+"قائمة الأسعار، Excel أو CSV"
+],
+"Price list, next quarter": [
+"Preisliste, nächstes Quartal",
+"Listino, prossimo trimestre",
+"قائمة الأسعار للربع القادم"
+],
+"Price must be a number above 0 with up to {0} decimals": [
+"Der Preis muss eine Zahl über 0 mit bis zu {0} Dezimalstellen sein",
+"Il prezzo deve essere un numero sopra 0 con al massimo {0} decimali",
+"يجب أن يكون السعر رقمًا أكبر من 0 بحد أقصى {0} منازل عشرية"
 ],
 "Price of {0}": [
 "Preis von {0}",
@@ -14509,6 +14994,16 @@
 "Prezzo per unità (€)",
 "سعر الوحدة (باليورو)"
 ],
+"Price rise alert": [
+"Preisanstiegsalarm",
+"Avviso di aumento prezzo",
+"تنبيه ارتفاع الأسعار"
+],
+"Price rise alert changed": [
+"Preisanstiegsalarm geändert",
+"Avviso di aumento prezzo modificato",
+"تغيير تنبيه ارتفاع الأسعار"
+],
 "Price set by hand, below the menu": [
 "Preis von Hand gesetzt, unter der Karte",
 "Prezzo impostato a mano, sotto il menu",
@@ -14518,6 +15013,11 @@
 "Preis {0} auf {1}.",
 "Prezzo da {0} a {1}.",
 "السعر من {0} إلى {1}."
+],
+"Prices": [
+"Preise",
+"Prezzi",
+"الأسعار"
 ],
 "Prices and delivery differences": [
 "Preise und Lieferdifferenzen",
@@ -14594,6 +15094,11 @@
 "Prosecco",
 "بروسيكو"
 ],
+"Public demo session": [
+"Sitzung der öffentlichen Demo",
+"Sessione della demo pubblica",
+"جلسة العرض التجريبي العام"
+],
 "Pulling figures together for the weekly review": [
 "Zahlen für die Wochenbesprechung zusammentragen",
 "Raccolta dei dati per la revisione settimanale",
@@ -14618,6 +15123,11 @@
 "Bestellungen ({0})",
 "Ordini d'acquisto ({0})",
 "أوامر الشراء ({0})"
+],
+"Purchase orders are sent here as a PDF.": [
+"Bestellungen werden als PDF hierher gesendet.",
+"Gli ordini vengono inviati qui in PDF.",
+"تُرسل أوامر الشراء إلى هنا بصيغة PDF."
 ],
 "Purchase orders, deliveries, supplier invoices, counts": [
 "Bestellungen, Lieferungen, Lieferantenrechnungen, Zählungen",
@@ -14703,6 +15213,11 @@
 "Einkauf {0}",
 "Acquisti {0}",
 "المشتريات {0}"
+],
+"Purchasing, Muscat": [
+"Einkauf, Maskat",
+"Acquisti, Mascate",
+"المشتريات، مسقط"
 ],
 "Purchasing, for each order that waits. The storekeeper, for each delivery on its way.": [
 "Der Einkauf, für jede wartende Bestellung. Der Lagerverwalter, für jede Lieferung unterwegs.",
@@ -15229,6 +15744,11 @@
 "Rimborsi oltre {0} del conto, tardivi o non spiegati.",
 "مبالغ مستردة تتجاوز {0} من الفاتورة، أو متأخرة، أو غير مفسرة."
 ],
+"Regional Manager": [
+"Regionalmanager",
+"Regional Manager",
+"المدير الإقليمي"
+],
 "Regional manager": [
 "Regionalleitung",
 "Responsabile regionale",
@@ -15253,6 +15773,11 @@
 "Ablehnen",
 "Rifiuta",
 "رفض"
+],
+"Reject cookies": [
+"Cookies ablehnen",
+"Rifiuta i cookie",
+"رفض ملفات تعريف الارتباط"
 ],
 "Rejected or changes requested ({0})": [
 "Abgelehnt oder Änderungen angefordert ({0})",
@@ -16259,6 +16784,16 @@
 "Turni simulati. Essere in turno non prova chi ha versato. Conferma con un conteggio al turno successivo.",
 "جدول الورديات محاكاة. التواجد في الوردية ليس دليلًا على من سكب. تحقق بعدّ في الوردية التالية."
 ],
+"Row": [
+"Zeile",
+"Riga",
+"السطر"
+],
+"Rows marked Not saved are left out. Each price applies from its first day, and the price before it ends the day before. Saved in the audit log with your name.": [
+"Zeilen mit „Nicht gespeichert“ werden ausgelassen. Jeder Preis gilt ab seinem ersten Tag, der vorherige endet am Tag davor. Wird mit Ihrem Namen im Prüfprotokoll gespeichert.",
+"Le righe segnate Non salvato vengono escluse. Ogni prezzo vale dal suo primo giorno e il prezzo precedente finisce il giorno prima. Salvato nel registro con il tuo nome.",
+"تُستبعد الأسطر المعلّمة بعبارة لم يُحفظ. يُطبق كل سعر من يومه الأول، وينتهي السعر السابق في اليوم الذي قبله. يُحفظ في سجل التدقيق باسمك."
+],
 "Rule": [
 "Regel",
 "Regola",
@@ -16393,6 +16928,11 @@
 "Reicht noch",
 "Finisce tra",
 "ينفد خلال"
+],
+"SAR, Saudi riyal": [
+"SAR, Saudi-Riyal",
+"SAR, riyal saudita",
+"SAR، ريال سعودي"
 ],
 "Safety stock": [
 "Sicherheitsbestand",
@@ -16594,15 +17134,30 @@
 "Piattini da tazza",
 "صحون فناجين"
 ],
+"Saudi Arabia": [
+"Saudi-Arabien",
+"Arabia Saudita",
+"المملكة العربية السعودية"
+],
 "Save": [
 "Speichern",
 "Salva",
 "حفظ"
 ],
+"Save alert": [
+"Alarm speichern",
+"Salva l'avviso",
+"حفظ التنبيه"
+],
 "Save assignment": [
 "Zuweisung speichern",
 "Salva l'assegnazione",
 "حفظ الإسناد"
+],
+"Save hotel settings": [
+"Hoteleinstellungen speichern",
+"Salva le impostazioni dell'hotel",
+"حفظ إعدادات الفندق"
 ],
 "Save limits": [
 "Grenzen speichern",
@@ -16613,6 +17168,11 @@
 "Nachzählung speichern",
 "Salva nuovo conteggio",
 "احفظ إعادة الجرد"
+],
+"Save supplier": [
+"Lieferant speichern",
+"Salva il fornitore",
+"حفظ المورد"
 ],
 "Save the override": [
 "Manuellen Preis speichern",
@@ -16638,6 +17198,16 @@
 "Laufreihenfolge speichern",
 "Salva ordine di percorso",
 "احفظ ترتيب السير"
+],
+"Save {0} price": [
+"{0} Preis speichern",
+"Salva {0} prezzo",
+"حفظ {0} سعر"
+],
+"Save {0} prices": [
+"{0} Preise speichern",
+"Salva {0} prezzi",
+"حفظ {0} أسعار"
 ],
 "Save, next": [
 "Speichern, weiter",
@@ -17439,6 +18009,11 @@
 "Impostato da",
 "حدده"
 ],
+"Set by finance, never a live feed. Each order keeps the rate and date it was made with; a new rate applies to new orders.": [
+"Von der Finanzabteilung festgelegt, nie live abgerufen. Jede Bestellung behält Kurs und Datum, mit denen sie angelegt wurde; ein neuer Kurs gilt für neue Bestellungen.",
+"Fissati dall'amministrazione, mai in tempo reale. Ogni ordine mantiene il tasso e la data con cui è stato creato; un nuovo tasso vale per i nuovi ordini.",
+"تحددها الإدارة المالية، وليست تغذية مباشرة. يحتفظ كل أمر بالسعر والتاريخ اللذين أُنشئ بهما، ويُطبق السعر الجديد على الأوامر الجديدة."
+],
 "Set by hand": [
 "Von Hand gesetzt",
 "Impostato a mano",
@@ -17884,6 +18459,11 @@
 "Accesso",
 "تسجيل الدخول"
 ],
+"Sign-in, where your group's records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown.": [
+"Anmeldung, wo die Daten Ihrer Gruppe liegen und wie sie geschützt sind, und wer was getan hat. Es werden nur Personen und Daten Ihrer eigenen Hotelgruppe gezeigt.",
+"Accesso, dove sono conservati i dati del tuo gruppo e come sono protetti, e chi ha fatto cosa. Sono mostrati solo le persone e i dati del tuo gruppo alberghiero.",
+"تسجيل الدخول، ومكان حفظ سجلات مجموعتك وكيفية حمايتها، ومن فعل ماذا. تظهر فقط بيانات وأشخاص مجموعتك الفندقية."
+],
 "Sign-in, where {0}'s records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown.": [
 "Anmeldung, wo die Daten von {0} liegen und wie sie geschützt sind, und wer was getan hat. Es werden nur Personen und Daten Ihrer eigenen Hotelgruppe gezeigt.",
 "Accesso, dove sono conservati i dati di {0} e come sono protetti, e chi ha fatto cosa. Sono mostrati solo persone e dati del tuo gruppo alberghiero.",
@@ -18148,6 +18728,11 @@
 "Spa",
 "Spa",
 "السبا"
+],
+"Spain": [
+"Spanien",
+"Spagna",
+"إسبانيا"
 ],
 "Sparkling water": [
 "Sprudelwasser",
@@ -18699,6 +19284,21 @@
 "Fornitore",
 "المورد"
 ],
+"Supplier approval removed": [
+"Lieferantenfreigabe entfernt",
+"Approvazione del fornitore rimossa",
+"إلغاء اعتماد المورد"
+],
+"Supplier approved for the group": [
+"Lieferant für die Gruppe freigegeben",
+"Fornitore approvato per il gruppo",
+"اعتماد المورد للمجموعة"
+],
+"Supplier approved for the hotel": [
+"Lieferant für das Hotel freigegeben",
+"Fornitore approvato per l'hotel",
+"اعتماد المورد للفندق"
+],
 "Supplier change": [
 "Änderung des Lieferanten",
 "Modifica del fornitore",
@@ -18868,6 +19468,11 @@
 "Lieferant wechseln",
 "Cambia fornitore",
 "تغيير المورد"
+],
+"Switzerland": [
+"Schweiz",
+"Svizzera",
+"سويسرا"
 ],
 "Synced at 06:00: two new dishes, a price change and a dish taken off. Check the suggested recipe for a new dish and confirm it. Until then it carries a standard cost.": [
 "Um 06:00 synchronisiert: zwei neue Gerichte, eine Preisänderung und ein gestrichenes Gericht. Das vorgeschlagene Rezept für ein neues Gericht prüfen und bestätigen. Bis dahin gelten Standardkosten.",
@@ -19074,6 +19679,11 @@
 "Membro del team",
 "عضو الفريق"
 ],
+"Terms at this hotel.": [
+"Konditionen in diesem Hotel.",
+"Condizioni in questo hotel.",
+"الشروط في هذا الفندق."
+],
 "Tested adapters for each customer’s POS, PMS, stock and accounting systems.": [
 "Getestete Adapter für POS-, PMS-, Bestands- und Buchhaltungssysteme jedes Kunden.",
 "Adattatori testati per i sistemi POS, PMS, scorte e contabilità di ogni cliente.",
@@ -19188,6 +19798,11 @@
 "Die F&B-Grenze muss mindestens so hoch wie die der Buchhaltung sein und die des General Managers über der F&B-Grenze liegen.",
 "Il limite F&B deve essere pari o superiore a quello della contabilità, e quello del direttore generale superiore al limite F&B.",
 "يجب أن يكون حد الأغذية والمشروبات مساويًا لحد المحاسبة أو أعلى، وحد المدير العام أعلى من حد الأغذية والمشروبات."
+],
+"The Lightspeed and Mews sample responses hold the {0}’s bills and guests, so they are shown to its roles only. Every connection and its state is listed in Settings.": [
+"Die Lightspeed- und Mews-Beispielantworten enthalten Rechnungen und Gäste des {0}, daher sehen sie nur dessen Rollen. Jede Verbindung und ihr Stand stehen in den Einstellungen.",
+"Le risposte di esempio di Lightspeed e Mews contengono conti e ospiti del {0}, quindi le vedono solo i suoi ruoli. Ogni collegamento e il suo stato sono elencati nelle Impostazioni.",
+"تحتوي ردود Lightspeed وMews النموذجية على فواتير ونزلاء {0}، لذا لا تظهر إلا لأدواره. كل اتصال وحالته مذكوران في الإعدادات."
 ],
 "The actual cost of sales, opening stock plus purchases less closing stock, comes from the approved full stock takes at each month end.": [
 "Der tatsächliche Wareneinsatz, Anfangsbestand plus Einkäufe minus Endbestand, ergibt sich aus den freigegebenen vollständigen Inventuren zu jedem Monatsende.",
@@ -19394,6 +20009,11 @@
 "Il controller finanziario o il direttore generale sceglie il metodo.",
 "يختار المراقب المالي أو المدير العام الطريقة."
 ],
+"The financial controller or the general manager sets the alert.": [
+"Den Alarm legt der Finanzcontroller oder die Hotelleitung fest.",
+"L'avviso lo imposta il controller finanziario o il direttore generale.",
+"يحدد المراقب المالي أو المدير العام هذا التنبيه."
+],
 "The financial controller or the general manager sets the limits.": [
 "Der Financial Controller oder der General Manager legt die Grenzen fest.",
 "I limiti li fissa il financial controller o il direttore generale.",
@@ -19423,6 +20043,11 @@
 "Der General Manager genehmigt zusätzlich Bestellungen über {0}.",
 "Il direttore generale approva anche gli ordini sopra {0}.",
 "يعتمد المدير العام أيضاً الطلبات التي تتجاوز {0}."
+],
+"The general manager, the financial controller or the owner changes these.": [
+"Diese ändert die Hotelleitung, der Finanzcontroller oder der Eigentümer.",
+"Le modifica il direttore generale, il controller finanziario o il proprietario.",
+"يغيّرها المدير العام أو المراقب المالي أو المالك."
 ],
 "The guest bill of room {0} has no matching line. The folio line for this charge is on room {1}.": [
 "Die Gästerechnung von Zimmer {0} hat keine passende Zeile. Die Foliozeile für diese Belastung steht auf Zimmer {1}.",
@@ -19849,6 +20474,11 @@
 "I dati lo rendono improbabile",
 "تجعل السجلات هذا غير مرجح"
 ],
+"The records of {0} are kept in their own files, apart from every other hotel group, and each file is checked on every read. Passwords, PINs and session keys are stored only as salted hashes.": [
+"Die Daten von {0} liegen in eigenen Dateien, getrennt von jeder anderen Hotelgruppe, und jede Datei wird bei jedem Lesen geprüft. Passwörter, PINs und Sitzungsschlüssel werden nur als gesalzene Hashes gespeichert.",
+"I dati di {0} sono conservati in file propri, separati da ogni altro gruppo alberghiero, e ogni file viene controllato a ogni lettura. Password, PIN e chiavi di sessione sono salvati solo come hash con sale.",
+"تُحفظ سجلات {0} في ملفات خاصة بها، منفصلة عن كل مجموعة فندقية أخرى، ويُفحص كل ملف عند كل قراءة. تُخزن كلمات المرور والأرقام السرية ومفاتيح الجلسات كقيم تجزئة مملّحة فقط."
+],
 "The removal is one possible explanation for part of that difference. Neither record shows that the item was served.": [
 "Das Entfernen ist eine mögliche Erklärung für einen Teil dieser Differenz. Keiner der Datensätze zeigt, dass der Artikel serviert wurde.",
 "La rimozione è una possibile spiegazione per parte di quella differenza. Nessuno dei due dati mostra che l'articolo sia stato servito.",
@@ -20189,6 +20819,11 @@
 "Questi articoli finiscono prima che un ordine successivo possa arrivare.",
 "تنفد هذه الأصناف قبل أن يصل طلب لاحق."
 ],
+"These terms apply at {0} only. Another hotel in the group keeps its own terms, or its own supplier, for the same items.": [
+"Diese Konditionen gelten nur im {0}. Ein anderes Hotel der Gruppe behält eigene Konditionen oder einen eigenen Lieferanten für dieselben Artikel.",
+"Queste condizioni valgono solo per {0}. Un altro hotel del gruppo mantiene le proprie condizioni, o il proprio fornitore, per gli stessi articoli.",
+"تنطبق هذه الشروط على {0} فقط. يحتفظ أي فندق آخر في المجموعة بشروطه أو بمورده الخاص للأصناف نفسها."
+],
 "They are on the Automatic ordering tab.": [
 "Sie stehen auf dem Reiter Automatische Bestellung.",
 "Sono nella scheda Ordine automatico.",
@@ -20263,6 +20898,11 @@
 "Diesem Demo-Server wurde keine Region zugewiesen",
 "A questo server demo non è stata assegnata una regione",
 "لم تُحدد منطقة لخادم العرض هذا"
+],
+"This demo uses cookies": [
+"Diese Demo verwendet Cookies",
+"Questa demo usa i cookie",
+"يستخدم هذا العرض التجريبي ملفات تعريف الارتباط"
 ],
 "This is a demonstration. These are the main pieces of work between it and a production system.": [
 "Dies ist eine Demonstration. Das sind die wichtigsten Schritte bis zum Produktivsystem.",
@@ -20454,6 +21094,11 @@
 "Ora",
 "الوقت"
 ],
+"Time zone": [
+"Zeitzone",
+"Fuso orario",
+"المنطقة الزمنية"
+],
 "Times are when the change reached the demo server.": [
 "Die Zeiten zeigen, wann die Änderung den Demo-Server erreicht hat.",
 "Gli orari indicano quando la modifica ha raggiunto il server della demo.",
@@ -20598,6 +21243,11 @@
 "Heute",
 "Oggi",
 "اليوم"
+],
+"Today ({0})": [
+"Heute ({0})",
+"Oggi ({0})",
+"اليوم ({0})"
 ],
 "Today at {0}:": [
 "Heute in {0}:",
@@ -21234,6 +21884,11 @@
 "Inserisci i tuoi dati per vedere la stessa stima per il tuo hotel. Nulla viene salvato o inviato.",
 "أدخل أرقامك لترى التقدير نفسه لفندقك. لا يُحفظ شيء ولا يُرسل."
 ],
+"USD, US dollar": [
+"USD, US-Dollar",
+"USD, dollaro USA",
+"USD، دولار أمريكي"
+],
 "Unapproved removals in the last {0} days that cluster under one POS login.": [
 "Nicht freigegebene Entfernungen der letzten {0} Tage, gehäuft unter einem POS-Login.",
 "Rimozioni non approvate negli ultimi {0} giorni concentrate su un accesso POS.",
@@ -21243,6 +21898,11 @@
 "Nicht zugewiesen",
 "Non assegnato",
 "غير مسند"
+],
+"Unchanged": [
+"Unverändert",
+"Invariato",
+"دون تغيير"
 ],
 "Under half of target stock": [
 "Unter der Hälfte des Zielbestands",
@@ -21269,6 +21929,11 @@
 "Annulla",
 "تراجع"
 ],
+"Undo changes": [
+"Änderungen verwerfen",
+"Annulla le modifiche",
+"التراجع عن التغييرات"
+],
 "Unexplained difference": [
 "Ungeklärte Differenz",
 "Differenza non spiegata",
@@ -21293,6 +21958,16 @@
 "Stückpreis",
 "Prezzo unitario",
 "سعر الوحدة"
+],
+"United Arab Emirates": [
+"Vereinigte Arabische Emirate",
+"Emirati Arabi Uniti",
+"الإمارات العربية المتحدة"
+],
+"United Kingdom": [
+"Vereinigtes Königreich",
+"Regno Unito",
+"المملكة المتحدة"
 ],
 "Units": [
 "Einheiten",
@@ -21368,6 +22043,11 @@
 "Gestiegen von {0} in den {1} Tagen davor",
 "In aumento da {0} nei {1} giorni precedenti",
 "ارتفاع من {0} في الأيام الـ {1} السابقة"
+],
+"Up {0}": [
+"Plus {0}",
+"Più {0}",
+"ارتفاع {0}"
 ],
 "Upcoming events: operational cost estimates": [
 "Kommende Events: geschätzte Betriebskosten",
@@ -21599,6 +22279,11 @@
 "Usato più di quanto acquistato",
 "استخدام أكثر من المشتريات"
 ],
+"Used on every new purchase order and invoice check. Catalogue lines on the standard rate follow a change; a line given its own rate keeps it.": [
+"Gilt für jede neue Bestellung und Rechnungsprüfung. Katalogzeilen mit dem Regelsatz folgen einer Änderung; eine Zeile mit eigenem Satz behält ihn.",
+"Vale per ogni nuovo ordine e controllo fattura. Le righe di catalogo con l'aliquota ordinaria seguono la modifica; una riga con aliquota propria la mantiene.",
+"تُطبق على كل أمر شراء جديد وكل تدقيق فاتورة. بنود الكتالوج بالنسبة القياسية تتبع التغيير، والبند الذي له نسبة خاصة يحتفظ بها."
+],
 "Used without a record: a transfer, a staff meal or portions above the recipe.": [
 "Ohne Eintrag verbraucht: eine Umbuchung, ein Personalessen oder Portionen über dem Rezept.",
 "Usato senza registrazione: un trasferimento, un pasto del personale o porzioni sopra la ricetta.",
@@ -21649,10 +22334,25 @@
 "IVA",
 "ضريبة القيمة المضافة"
 ],
+"VAT on purchases, {0}": [
+"MwSt. auf Einkäufe, {0}",
+"IVA sugli acquisti, {0}",
+"ضريبة القيمة المضافة على المشتريات، {0}"
+],
 "VAT {0} on {1}": [
 "MwSt. {0} auf {1}",
 "IVA {0} su {1}",
 "ضريبة {0} على {1}"
+],
+"Valid": [
+"Gültig",
+"Validità",
+"الصلاحية"
+],
+"Valuation method": [
+"Bewertungsmethode",
+"Metodo di valutazione",
+"طريقة التقييم"
 ],
 "Value": [
 "Wert",
@@ -22574,6 +23274,11 @@
 "Quando un fornitore alza un prezzo, Tyll lo applica a ogni ricetta e mostra cosa fare. Decidi tu.",
 "عندما يرفع مورد سعرًا، يحسبه Tyll في كل وصفة ويعرض ما يمكن فعله. القرار لك."
 ],
+"When a supplier’s new contract price is more than {0} above today’s, purchasing and the regional manager get a price alert before it applies.": [
+"Liegt der neue Vertragspreis eines Lieferanten mehr als {0} über dem heutigen, erhalten Einkauf und Regionalmanager einen Preisalarm, bevor er gilt.",
+"Quando il nuovo prezzo contrattuale di un fornitore supera di oltre {0} quello di oggi, gli acquisti e il regional manager ricevono un avviso prima che entri in vigore.",
+"عندما يزيد سعر العقد الجديد لدى مورد بأكثر من {0} عن سعر اليوم، يتلقى قسم المشتريات والمدير الإقليمي تنبيهًا بالسعر قبل تطبيقه."
+],
 "When late, on average": [
 "Bei Verspätung im Schnitt",
 "Quando in ritardo, in media",
@@ -22913,6 +23618,11 @@
 "Mit der offenen Flasche {0} Flaschen verbraucht, die {1} Portionen ergeben sollten.",
 "Con la bottiglia aperta, {0} bottiglie usate, che dovrebbero dare {1} misure.",
 "مع الزجاجة المفتوحة، استُخدمت {0} زجاجات، يُفترض أن تعطي {1} جرعة."
+],
+"With your consent, we use cookies to see which demo pages are opened and for how long, so we can improve Tyll. No name, email or IP address is stored, and records are deleted after {0} days. You can change your choice at any time in Settings.": [
+"Mit Ihrer Zustimmung sehen wir per Cookie, welche Demoseiten wie lange geöffnet werden, um Tyll zu verbessern. Kein Name, keine E-Mail und keine IP-Adresse wird gespeichert, und die Einträge werden nach {0} Tagen gelöscht. Sie können Ihre Wahl jederzeit in den Einstellungen ändern.",
+"Con il tuo consenso usiamo i cookie per vedere quali pagine della demo vengono aperte e per quanto tempo, così da migliorare Tyll. Non salviamo nome, email o indirizzo IP, e i dati vengono cancellati dopo {0} giorni. Puoi cambiare la scelta in qualsiasi momento nelle Impostazioni.",
+"بموافقتك نستخدم ملفات تعريف الارتباط لمعرفة صفحات العرض التي تُفتح ومدة فتحها، لنحسّن Tyll. لا نحفظ أي اسم أو بريد إلكتروني أو عنوان IP، وتُحذف السجلات بعد {0} يومًا. يمكنك تغيير اختيارك في أي وقت من الإعدادات."
 ],
 "Within": [
 "Innerhalb",
@@ -24599,6 +25309,11 @@
 "{0} fatturati",
 "{0} مفوترة"
 ],
+"{0} bills in {1}. Set by the group financial controller, {2}.": [
+"{0} rechnet in {1} ab. Festgelegt vom Finanzcontroller der Gruppe, {2}.",
+"{0} fattura in {1}. Fissato dal controller finanziario del gruppo, {2}.",
+"{0} يصدر فواتيره بعملة {1}. حدده المراقب المالي للمجموعة، {2}."
+],
 "{0} bills were opened elsewhere at {1} within {2} minutes of seating, for {3} guest:": [
 "{0} Rechnungen wurden anderswo im {1} innerhalb von {2} Minuten nach dem Platzieren eröffnet, für {3} Gast:",
 "{0} conti sono stati aperti altrove da {1} entro {2} minuti dall'accomodamento, per {3} ospite:",
@@ -25099,6 +25814,16 @@
 "{0} giorni da guardare.",
 "{0} أيام للمراجعة."
 ],
+"{0} decimals.": [
+"{0} Dezimalstellen.",
+"{0} decimali.",
+"{0} منازل عشرية."
+],
+"{0} decimals. Fixed once the hotel has records.": [
+"{0} Dezimalstellen. Fest, sobald das Hotel Buchungen hat.",
+"{0} decimali. Fissa quando l'hotel ha dei movimenti.",
+"{0} منازل عشرية. تُثبَّت بمجرد وجود سجلات للفندق."
+],
 "{0} deliveries": [
 "{0} Lieferungen",
 "{0} consegne",
@@ -25413,6 +26138,11 @@
 "{0} von {1}, {2} ohne MwSt.",
 "{0} da {1}, {2} IVA esclusa",
 "{0} من {1}، {2} قبل الضريبة"
+],
+"{0} from {1}: {2} to {3} from {4}, up {5}. Above the {6} price rise alert.": [
+"{0} von {1}: {2} auf {3} ab {4}, plus {5}. Über dem Preisanstiegsalarm von {6}.",
+"{0} da {1}: da {2} a {3} dal {4}, più {5}. Sopra l'avviso di aumento del {6}.",
+"{0} من {1}: من {2} إلى {3} اعتبارًا من {4}، بارتفاع {5}. أعلى من تنبيه ارتفاع الأسعار البالغ {6}."
 ],
 "{0} full bottles were issued to the bar for empties handed back, against {1} a week on average in the weeks before.": [
 "{0} volle Flaschen wurden gegen zurückgegebene Leergut an die Bar ausgegeben, gegenüber durchschnittlich {1} pro Woche in den Wochen davor.",
@@ -26874,6 +27604,16 @@
 "{0} variazioni di prezzo",
 "{0} تغييرات في الأسعار"
 ],
+"{0} prices saved for {1}.": [
+"{0} Preise für {1} gespeichert.",
+"{0} prezzi salvati per {1}.",
+"تم حفظ {0} أسعار لـ {1}."
+],
+"{0} prices saved for {1}. {2} price alert opened.": [
+"{0} Preise für {1} gespeichert. {2} Preisalarm geöffnet.",
+"{0} prezzi salvati per {1}. {2} avviso prezzo aperto.",
+"تم حفظ {0} أسعار لـ {1}. فُتح {2} تنبيه سعر."
+],
 "{0} profit, estimate": [
 "{0} Gewinn, geschätzt",
 "{0} di profitto, stima",
@@ -27839,6 +28579,11 @@
 "{0} {1} da {2}.",
 "{0} {1} من {2}."
 ],
+"{0} {1} in {2}": [
+"{0} {1} in {2}",
+"{0} {1} in {2}",
+"{0} {1} بعملة {2}"
+],
 "{0} {1} to {2}. About {3} a month at current sales. Choose what to do.": [
 "{0} {1} auf {2}. Etwa {3} pro Monat bei aktuellem Absatz. Entscheiden Sie, was zu tun ist.",
 "{0} da {1} a {2}. Circa {3} al mese con le vendite attuali. Scegli cosa fare.",
@@ -28303,6 +29048,11 @@
 "{0}, Barkeeper",
 "{0}, barista",
 "{0}، ساقي البار"
+],
+"{0}, bills in {1}": [
+"{0}, rechnet in {1} ab",
+"{0}, fattura in {1}",
+"{0}، يصدر فواتيره بعملة {1}"
 ],
 "{0}, case of {1}": [
 "{0}, Kiste mit {1}",
@@ -28809,6 +29559,16 @@
 "{0}. Ogni hotel imposta la propria.",
 "{0}. يحدد كل فندق طريقته."
 ],
+"{0}. Each hotel works in its own currency, set in Settings, Hotel. Two currencies are never added as they stand: a view across hotels converts each at the rates finance set.": [
+"{0}. Jedes Hotel arbeitet in seiner eigenen Währung, festgelegt unter Einstellungen, Hotel. Zwei Währungen werden nie unverändert addiert: Eine Ansicht über mehrere Hotels rechnet jede zu den Kursen der Finanzabteilung um.",
+"{0}. Ogni hotel lavora nella propria valuta, impostata in Impostazioni, Hotel. Due valute non si sommano mai così come sono: una vista su più hotel le converte ai tassi fissati dall'amministrazione.",
+"{0}. يعمل كل فندق بعملته الخاصة المحددة في الإعدادات، الفندق. لا تُجمع عملتان كما هما أبدًا: العرض الذي يشمل عدة فنادق يحوّل كل عملة بالأسعار التي حددتها الإدارة المالية."
+],
+"{0}. Every amount, figure and date in this hotel follows these settings.": [
+"{0}. Jeder Betrag, jede Zahl und jedes Datum in diesem Hotel folgt diesen Einstellungen.",
+"{0}. Ogni importo, cifra e data di questo hotel segue queste impostazioni.",
+"{0}. تتبع كل المبالغ والأرقام والتواريخ في هذا الفندق هذه الإعدادات."
+],
 "{0}. Fictional suppliers, addresses and prices. Simulated data.": [
 "{0}. Fiktive Lieferanten, Adressen und Preise. Simulierte Daten.",
 "{0}. Fornitori, indirizzi e prezzi fittizi. Dati simulati.",
@@ -28868,6 +29628,11 @@
 "{0}: gezählt {1}, erwartet {2}, wartet auf eine Führungskraft",
 "{0}: contati {1}, attesi {2}, in attesa di un responsabile",
 "{0}: المعدود {1}، المتوقع {2}، بانتظار المدير"
+],
+"{0}: food {1}, beverage {2}, inventory {3}. Shown on every purchase order and invoice.": [
+"{0}: Speisen {1}, Getränke {2}, Inventar {3}. Auf jeder Bestellung und Rechnung angegeben.",
+"{0}: cibo {1}, bevande {2}, inventario {3}. Indicata su ogni ordine e fattura.",
+"{0}: الطعام {1}، المشروبات {2}، المخزون {3}. تظهر على كل أمر شراء وفاتورة."
 ],
 "{0}: legitimate correction": [
 "{0}: legitime Korrektur",

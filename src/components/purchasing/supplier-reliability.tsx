@@ -1,6 +1,7 @@
 "use client";
 // Supplier reliability, a tab of Suppliers: which suppliers deliver late, by how much, and on which weekdays.
 // From the delivery record goods in keeps (simulated history). The least reliable come first; the rest are folded.
+import { homeHotel } from "@/lib/domain/access";
 import { useState, type ReactNode } from "react";
 import { Section } from "@/components/disclosure";
 import { StripTrend } from "@/components/charts";
@@ -59,8 +60,8 @@ function SupplierCard({ r }: { r: ReliabilityRow }) {
 
 export function SupplierReliability({ tabs }: { tabs?: ReactNode }) {
   const { propertyId: feedPid } = useAlertFeed();
-  const { propertyId } = useView();
-  const pid = feedPid ?? propertyId ?? "lis";
+  const { propertyId, user } = useView();
+  const pid = feedPid ?? propertyId ?? homeHotel(user);
   const [weeks, setWeeks] = useState<"4" | "12">("12");
   const { data, error } = useApi<{ rows: ReliabilityRow[]; weeks: number }>(`/api/deliveries/reliability?propertyId=${pid}&weeks=${weeks}`);
   const rows = data?.rows ?? [];

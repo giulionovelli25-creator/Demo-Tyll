@@ -1,5 +1,6 @@
 // Keeps the page in the chosen language. It translates text as React renders it, and remembers the English so it can always go back.
-import type { Translator } from "./translate";
+/** Anything that turns the English on screen into what is shown: the translator, or the hotel format in English. */
+type Translator = { translate(text: string): string };
 
 const ATTRS = ["placeholder", "aria-label", "title"] as const;
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT", "KBD"]);

@@ -58,6 +58,32 @@ function ApprovalLimits({ propertyId, data, money }: { propertyId: string; data:
   );
 }
 
+/** Step 4: a new contract price above today's by more than this opens a price alert for purchasing. Default 5%. */
+function PriceRiseSetting({ propertyId, data }: { propertyId: string; data: Settings }) {
+  const act = useProcAction();
+  const pct = Math.round((data.settings.priceRiseAlert ?? 0.05) * 1000) / 10;
+  const [v, setV] = useState<string | null>(null);
+  const save = async () => {
+    try {
+      await act("/api/procurement", { action: "price_threshold", propertyId, threshold: Number(v) / 100 });
+      toast.done(`Price alerts now open above ${Number(v)}%. Applies to the next price list.`);
+      setV(null);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "The alert could not be saved."); }
+  };
+  return (
+    <section>
+      <h3 className="text-[13px] font-medium text-ink">Price rise alert</h3>
+      <p className="mt-1 text-graphite">When a supplier&rsquo;s new contract price is more than {pct}% above today&rsquo;s, purchasing and the regional manager get a price alert before it applies.</p>
+      {data.mayChange ? (
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <Field label="Alert above (%)" type="number" inputMode="decimal" min={1} max={50} step={0.5} value={v ?? String(pct)} onChange={(e) => setV(e.target.value)} className="w-40" />
+          {v !== null && Number(v) !== pct && <Button variant="primary" onClick={save}>Save alert</Button>}
+        </div>
+      ) : <Note className="mt-2">The financial controller or the general manager sets the alert.</Note>}
+    </section>
+  );
+}
+
 export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const { data } = usePurchasingSettings(propertyId);
   const act = useProcAction();
@@ -77,7 +103,7 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const pts = savedPts ?? data.settings.marginAlertPts ?? DEFAULT_THRESHOLD;
   const saveThreshold = async () => {
     try {
-      const r = await api<{ threshold: number }>("/api/margin-alerts", { method: "POST", body: { action: "threshold", threshold: Number(threshold) } });
+      const r = await api<{ threshold: number }>("/api/margin-alerts", { method: "POST", body: { action: "threshold", propertyId, threshold: Number(threshold) } });
       setSavedPts(r.threshold);
       setThreshold(null);
       toast.done(`Margin alerts now open at ${r.threshold} points. Applies to the next confirmed price change.`);
@@ -86,7 +112,7 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
   const tolPct = Math.round((savedTol ?? data.settings.shortWeightPct ?? 0.02) * 1000) / 10;
   const saveTol = async () => {
     try {
-      const r = await api<{ tolerance: number }>("/api/delivery-notes", { method: "POST", body: { action: "tolerance", pct: Number(tol) } });
+      const r = await api<{ tolerance: number }>("/api/delivery-notes", { method: "POST", body: { action: "tolerance", propertyId, pct: Number(tol) } });
       setSavedTol(r.tolerance); setTol(null);
       toast.done(`Short weight now starts above ${Math.round(r.tolerance * 1000) / 10}%. Applies to the next delivery note.`);
     } catch (e) { toast.error(e instanceof Error ? e.message : "The tolerance could not be saved."); }
@@ -101,8 +127,8 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
           {data.mayChange ? (method && method !== data.settings.valuation && <Button className="mt-3" variant="primary" onClick={save}>Use this method</Button>) : <Note className="mt-2">The financial controller or the general manager chooses the method.</Note>}
         </section>
         <section className="grid gap-4 sm:grid-cols-2">
-          <div><h3 className="text-[13px] font-medium text-ink">Currency</h3><p className="mt-1 text-graphite">{data.currency}. Each hotel reports in its own currency: EUR, AED or SAR. Amounts in different currencies are never added together.</p></div>
-          <div><h3 className="text-[13px] font-medium text-ink">VAT</h3><p className="mt-1 text-graphite">{data.vat.label}: {data.vat.rates.map((r) => `${r.area.toLowerCase()} ${fmtPct(r.rate, 0)}`).join(", ")}. Shown on every purchase order and invoice. In the UAE 5% and in Saudi Arabia 15% apply.</p></div>
+          <div><h3 className="text-[13px] font-medium text-ink">Currency</h3><p className="mt-1 text-graphite">{data.currency}. Each hotel works in its own currency, set in Settings, Hotel. Two currencies are never added as they stand: a view across hotels converts each at the rates finance set.</p></div>
+          <div><h3 className="text-[13px] font-medium text-ink">VAT</h3><p className="mt-1 text-graphite">{data.vat.label}: {data.vat.rates.map((r) => `${r.area.toLowerCase()} ${fmtPct(r.rate, r.rate * 100 % 1 ? 1 : 0)}`).join(", ")}. Shown on every purchase order and invoice.</p></div>
         </section>
         <ApprovalLimits propertyId={propertyId} data={data} money={money} />
         <section>
@@ -120,6 +146,7 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
             </div>
           ) : <Note className="mt-2">The F&amp;B director sets the threshold.</Note>}
         </section>
+        <PriceRiseSetting propertyId={propertyId} data={data} />
         <section>
           <h3 className="text-[13px] font-medium text-ink">Short weight</h3>
           <p className="mt-1 text-graphite">When the receiving scale shows less than the delivery note by more than {tolPct}%, the line is a &ldquo;Short weight&rdquo; difference with a credit request. Smaller gaps are ordinary variation.</p>

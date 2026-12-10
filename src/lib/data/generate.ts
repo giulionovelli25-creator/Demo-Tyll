@@ -5,7 +5,8 @@ import type {
   LiveOrder, OccupancyDay, Order, OrderLine, Outcome, Outlet, ReservationDay, Room, RoomCharge, RoomStatus, Transfer, WasteLog, WasteReason,
 } from "../types";
 import { DATA_START, DEMO_NOW_MIN, DEMO_TODAY, addDays, diffDays, eachDay, isWeekend, rng, round2, weekday, rel } from "../util";
-import { INGREDIENTS, MENU_ITEMS, OUTLETS, PROPERTIES, ingredientById, itemById, outletsOfProperty, propertyById } from "./catalog";
+import { DEMO_GROUP_BILLING, DEMO_GROUP_RATE_DAY, DEMO_GROUP_RATE_TEXT } from "./demo-group";
+import { INGREDIENTS, MENU_ITEMS, OUTLETS, PROPERTIES, ingredientById, itemById, outletById, outletsOfProperty, propertyById } from "./catalog";
 import { detectExceptions } from "../domain/detect";
 import { avgDailyUsage, deliveryOvercharge, orderPack, usageFromSales, varianceAllocation, wasteQuantities } from "../domain/inventory";
 import { buildRollups, lineValue, orderTotals } from "../domain/orders";
@@ -571,6 +572,12 @@ function withFolio(c: RoomCharge): RoomCharge {
   return { ...c, postedMin, checkoutMin };
 }
 
+/**
+ * Rooms and guest services (room charges, the in-house list, housekeeping) are simulated for the demo's own hotel only.
+ * The separate demo group's hotels show "not set up for your hotel in this demo" there, so no record is made for them.
+ */
+const GUEST_HOTEL = (outletId: string) => !propertyById[outletById[outletId].propertyId].orgId;
+
 function buildRoomCharges(orders: Order[]): RoomCharge[] {
   const out: RoomCharge[] = [];
   // The interface between the tills and the PMS rarely fails (ROOM_RATES).
@@ -581,7 +588,7 @@ function buildRoomCharges(orders: Order[]): RoomCharge[] {
     return [expected];
   };
   for (const o of orders) {
-    if (o.payment !== "room" || o.voided) continue;
+    if (o.payment !== "room" || o.voided || !GUEST_HOTEL(o.outletId)) continue;
     const t = orderTotals(o);
     if (t.net <= 0) continue;
     const outlet = OUTLETS.find((x) => x.id === o.outletId)!;
@@ -593,7 +600,7 @@ function buildRoomCharges(orders: Order[]): RoomCharge[] {
     });
   }
   // Minibar, spa and laundry postings over the whole history, so every period and its trend compares like with like.
-  for (const p of PROPERTIES) {
+  for (const p of PROPERTIES.filter((x) => !x.orgId)) {
     for (const date of eachDay({ from: DATA_START, to: DEMO_TODAY })) {
       const r = rng(`svc|${p.id}|${date}`);
       const mk = (source: RoomCharge["source"], n: number, lo: number, hi: number, label: string, miss: number) => {
@@ -966,6 +973,14 @@ function buildDeliveries(dayItems: DayItem[]): Delivery[] {
           if (l.delivered > 0) Object.assign(l, { invoiced: l.delivered, invoicePrice: round2(l.poPrice + 180 / l.delivered) });
         }
         const delivery: Delivery = { id: `PO-${p.id.toUpperCase()}-${date.slice(5, 7)}${date.slice(8, 10)}-${supplierId.toUpperCase()}`, propertyId: p.id, supplierId, date, status: future ? "expected" : "delivered", lines };
+        // A supplier billing in another currency (the demo group's Muscat seafood, in dirhams): its invoice in that
+        // currency, at the group's rate, so the amount in rials can always be checked against it.
+        const billed = DEMO_GROUP_BILLING[p.id]?.[supplierId];
+        const rate = billed && DEMO_GROUP_RATE_TEXT.find((x) => x.from === billed && x.to === p.currency);
+        if (billed && rate && !future) {
+          const net = lines.reduce((t, l) => t + l.invoiced * l.invoicePrice, 0);
+          delivery.billing = { currency: billed, rate: rate.rate, rateDate: rel(DEMO_GROUP_RATE_DAY), source: "Rate set by the group's finance team", net: round2(net / Number(rate.rate)) };
+        }
         // Since the hotel started checking invoices with Tyll, most older differences have been credited by the supplier.
         const over = deliveryOvercharge(delivery);
         if (over > 0 && diffDays(DEMO_TODAY, date) >= 6 && r.chance(0.8)) delivery.credit = { amount: round2(over), date: addDays(date, r.int(3, 5)) };
@@ -1297,7 +1312,7 @@ function buildRooms(): { rooms: Room[]; arrivals: Arrival[]; attendants: Attenda
   const arrivals: Arrival[] = [];
   const attendants: Attendant[] = [];
   const requests: GuestRequest[] = [];
-  for (const p of PROPERTIES) {
+  for (const p of PROPERTIES.filter((x) => !x.orgId)) {
     const r = rng(`rooms|${p.id}`);
     const team = ATTENDANT_NAMES.slice(0, p.id === "lis" ? 6 : 5).map((name, i) => ({ id: `HK-${p.id}-${i + 1}`, propertyId: p.id, name }));
     attendants.push(...team);

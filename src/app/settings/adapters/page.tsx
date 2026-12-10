@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { Section } from "@/components/disclosure";
 import { Badge, Note, PageHeader, Panel, Skeleton, SummaryBar, TableWrap, Td, Th, WidgetError, cn, rowClass, textLink } from "@/components/ui";
 import { outletLabel } from "@/lib/data/catalog";
-import { allowedProperties, can } from "@/lib/domain/access";
+import { can, homeHotel } from "@/lib/domain/access";
+import { DEFAULT_ORG, orgOfUser } from "@/lib/domain/orgs";
 import { ROOM_STATUS_LABEL } from "@/lib/domain/room-charges";
 import { useApi, useUser } from "@/lib/hooks";
 import { useMenu } from "@/components/stock/menu-sync";
@@ -62,7 +63,9 @@ function chargeTone(c: SampleCharge) {
 
 export default function AdaptersPage() {
   const user = useUser()!;
-  const { data, error } = useApi<AdapterSampleView>("/api/integrations/sample");
+  // The Lightspeed and Mews samples are recorded for the Grand Hotel Lumière; another group's roles see the rest of the page.
+  const ownSample = orgOfUser(user) === DEFAULT_ORG;
+  const { data, error } = useApi<AdapterSampleView>(ownSample ? "/api/integrations/sample" : null);
   const [everything, setEverything] = useState(false);
 
   const header = (
@@ -72,6 +75,19 @@ export default function AdaptersPage() {
       lead="Oracle Simphony runs as a demo connection on recorded responses. Lightspeed Restaurant K Series and Mews adapters are built from their public API documentation and tested on sample responses only. None is connected to a live account."
     />
   );
+  if (!ownSample) {
+    return (
+      <div className="space-y-5">
+        {header}
+        <SimphonyPanel />
+        <div id="connect" className="scroll-mt-20"><SimphonyReadiness /></div>
+        <Panel title="Finance export" description="Approved purchase orders, goods receipts and supplier invoices for the group's procurement or accounting system. CSV opens in a spreadsheet; JSON is for a platform. These are files to download; no accounting system is connected.">
+          <ExportList propertyId={homeHotel(user)} />
+        </Panel>
+        <Note>The Lightspeed and Mews sample responses hold the Grand Hotel Lumière&rsquo;s bills and guests, so they are shown to its roles only. Every connection and its state is listed in Settings.</Note>
+      </div>
+    );
+  }
   if (error) return <div className="space-y-5">{header}<WidgetError>The sample could not be read.</WidgetError></div>;
   if (!data) return <div className="space-y-5">{header}<Skeleton className="h-72 w-full" /></div>;
 
@@ -92,7 +108,7 @@ export default function AdaptersPage() {
       <SimphonyMapping />
 
       <Panel title="Finance export" description="Approved purchase orders, goods receipts and supplier invoices for the group's procurement or accounting system. CSV opens in a spreadsheet; JSON is for a platform. These are files to download; no accounting system is connected.">
-        <ExportList propertyId={allowedProperties(user)[0] ?? "lis"} />
+        <ExportList propertyId={homeHotel(user)} />
       </Panel>
 
       <SummaryBar

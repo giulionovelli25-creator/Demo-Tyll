@@ -2,6 +2,7 @@
 // Fixed, stated rules decide whether an order goes straight to the supplier or waits for approval. Never AI.
 import type { MonthPlanOut, PlanItem } from "../server/purchasing";
 import { DEMO_TODAY, addDays, eachDay, fmtNum, fmtQty } from "../util";
+import type { Currency } from "../types";
 
 export interface AutoSettings {
   on: boolean;
@@ -35,6 +36,9 @@ export interface AutoShape {
 export const RUN_TIMES = ["05:00", "06:00", "07:00"] as const;
 /** Never above the F&B director's approval limit (€2,000): automatic sending must not skip an approval the hotel requires. */
 export const SEND_LIMITS = [500, 1000, 1500, 2000] as const;
+/** The same limits in each hotel's currency, each at or under that hotel's F&B director's approval limit. */
+const LIMITS_BY_CURRENCY: Partial<Record<Currency, readonly number[]>> = { OMR: [200, 400, 600, 850], AED: [2000, 4000, 6000, 8000] };
+export const sendLimits = (currency: Currency): readonly number[] => LIMITS_BY_CURRENCY[currency] ?? SEND_LIMITS;
 
 export const defaultAuto = (): AutoShape => ({
   settings: { lis: { on: true, time: "06:00", sendUnder: 1500, never: ["lobster", "wagyu"], changedBy: "u-fnb", changedAt: `${addDays(DEMO_TODAY, -14)}T10:00` } },

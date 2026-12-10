@@ -4,6 +4,7 @@
 import type { Currency, PurchaseRequest, ReceiptLine, RequestLine, ValuationMethod, VatScheme } from "../types";
 export type { ValuationMethod, VatScheme };
 import { addDays, round2, weekday } from "../util";
+import { decimalsOf, fromMinor, toMinor } from "./money";
 
 // ---- Packs and units ---------------------------------------------------------------------------------------------
 
@@ -77,14 +78,28 @@ export const VAT_SCHEMES: Record<VatScheme, { label: string; currency: Currency;
 
 export interface Totals { net: number; vat: number; gross: number; rates: { rate: number; net: number; vat: number }[] }
 
-/** Net, VAT and gross. VAT is worked out per rate on the net of the lines at that rate, as on a supplier invoice. */
-export function orderTotals(lines: readonly { qty: number; unitPrice: number; vatRate?: number }[]): Totals {
+/**
+ * Net, VAT and gross. VAT is worked out per rate on the net of the lines at that rate, as on a supplier invoice.
+ * In a currency with three decimals (the Omani rial, Kuwaiti and Bahraini dinar) every step is in whole minor units,
+ * so a total is exact to the baisa or fils. Two decimal currencies keep the rounding they always had.
+ */
+export function orderTotals(lines: readonly { qty: number; unitPrice: number; vatRate?: number }[], currency?: Currency): Totals {
+  if (currency && decimalsOf(currency) !== 2) return exactTotals(lines, currency);
   const byRate = new Map<number, number>();
   for (const l of lines) byRate.set(l.vatRate ?? 0, (byRate.get(l.vatRate ?? 0) ?? 0) + round2(l.qty * l.unitPrice));
   const rates = [...byRate].sort((a, b) => a[0] - b[0]).map(([rate, net]) => ({ rate, net: round2(net), vat: round2(net * rate) }));
   const net = round2(rates.reduce((s, r) => s + r.net, 0));
   const vat = round2(rates.reduce((s, r) => s + r.vat, 0));
   return { net, vat, gross: round2(net + vat), rates };
+}
+
+function exactTotals(lines: readonly { qty: number; unitPrice: number; vatRate?: number }[], currency: Currency): Totals {
+  const byRate = new Map<number, number>();
+  for (const l of lines) byRate.set(l.vatRate ?? 0, (byRate.get(l.vatRate ?? 0) ?? 0) + toMinor(l.qty * l.unitPrice, currency));
+  const rates = [...byRate].sort((a, b) => a[0] - b[0]).map(([rate, net]) => ({ rate, net, vat: toMinor(fromMinor(net, currency) * rate, currency) }));
+  const net = rates.reduce((s, r) => s + r.net, 0);
+  const vat = rates.reduce((s, r) => s + r.vat, 0);
+  return { net: fromMinor(net, currency), vat: fromMinor(vat, currency), gross: fromMinor(net + vat, currency), rates: rates.map((r) => ({ rate: r.rate, net: fromMinor(r.net, currency), vat: fromMinor(r.vat, currency) })) };
 }
 
 // ---- Approval limits ---------------------------------------------------------------------------------------------

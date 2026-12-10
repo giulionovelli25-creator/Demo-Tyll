@@ -3,7 +3,7 @@
 // till (Simphony) has another price, the manager chooses. "Apply changes" goes through the same records as the morning
 // sync: prices and margins, archived dishes, and new dishes waiting for a recipe with the chef told. Nothing changes the till.
 import { MENU_ITEMS, itemById } from "../data/catalog";
-import { allowedProperties, can } from "../domain/access";
+import { allowedProperties, can, homeHotel } from "../domain/access";
 import { diffMenuPhoto, photoPosId, type MenuDiff, type MenuNow } from "../domain/menu-photo";
 import { standardCost, suggestRecipe } from "../domain/menu-sync";
 import { ingredientCostAt } from "../domain/pricing";
@@ -78,7 +78,7 @@ export interface MenuReview {
 
 const mayView = (u: User) => can(u, "menu.update") || can(u, "prep.plan") || can(u, "stock.editPrices");
 
-export async function readMenu(user: User, body: Record<string, unknown>, propertyId = "lis"): Promise<Result<{ review: MenuReview } | { wrongDocument: { looksLike: string } }>> {
+export async function readMenu(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Promise<Result<{ review: MenuReview } | { wrongDocument: { looksLike: string } }>> {
   if (!mayView(user) || !allowedProperties(user).includes(propertyId)) return fail(403, "Managers who set menu prices read menus.");
   const uploaded = body.uploaded === true;
   const sampleId = String(uploaded ? body.fallbackSampleId ?? "menu-mercado-winter" : body.sampleId ?? "");
@@ -112,7 +112,7 @@ export async function readMenu(user: User, body: Record<string, unknown>, proper
  * "Apply changes": the manager's authorisation. `choices` picks the menu's price or the till's for each price change, and
  * may skip any change; `renames` says whether a suggested rename is the same dish. Highlighted fields must be `checked`.
  */
-export async function applyMenu(user: User, body: Record<string, unknown>, propertyId = "lis", opts: { at?: string; story?: string } = {}): Promise<Result<{ record: MenuPhotoRecord; newDishes: number }>> {
+export async function applyMenu(user: User, body: Record<string, unknown>, propertyId = homeHotel(user), opts: { at?: string; story?: string } = {}): Promise<Result<{ record: MenuPhotoRecord; newDishes: number }>> {
   if (!can(user, "menu.update")) return fail(403, "The F&B director or a restaurant manager applies menu changes.");
   const read = await readMenu(user, body, propertyId);
   if (!read.ok) return read;
@@ -172,7 +172,7 @@ export async function applyMenu(user: User, body: Record<string, unknown>, prope
   return { ok: true, ...out };
 }
 
-export function menuPhotosFor(user: User, propertyId = "lis") {
+export function menuPhotosFor(user: User, propertyId = homeHotel(user)) {
   if (!mayView(user)) return [];
   return (loadStore().menuPhotos ?? []).filter((m) => m.propertyId === propertyId).sort((a, b) => b.at.localeCompare(a.at));
 }

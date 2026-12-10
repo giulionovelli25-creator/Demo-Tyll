@@ -2,6 +2,7 @@
 import { INGREDIENT_PRICE_CHANGES, MENU_PRICE_CHANGES, ingredientById, itemById, outletById, propertyById } from "../data/catalog";
 import type { MenuItem, PriceChange } from "../types";
 import { round2 } from "../util";
+import { decimalsOf } from "./money";
 
 /** Price changes entered during the demo session, on top of the seeded supplier changes. */
 export type PriceOverrides = readonly PriceChange[];
@@ -33,7 +34,9 @@ export function basePriceAt(itemId: string, date: string): number {
 
 /** Selling price at an outlet, in that property's own currency. */
 export function menuPriceAt(itemId: string, outletId: string, date: string): number {
-  return Math.round(basePriceAt(itemId, date) * outletById[outletId].priceFactor);
+  const price = basePriceAt(itemId, date) * outletById[outletId].priceFactor;
+  // Three decimal currencies (the Omani rial) price to the tenth, as their menus do: 4.500, 2.800.
+  return decimalsOf(propertyById[outletById[outletId].propertyId].currency) === 3 ? Math.round(price * 10) / 10 : Math.round(price);
 }
 
 export interface RecipeCostLine {

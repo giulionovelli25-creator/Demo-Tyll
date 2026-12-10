@@ -5,7 +5,7 @@
 // difference worth money, on the supplier's channel, chased on a schedule until credited or written off.
 import { ownsProperty } from "./tenant";
 import { ingredientById, propertyById, supplierById, userById } from "../data/catalog";
-import { allowedProperties, can } from "../domain/access";
+import { allowedProperties, can, homeHotel } from "../domain/access";
 import { DIFFERENCE_LABEL, LOW_CONFIDENCE, SHORT_WEIGHT_TOLERANCE, findDifferences, photoDifferences, type Difference, type LineChecks, type NoteLine } from "../domain/delivery-note";
 import { sampleById } from "./scan/samples";
 import type { CreditRequest, PurchaseRequest, SendChannel, TyllInvoice, User } from "../types";
@@ -169,7 +169,7 @@ const ordersWaiting = (s: Shape, propertyId: string) => s.requests.filter((r) =>
 const invoiceLines = (s: Shape, requestId: string) => s.finance.invoices.filter((i) => i.requestId === requestId).flatMap((i) => i.lines);
 
 /** What Tyll reads from a sample (or an uploaded photo, matched to a sample) and how it matches. Saves nothing. */
-export function readNote(user: User, body: Record<string, unknown>, propertyId = "lis"): Result<{ read: NoteRead }> {
+export function readNote(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Result<{ read: NoteRead }> {
   if (!mayReceive(user) || !allowedProperties(user).includes(propertyId)) return fail(403, "The storekeeper or purchasing records deliveries.");
   const s = loadStore();
   const samples = sampleNotes();
@@ -317,7 +317,7 @@ export interface CreditView extends CreditRequest { requestId: string; po: strin
 export interface CreditsOut { credits: CreditView[]; totals: { found: number; recovered: number; chasing: number; notRequested: number; writtenOff: number }; mayChase: boolean; currency: string }
 
 /** Every credit request from delivery notes, open first, with the line for Deliveries and invoices. */
-export function creditsFor(user: User, propertyId = "lis"): Result<CreditsOut> {
+export function creditsFor(user: User, propertyId = homeHotel(user)): Result<CreditsOut> {
   if (!(can(user, "deliveries.view") || can(user, "purchase.review") || can(user, "finance.view")) || !allowedProperties(user).includes(propertyId)) return fail(403, "Your role cannot see credit requests.");
   ensureReminders(propertyId);
   const s = loadStore();
@@ -369,7 +369,7 @@ export function creditAction(user: User, body: Record<string, unknown>): Result<
 }
 
 /** Delivery notes confirmed, newest first, and the orders still waiting for one. */
-export function notesFor(user: User, propertyId = "lis") {
+export function notesFor(user: User, propertyId = homeHotel(user)) {
   if (!(mayReceive(user) || can(user, "deliveries.view")) || !allowedProperties(user).includes(propertyId)) return fail(403, "Your role cannot see delivery notes.");
   const s = loadStore();
   return {
@@ -384,7 +384,7 @@ export function notesFor(user: User, propertyId = "lis") {
 export const agreedOf = (propertyId: string, supplierId: string, g: string) => catalogueLine(propertyId, supplierId, g)?.agreedPrice ?? null;
 
 /** Purchasing or the F&B director sets the short weight tolerance, from 0 to 10 percent. Applies to the next delivery note. */
-export function saveTolerance(user: User, body: Record<string, unknown>, propertyId = "lis"): Result<{ tolerance: number }> {
+export function saveTolerance(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Result<{ tolerance: number }> {
   if (!can(user, "purchase.review") && !can(user, "purchase.approveFnb")) return fail(403, "Purchasing or the F&B director sets the short weight tolerance.");
   const pct = Number(body.pct);
   if (!Number.isFinite(pct) || pct < 0 || pct > 10) return fail(400, "Enter a tolerance from 0 to 10 percent.");

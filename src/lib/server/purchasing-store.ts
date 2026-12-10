@@ -7,6 +7,8 @@ import { ingredientById } from "../data/catalog";
 import type { Assignment, Delivery, EventRecord, PrepPlan, PurchaseRequest, SupportRequest } from "../types";
 import { seedOps } from "./ops-seed";
 import { seedRequests } from "./orders-seed";
+import { DEMO_GROUP } from "../data/demo-group";
+import { seedDemoGroupAudit, seedDemoGroupAuto, seedDemoGroupProcurement, seedDemoGroupRequests } from "./demo-group-seed";
 import { seedGuest, type GuestShape } from "./guest-seed";
 import { emptyNotify, type NotifyShape } from "./notify";
 import { seedStage6, type FinanceShape, type SalesShape, type StockLogShape } from "./stage6-seed";
@@ -142,7 +144,14 @@ function blankOf<T>(x: T): T {
 /** A new store for the request's group: the seeded demo records for the demo's own group, empty records for any other. */
 const empty = (): Shape => {
   const org = currentOrg();
-  return org === DEFAULT_ORG ? { ...seeded(), orgId: org } : { ...blankOf(seeded()), seq: 0, orgId: org, businessDate: DEMO_TODAY, dataVersion: DATA_VERSION };
+  if (org === DEFAULT_ORG) return { ...seeded(), orgId: org };
+  const blank: Shape = { ...blankOf(seeded()), seq: 0, orgId: org, businessDate: DEMO_TODAY, dataVersion: DATA_VERSION };
+  // The separate demo group starts with its own purchasing records, orders and audit entries (`demo-group-seed.ts`).
+  if (org === DEMO_GROUP) {
+    const procurement = seedDemoGroupProcurement();
+    return { ...blank, seq: 4, procurement, requests: seedDemoGroupRequests(procurement), autoOrder: seedDemoGroupAuto(), records: { ...emptyRecordsShape(), audit: seedDemoGroupAudit(procurement) } };
+  }
+  return blank;
 };
 
 const sharedFile = () => process.env.TYLL_PURCHASING_STORE ?? dataFile("purchasing.json");

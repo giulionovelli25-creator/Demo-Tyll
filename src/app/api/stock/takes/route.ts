@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { homeHotel } from "@/lib/domain/access";
 import { guard, json, sameOrigin } from "@/lib/server/guard";
 import { countItem, decideStockTake, ensureStockTakeStory, monthEnd, startStockTake, stockTakeFor, stockTakesFor, submitStockTake } from "@/lib/server/stocktake";
 import { cleanEntries } from "@/lib/server/stock";
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
   const g = guard(req, { module: "stock" });
   if (!g.ok) return g.response;
   const q = req.nextUrl.searchParams;
-  ensureStockTakeStory(q.get("propertyId") ?? "lis");
+  ensureStockTakeStory(q.get("propertyId") ?? homeHotel(g.user));
   if (q.get("id")) return reply(stockTakeFor(g.user, q.get("id")!));
   if (q.get("cost")) return reply(costOfSales(g.user, q.get("propertyId") ?? ""));
   if (q.get("month")) return reply(monthEnd(g.user, q.get("propertyId") ?? "", q.get("month")!));

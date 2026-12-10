@@ -1,6 +1,7 @@
 // Demo purchasing rules. Each hotel sets its own approval thresholds and budget; nothing here is sent to a supplier.
 import { ingredientCostAt } from "../domain/pricing";
-import { ingredientById, propertyById, supplierById } from "./catalog";
+import { groupSupplierName, ingredientById, propertyById, supplierById } from "./catalog";
+import { decimalsOf } from "../domain/money";
 import { approvalStepsFor, type ApprovalStep } from "../domain/procurement";
 
 export interface ApprovalPolicy {
@@ -17,6 +18,10 @@ export interface ApprovalPolicy {
 /** Demo policy. Every request goes to accounting; above the limit the general manager approves too. */
 export const APPROVAL_POLICY: Record<string, ApprovalPolicy> = {
   lis: { accountingAbove: 0, fnbAbove: 2000, fnbLabel: "F&B director", managerAbove: 5000, managerLabel: "General manager" },
+  // The demo group's hotels, each in its own currency.
+  "sol-ber": { accountingAbove: 0, fnbAbove: 2000, fnbLabel: "F&B director", managerAbove: 5000, managerLabel: "General manager" },
+  "sol-mct": { accountingAbove: 0, fnbAbove: 850, fnbLabel: "F&B director", managerAbove: 2100, managerLabel: "General manager" },
+  "sol-dxb": { accountingAbove: 0, fnbAbove: 8000, fnbLabel: "F&B director", managerAbove: 20000, managerLabel: "General manager" },
 };
 
 
@@ -41,14 +46,16 @@ export interface Quote {
 /** Prices each supplier quotes for an ingredient, in the hotel's currency. The usual supplier comes first. */
 export function quotesFor(ingredientId: string, propertyId: string, date: string): Quote[] {
   const g = ingredientById[ingredientId];
-  const base = Math.round(ingredientCostAt(ingredientId, date) * propertyById[propertyId].costFactor * 100) / 100;
+  // Prices to the currency's smallest unit: the cent, or the baisa in Muscat.
+  const unit = 10 ** decimalsOf(propertyById[propertyId].currency);
+  const base = Math.round(ingredientCostAt(ingredientId, date) * propertyById[propertyId].costFactor * unit) / unit;
   const out: Quote[] = [{ supplierId: g.supplierId, name: supplierById[g.supplierId].name, unitPrice: base, leadDays: g.leadDays, usual: true }];
   const alt = ALTERNATIVES[g.supplierId];
-  if (alt) out.push({ supplierId: alt.id, name: alt.name, unitPrice: Math.round(base * alt.factor * 100) / 100, leadDays: g.leadDays + alt.extraLead, usual: false });
+  if (alt) out.push({ supplierId: alt.id, name: supplierName(alt.id), unitPrice: Math.round(base * alt.factor * unit) / unit, leadDays: g.leadDays + alt.extraLead, usual: false });
   return out;
 }
 
-export const supplierName = (id: string) => supplierById[id]?.name ?? Object.values(ALTERNATIVES).find((a) => a.id === id)?.name ?? id;
+export const supplierName = (id: string) => groupSupplierName(id) ?? supplierById[id]?.name ?? Object.values(ALTERNATIVES).find((a) => a.id === id)?.name ?? id;
 
 /** The approval steps a request of this size (net of VAT) needs at this hotel, in order. */
 export function approvalSteps(propertyId: string, total: number): ApprovalStep[] {

@@ -45,7 +45,10 @@ export const PUBLIC_DEMO_ROLES = [
   { userId: "u-fc", label: "Financial Controller" },
   // Bar Azulejo's manager: requisitions from the bar and the empty bottles photo (photo capture, 23 November 2026).
   { userId: "u-lby", label: "Bar Manager" },
-] as const;
+  // The separate demo group (Berlin, Muscat, Dubai): the regional manager over all three, and Muscat's buyer.
+  { userId: "u-sol-rm", label: "Regional Manager", group: "Solenne Hotels: Berlin, Muscat, Dubai" },
+  { userId: "u-sol-buy", label: "Purchasing, Muscat", group: "Solenne Hotels: Berlin, Muscat, Dubai" },
+] as { userId: string; label: string; group?: string }[];
 /** Used only when a deep link opens a page none of the four roles can see. */
 const PUBLIC_DEMO_FALLBACK = ["u-gm", "u-emp", "u-store"];
 

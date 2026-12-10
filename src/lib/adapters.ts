@@ -2,7 +2,7 @@
 // The demo ships one read-only implementation of each, backed by the simulated dataset, in lib/server/adapters.ts.
 // First real adapters (built from public API documentation, tested on sample responses only, not connected to a live
 // account): Lightspeed Restaurant K Series (PosAdapter) and Mews (PmsAdapter), in lib/server/integrations.
-import type { CountRecord, Delivery, OccupancyDay, Order, ReservationDay, RoomCharge, WasteLog } from "./types";
+import type { CatalogueLine, ContractPrice, CountRecord, Delivery, OccupancyDay, Order, ReservationDay, RoomCharge, SupplierApproval, WasteLog } from "./types";
 
 export interface PosAdapter {
   /** Orders with every line, modification, discount, refund and void, for one business date. */
@@ -28,6 +28,17 @@ export interface InventoryAdapter {
 export interface AccountingAdapter {
   /** Returns null until a ledger is connected. Tyll then labels profit as an estimate. */
   fetchPostedLabor(outletId: string, from: string, to: string): Promise<number | null>;
+}
+
+/**
+ * A group purchasing platform (Step 4, planned): where approved suppliers, catalogues and contract prices would come from
+ * once one is connected. Not built. Today they come from the Excel or CSV import on Suppliers, and the shapes below are
+ * the same records that import writes, so a connection would replace the import without changing any screen.
+ */
+export interface PurchasingPlatformAdapter {
+  fetchApprovedSuppliers(groupId: string): Promise<SupplierApproval[]>;
+  fetchCatalogue(propertyId: string, supplierId: string): Promise<CatalogueLine[]>;
+  fetchContractPrices(propertyId: string, supplierId: string, on: string): Promise<ContractPrice[]>;
 }
 
 // ---- Photo capture --------------------------------------------------------------------------------------------------
@@ -120,6 +131,7 @@ export const DATA_SOURCES: DataSource[] = [
   { id: "ledger", system: "Accounting ledger and payroll", kind: "AccountingAdapter", state: "not_connected", supplies: "Posted labor cost, overheads, accounting profit", note: "Not connected. Labor is estimated from rostered hours and overheads are allocated, so every profit figure is labelled an estimate." },
   { id: "payments", system: "Payment reconciliation", kind: "Separate Tyll product", state: "not_connected", supplies: "Till, card company and bank matching", note: "Runs as its own Tyll product and is not rebuilt here." },
   { id: "scan", system: "Photo reading (documents, labels, scales, bottles)", kind: "ScanProvider", state: "simulated", supplies: "Requisition slips, delivery notes, menus, recipe cards, scale displays, product labels, damaged goods and empty bottles, read into fields with a confidence each", note: "Simulated. The demo reads its own sample photos from prepared results; a photo you take or upload is matched to a sample, and the screen says so. A person checks every field and confirms. No OCR or image recognition service is called." },
+  { id: "purchasing-platform", system: "Group purchasing platform", kind: "PurchasingPlatformAdapter", state: "planned", supplies: "Approved suppliers, catalogues and contract prices with their dates", note: "Planned, not built. Today these come from the Excel or CSV import on Suppliers, checked in a preview before anything is saved." },
   { id: "ai", system: "Language model for explanations", kind: "ExplanationProvider", state: "planned", supplies: "Free-text investigation summaries", note: "Not called in this demo. Explanations are assembled by rules from the recorded facts." },
   { id: "kds", system: "Kitchen display and waste scales", kind: "KdsAdapter", state: "planned", supplies: "Live ticket status, Winnow and Orbisk waste weights", note: "Planned. Flow uses simulated live tickets." },
 ];

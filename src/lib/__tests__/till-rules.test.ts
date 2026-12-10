@@ -220,7 +220,7 @@ describe("the planted stories", () => {
     expect(d0.seedInvestigations[ring.id].notes[0].text).toContain("Everything on the bill was served.");
     expect(d0.seedInvestigations[ring.id].notes[0].text).not.toContain("refund");
     // The public demo keeps both, so each rule has a case to show in the default seven days.
-    const kept = new Set(demoCases(d0.exceptions, d0.seedInvestigations).map((e) => e.id));
+    const kept = new Set(demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).map((e) => e.id));
     expect(kept.has(price.id) && kept.has(ring.id)).toBe(true);
     expect(d0.exceptions.find((e) => e.orderId === TILL_PRICE_ORDER_ID)).toMatchObject({ type: "price_override", exposure: 30, headline: "Grilled salmon price changed by hand at €18, menu price €33" });
     expect(d0.exceptions.find((e) => e.orderId === TILL_RING_ORDER_ID)).toMatchObject({ type: "duplicate_ring", exposure: 50, headline: "12 × Cappuccino on one bill for 2 guests" });
@@ -310,7 +310,7 @@ describe("an item rung twice is the guest's money", () => {
 
   it("is left out of the Overview's money lost and saved, which still counts the other till flags", () => {
     const from = addDays(DEMO_TODAY, -29);
-    const month = demoCases(d0.exceptions, d0.seedInvestigations).filter((e) => e.date >= from);
+    const month = demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).filter((e) => e.date >= from);
     const ledger = month.filter(inBillsLedger);
     expect(ledger.some((e) => e.type === "duplicate_ring")).toBe(false);
     expect(month.some((e) => e.type === "duplicate_ring")).toBe(true);
@@ -337,7 +337,7 @@ describe("the till rule check", () => {
     expect(r.rules.reduce((s, x) => s + x.value, 0)).toBeCloseTo(r.rows.reduce((s, x) => s + x.atStake, 0), 2);
     // The 30 day trend adds up to the 30 day list.
     expect(r.days.reduce((s, x) => s + x.value, 0)).toBeCloseTo(r.rows.reduce((s, x) => s + x.atStake, 0), 2);
-    expect(r.bills).toBe(d0.orders.filter((o) => o.date >= r.from).length);
+    expect(r.bills).toBe(d0.orders.filter((o) => o.date >= r.from && o.outletId.startsWith("lis-")).length);
     expect(r.story?.caseId).toBe(TILL_STORY_EXCEPTION_ID);
     expect(r.bottles.find((b) => b.labelId === "reserve")?.flagged).toBe(true);
     expect(r.bottles.find((b) => b.labelId === "gin")?.flagged).toBe(false);
@@ -347,7 +347,7 @@ describe("the till rule check", () => {
     const was = process.env.TYLL_PUBLIC_DEMO;
     process.env.TYLL_PUBLIC_DEMO = "on";
     try {
-      const kept = new Set(demoCases(d0.exceptions, d0.seedInvestigations).map((e) => e.id));
+      const kept = new Set(demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).map((e) => e.id));
       expect(kept.has(TILL_STORY_EXCEPTION_ID)).toBe(true);
       expect(kept.has(MIX_STORY_EXCEPTION_ID)).toBe(true);
       const r = tillCheckFor(fnb, { from: addDays(DEMO_TODAY, -6), to: DEMO_TODAY });
@@ -355,16 +355,16 @@ describe("the till rule check", () => {
       const sent = new Set(snapshotFor(fnb).exceptions.map((e) => e.id));
       for (const row of r.rows) expect(sent.has(row.caseId), row.caseId).toBe(true);
       expect(r.rows.length).toBe(snapshotFor(fnb).exceptions.filter((e) => TILL_TYPES.includes(e.type) && e.date >= r.from).length);
-      const open = demoCases(d0.exceptions, d0.seedInvestigations).filter((e) => d0.seedInvestigations[e.id]?.status !== "closed");
+      const open = demoCases(d0.exceptions.filter((e) => e.propertyId === "lis"), d0.seedInvestigations).filter((e) => d0.seedInvestigations[e.id]?.status !== "closed");
       expect(open.length).toBeLessThanOrEqual(12);
       // "N of M looked at" leaves out bills whose till flag is not in the shorter list, so no bill counted as looked at
       // and clean breaks a rule. Prices set at the till are counted in bills, like the other rules.
       const all = tillCheckFor(fnb, { from: addDays(DEMO_TODAY, -29), to: DEMO_TODAY });
       if (!all.ok) throw new Error(all.error);
       const listed = new Set(all.rows.map((x) => x.caseId));
-      const hidden = d0.exceptions.filter((e) => TILL_TYPES.includes(e.type) && e.orderId && e.date >= all.from && !listed.has(e.id));
+      const hidden = d0.exceptions.filter((e) => e.propertyId === "lis" && TILL_TYPES.includes(e.type) && e.orderId && e.date >= all.from && !listed.has(e.id));
       expect(hidden.length).toBeGreaterThan(0);
-      const inPeriod = d0.orders.filter((o) => o.date >= all.from && !hidden.some((e) => e.orderId === o.id));
+      const inPeriod = d0.orders.filter((o) => o.date >= all.from && o.outletId.startsWith("lis-") && !hidden.some((e) => e.orderId === o.id));
       const rule = (type: string) => all.rules.find((x) => x.type === type)!;
       expect(rule("bill_reopened").seen).toBe(inPeriod.filter((o) => o.reopened).length);
       expect(rule("price_override").seen).toBe(inPeriod.filter((o) => o.lines.some((l) => l.till)).length);
@@ -387,8 +387,8 @@ describe("the till rule check", () => {
     const others = d0.exceptions.filter((e) => !TILL_TYPES.includes(e.type));
     const before = computeTotals(ctx({ ...d0, exceptions: others }), sel).adjustments;
     const after = computeTotals(ctx(d0), sel).adjustments;
-    const till = d0.exceptions.filter((e) => TILL_TYPES.includes(e.type) && e.date >= sel.range.from);
-    const otherOrders = new Set(others.filter((e) => e.date >= sel.range.from && e.orderId).map((e) => e.orderId));
+    const till = d0.exceptions.filter((e) => TILL_TYPES.includes(e.type) && e.date >= sel.range.from && e.propertyId === "lis");
+    const otherOrders = new Set(others.filter((e) => e.date >= sel.range.from && e.orderId && e.propertyId === "lis").map((e) => e.orderId));
     // A till flag adds its bill unless another flag already counts it; the bottle check has no bill and adds one a week.
     const expected = new Set(till.filter((e) => e.orderId && !otherOrders.has(e.orderId)).map((e) => e.orderId)).size + till.filter((e) => !e.orderId).length;
     expect(after - before).toBe(expected);

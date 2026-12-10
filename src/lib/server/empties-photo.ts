@@ -4,7 +4,7 @@
 // them; a crate is counted once per outlet and shift.
 import { getDataset } from "../data/generate";
 import { outletById } from "../data/catalog";
-import { allowedOutlets, can } from "../domain/access";
+import { allowedOutlets, can, homeHotel } from "../domain/access";
 import { emptyOutlets } from "../domain/empties";
 import { POUR_SKUS, figures, pourLog, type PourFigures } from "../domain/pour";
 import type { Role, User } from "../types";
@@ -110,7 +110,7 @@ export async function confirmCrate(user: User, body: Record<string, unknown>, op
   return { ok: true, crate };
 }
 
-export function cratesFor(user: User, propertyId = "lis") {
+export function cratesFor(user: User, propertyId = homeHotel(user)) {
   const mine = new Set(allowedOutlets(user));
   return (loadStore().crates ?? []).filter((c) => c.propertyId === propertyId && mine.has(c.outletId)).sort((a, b) => b.date.localeCompare(a.date));
 }

@@ -14,13 +14,18 @@ import { allowedOutlets, allowedProperties, can } from "../domain/access";
 import { usageFromSales, wasteQuantities } from "../domain/inventory";
 import { sharedWaste } from "./stock-log";
 import {
-  PO_STATUS, VALUATION_LABEL, VAT_SCHEMES, ceilToPack, creditLines, minutesOf, nextDeliveryDate, orderTotals, outstanding, parTrigger, poStatus, suggestPar, threeWay, trimForWaste, wasteShare,
+  PO_STATUS, VALUATION_LABEL, ceilToPack, creditLines, minutesOf, nextDeliveryDate, orderTotals, outstanding, parTrigger, poStatus, suggestPar, threeWay, trimForWaste, wasteShare,
   valueOnHand, type Lot, type MatchLineIn, type Par,
 } from "../domain/procurement";
-import type { CatalogueLine, CreditRequest, OutboxEmail, ParRecord, PurchaseRequest, PurchasingSettings, RequestLine, SendChannel, SupplierAccount, User, ValuationMethod } from "../types";
+import type { Billing, CatalogueLine, CreditRequest, Currency, OutboxEmail, PriceRiseAlert, ParRecord, PurchaseRequest, PurchasingSettings, RequestLine, SendChannel, SupplierAccount, User, ValuationMethod } from "../types";
 import { canMove, sendKey, sendState } from "../domain/dispatch";
+import { COUNTRIES, localOf, type HotelLocal } from "../domain/hotel-local";
+
+/** How a hotel's VAT is named on its documents: "Germany, USt" or "Oman, VAT". */
+export const vatLabel = (l: HotelLocal) => `${COUNTRIES[l.country].name}, ${COUNTRIES[l.country].vatName}`;
 import { confirmationFor, pushOutcome } from "./supplier-sim";
 import { notify, peopleWith, resolve } from "./notify";
+import { PRICE_RISE_ALERT, approvalFor, contractOn, lineOn, nextContract, riseOf } from "../domain/contracts";
 import { DEMO_NOW_MIN, DEMO_TODAY, fmtDate, fmtMoney, round2, sum, timeIn, unitLabel } from "../util";
 import { dataFile } from "./data-file";
 import { workspaceFile } from "./workspace";
@@ -43,18 +48,23 @@ export const poRef = (r: Pick<PurchaseRequest, "poNumber" | "id">) => r.poNumber
 
 export const procurementOf = (s: Shape = loadStore()) => s.procurement ?? seedProcurement();
 
-const DEFAULT_SETTINGS: PurchasingSettings = { valuation: "wac", vatScheme: "PT", costCentres: [{ id: "4100", name: "F&B food" }, { id: "4200", name: "F&B beverage" }, { id: "4500", name: "Operating supplies" }] };
+const DEFAULT_SETTINGS: PurchasingSettings = { valuation: "wac", costCentres: [{ id: "4100", name: "F&B food" }, { id: "4200", name: "F&B beverage" }, { id: "4500", name: "Operating supplies" }] };
 export const settingsOf = (propertyId: string, s?: Shape): PurchasingSettings => procurementOf(s).settings[propertyId] ?? DEFAULT_SETTINGS;
 
 export const supplierAccount = (propertyId: string, supplierId: string, s?: Shape): SupplierAccount | undefined =>
   procurementOf(s).suppliers.find((x) => x.propertyId === propertyId && x.id === supplierId);
 
 /** The catalogue lines for an item at a hotel, the preferred supplier first. */
-export const catalogueFor = (propertyId: string, ingredientId: string, s?: Shape): CatalogueLine[] =>
-  procurementOf(s).catalogue.filter((c) => c.propertyId === propertyId && c.ingredientId === ingredientId).sort((a, b) => Number(b.preferred) - Number(a.preferred));
+/** A catalogue line as it stands today: the contract price in force sets the agreed price (`lib/domain/contracts.ts`). */
+const today = (c: CatalogueLine, s?: Shape): CatalogueLine => lineOn(c, DEMO_TODAY, propertyById[c.propertyId].currency, procurementOf(s).rates ?? []);
 
-export const catalogueLine = (propertyId: string, supplierId: string, ingredientId: string, s?: Shape) =>
-  procurementOf(s).catalogue.find((c) => c.propertyId === propertyId && c.supplierId === supplierId && c.ingredientId === ingredientId);
+export const catalogueFor = (propertyId: string, ingredientId: string, s?: Shape): CatalogueLine[] =>
+  procurementOf(s).catalogue.filter((c) => c.propertyId === propertyId && c.ingredientId === ingredientId).sort((a, b) => Number(b.preferred) - Number(a.preferred)).map((c) => today(c, s));
+
+export const catalogueLine = (propertyId: string, supplierId: string, ingredientId: string, s?: Shape) => {
+  const c = procurementOf(s).catalogue.find((x) => x.propertyId === propertyId && x.supplierId === supplierId && x.ingredientId === ingredientId);
+  return c && today(c, s);
+};
 
 /** Who may change suppliers, catalogues, par levels and purchasing settings: purchasing, the F&B director and the general manager. */
 export const mayManage = (user: User) => can(user, "purchase.review") || can(user, "purchase.approveFnb") || can(user, "purchase.approveManager");
@@ -109,26 +119,41 @@ export function priceHistoryFor(user: User, propertyId: string, ingredientId?: s
 
 // ---- Suppliers and catalogues ------------------------------------------------------------------------------------
 
-export interface CatalogueView extends CatalogueLine { name: string; unit: string; lastPrice: number | null; lastDate: string | null; aboveAgreed: boolean }
-export interface SupplierView extends SupplierAccount { items: number; openOrders: number; openValue: number; spend30: number; aboveAgreed: number }
+export interface CatalogueView extends CatalogueLine {
+  name: string; unit: string; lastPrice: number | null; lastDate: string | null; aboveAgreed: boolean;
+  /** Today's contract price and the next one, in the supplier's currency (Step 4). */
+  contract: { price: number; currency: Currency; to: string; ref: string } | null;
+  next: { price: number; currency: Currency; from: string; rise: number; alert: boolean } | null;
+}
+export interface SupplierView extends SupplierAccount { items: number; openOrders: number; openValue: number; spend30: number; aboveAgreed: number; approval: "group" | "hotel" | null }
 
-export function suppliersFor(user: User, propertyId: string): Result<{ suppliers: SupplierView[]; catalogue: CatalogueView[]; mayEdit: boolean; currency: string }> {
+export function suppliersFor(user: User, propertyId: string): Result<{ suppliers: SupplierView[]; catalogue: CatalogueView[]; mayEdit: boolean; currency: string; mayApprove: { group: boolean; hotel: boolean }; mayImport: boolean; threshold: number; alerts: PriceRiseAlert[] }> {
   if (!can(user, "purchase.create")) return fail(403, "Your role cannot see suppliers.");
   if (!allowedProperties(user).includes(propertyId)) return fail(403, "This hotel is outside your access.");
   const s = loadStore();
   const p = procurementOf(s);
   const points = pricePoints(propertyId, s);
-  const catalogue: CatalogueView[] = p.catalogue.filter((c) => c.propertyId === propertyId).map((c) => {
+  const threshold = settingsOf(propertyId, s).priceRiseAlert ?? PRICE_RISE_ALERT;
+  const catalogue: CatalogueView[] = p.catalogue.filter((c) => c.propertyId === propertyId).map((raw) => {
+    const c = today(raw, s);
     const last = lastPrice(propertyId, c.supplierId, c.ingredientId, points);
-    return { ...c, name: ingredientById[c.ingredientId].name, unit: unitWord(c.ingredientId), lastPrice: last?.price ?? null, lastDate: last?.date ?? null, aboveAgreed: !!last?.above };
+    const k = contractOn(raw, DEMO_TODAY);
+    const n = nextContract(raw, DEMO_TODAY);
+    const rise = k && n ? riseOf(k.price, n.price) : 0;
+    return {
+      ...c, name: ingredientById[c.ingredientId].name, unit: unitWord(c.ingredientId), lastPrice: last?.price ?? null, lastDate: last?.date ?? null, aboveAgreed: !!last?.above,
+      contract: k ? { price: k.price, currency: k.currency, to: k.to, ref: k.ref } : null,
+      next: n ? { price: n.price, currency: n.currency, from: n.from, rise, alert: rise > threshold } : null,
+    };
   });
   const from = DEMO_NOW_MIN >= 0 ? new Date(Date.parse(`${DEMO_TODAY}T00:00:00Z`) - 30 * 86400000).toISOString().slice(0, 10) : DEMO_TODAY;
   const suppliers: SupplierView[] = p.suppliers.filter((x) => x.propertyId === propertyId).map((x) => {
     const open = s.requests.filter((r) => r.propertyId === propertyId && OPEN_STATUSES.includes(r.status) && (r.supplierId ?? r.lines[0]?.supplierId) === x.id);
     const spend = getDataset().deliveries.filter((d) => d.propertyId === propertyId && d.supplierId === x.id && d.status === "delivered" && d.date >= from).reduce((t, d) => t + sum(d.lines, (l) => l.invoiced * l.invoicePrice), 0);
-    return { ...x, items: catalogue.filter((c) => c.supplierId === x.id).length, openOrders: open.length, openValue: round2(sum(open, (r) => sum(r.lines, (l) => l.qty * l.unitPrice))), spend30: round2(spend), aboveAgreed: catalogue.filter((c) => c.supplierId === x.id && c.aboveAgreed).length };
-  }).sort((a, b) => b.spend30 - a.spend30 || a.name.localeCompare(b.name));
-  return { ok: true, suppliers, catalogue, mayEdit: mayManage(user), currency: propertyById[propertyId].currency };
+    return { ...x, items: catalogue.filter((c) => c.supplierId === x.id).length, openOrders: open.length, openValue: round2(sum(open, (r) => sum(r.lines, (l) => l.qty * l.unitPrice))), spend30: round2(spend), aboveAgreed: catalogue.filter((c) => c.supplierId === x.id && c.aboveAgreed).length, approval: approvalFor(p.approvals ?? [], x.id, propertyId) };
+  }).sort((a, b) => Number(!!b.approval) - Number(!!a.approval) || b.spend30 - a.spend30 || a.name.localeCompare(b.name));
+  const alerts = (p.priceAlerts ?? []).filter((a) => a.propertyId === propertyId && a.status === "open");
+  return { ok: true, suppliers, catalogue, mayEdit: mayManage(user), currency: propertyById[propertyId].currency, mayApprove: { group: can(user, "suppliers.approveGroup"), hotel: can(user, "suppliers.approveHotel") }, mayImport: mayManage(user), threshold, alerts };
 }
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -190,6 +215,8 @@ export function saveCatalogueLine(user: User, propertyId: string, body: Record<s
   if (!cur) return fail(404, "This item is not in the supplier's catalogue.");
   const next: CatalogueLine = { ...cur };
   if (body.agreedPrice !== undefined) {
+    // A price under contract changes only with a new contract price, so the agreed price and the contract never disagree.
+    if (contractOn(procurementOf().catalogue.find((c) => c.propertyId === propertyId && c.supplierId === cur.supplierId && c.ingredientId === cur.ingredientId) ?? {}, DEMO_TODAY)) return fail(400, "This price is under contract. Import the supplier's new price list to change it.");
     const v = Number(body.agreedPrice);
     if (!Number.isFinite(v) || v <= 0 || v > 100000) return fail(400, "Enter the agreed price per unit.");
     next.agreedPrice = round2(v);
@@ -448,6 +475,8 @@ export function createPurchaseOrders(user: User, propertyId: string, raw: unknow
         costCentre: costCentreFor(grp.lines, settings), comment: opts.notes ? text(opts.notes, 600) : undefined,
         history: [{ at: stamp, by: user.id, action: `Draft purchase order created from ${from}`, status: "draft" }],
       };
+      const billing = billingFor(st, propertyId, acct?.currency, orderTotals(grp.lines, propertyById[propertyId].currency).net);
+      if (billing) r.billing = billing;
       st.requests.push(r);
       made.push(r);
     }
@@ -455,10 +484,22 @@ export function createPurchaseOrders(user: User, propertyId: string, raw: unknow
   });
   for (const r of orders) {
     const acct = supplierAccount(propertyId, r.supplierId!);
-    const t = orderTotals(r.lines);
+    const t = orderTotals(r.lines, propertyById[r.propertyId].currency);
     if (acct && t.net < acct.minOrderValue) warnings.push(`${acct.name}: this order is ${money(t.net)}, below the supplier's minimum order of ${money(acct.minOrderValue)}.`);
   }
   return { ok: true, orders, warnings };
+}
+
+/**
+ * A supplier billing in another currency: the rate finance set for it, kept on the order with its date, and the net in
+ * the supplier's currency. Never a live rate. None when the supplier bills in the hotel's currency or no rate is set.
+ */
+export function billingFor(st: Shape, propertyId: string, currency: Currency | undefined, net: number): Billing | undefined {
+  const own = propertyById[propertyId].currency;
+  if (!currency || currency === own) return undefined;
+  const rate = (st.procurement?.rates ?? []).find((x) => x.from === currency && x.to === own);
+  if (!rate) return undefined;
+  return { currency, rate: rate.rate, rateDate: rate.date, source: rate.source, net: Math.round((net / Number(rate.rate)) * 100) / 100 };
 }
 
 /** The author changes a draft: delivery date, cost centre, notes and quantities. */
@@ -509,7 +550,7 @@ export function purchaseOrderPdf(r: PurchaseRequest): Buffer {
   const currency = prop.currency;
   const money = (n: number, d = true) => fmtMoney(n, currency, { decimals: d });
   const settings = settingsOf(r.propertyId);
-  const t = orderTotals(r.lines);
+  const t = orderTotals(r.lines, propertyById[r.propertyId].currency);
   const doc = new PdfDoc();
   const L = 48, R = doc.width - 48;
   doc.text(L, 48, prop.name, { size: 11, bold: true });
@@ -558,11 +599,13 @@ export function purchaseOrderPdf(r: PurchaseRequest): Buffer {
   total("Net", money(t.net));
   for (const v of t.rates) total(`VAT ${Math.round(v.rate * 100)}% on ${money(v.net)}`, money(v.vat));
   total(`Total (${currency})`, money(t.gross), true);
+  // A supplier billing in its own currency: the net in that currency, at the rate finance set, so both sides can check it.
+  if (r.billing) total(`Net in ${r.billing.currency}, at 1 ${r.billing.currency} = ${r.billing.rate} ${currency} (${fmtDate(r.billing.rateDate)})`, fmtMoney(t.net / Number(r.billing.rate), r.billing.currency));
   y += 6;
   if (r.comment) { doc.text(L, y, "Notes", { size: 8, gray: 0.4 }); doc.fit(L, y + 11, r.comment, R - L, { size: 9 }); y += 30; }
   const approver = [...r.history].reverse().find((h) => h.status === "approved");
   doc.text(L, y, `Approved by ${approver ? userById[approver.by]?.name ?? approver.by : "Not approved"}. Prices are the agreed prices in ${currency}, before VAT unless stated.`, { size: 8, gray: 0.35 });
-  doc.text(L, y + 12, `Please quote ${poRef(r)} on the delivery note and the invoice. VAT: ${VAT_SCHEMES[settings.vatScheme].label}.`, { size: 8, gray: 0.35 });
+  doc.text(L, y + 12, `Please quote ${poRef(r)} on the delivery note and the invoice. VAT: ${vatLabel(localOf(prop, settings.local))}.`, { size: 8, gray: 0.35 });
   doc.line(L, doc.height - 56, R, doc.height - 56, 0.5, 0.8);
   doc.text(L, doc.height - 48, "Made with Tyll. Demo document: the hotel, supplier and prices are fictional.", { size: 7, gray: 0.5 });
   return doc.toBuffer({ title: `Purchase order ${poRef(r)}`, author: prop.name });
@@ -619,10 +662,10 @@ export function sendPurchaseOrder(user: User, id: string, opts: { auto?: boolean
   fs.mkdirSync(path.dirname(pdfPath(name)), { recursive: true });
   fs.writeFileSync(pdfPath(name), bytes, { mode: 0o600 });
   const prop = propertyById[r.propertyId];
-  const t = orderTotals(r.lines);
+  const t = orderTotals(r.lines, propertyById[r.propertyId].currency);
   const date = r.deliveryDate ?? r.period.from;
   // The time it was sent, in the hotel's local time, so it agrees with the order's history.
-  const at = `${DEMO_TODAY}T${timeIn(propertyById[r.propertyId].timeZone)}`;
+  const at = `${DEMO_TODAY}T${timeIn(localOf(propertyById[r.propertyId], settingsOf(r.propertyId).local).timeZone)}`;
   const portalTo = `${acct.name} ordering system`;
   const email: OutboxEmail = {
     id: "", at: now(), by: user.id, propertyId: r.propertyId, ref: r.id, to: channel === "email" ? acct.orderEmail : channel === "whatsapp" ? `WhatsApp ${acct.phone}` : portalTo,
@@ -685,7 +728,7 @@ export function whatsappOrderText(r: PurchaseRequest, po: string, date: string, 
 
 /** The supplier's answer, simulated, kept on the order. A change waits for purchasing. */
 function confirm(x: Shape, y: PurchaseRequest, acct: SupplierAccount) {
-  const at = `${DEMO_TODAY}T${timeIn(propertyById[y.propertyId].timeZone)}`;
+  const at = `${DEMO_TODAY}T${timeIn(localOf(propertyById[y.propertyId], settingsOf(y.propertyId).local).timeZone)}`;
   y.confirmation = confirmationFor(y, acct.contact, at, (g) => ingredientById[g].name, unitWord);
   // A plain confirmation is kept on the order (its Supplier confirmation panel); only a change goes in the history.
   if (y.confirmation.state === "confirmed") return;
@@ -706,7 +749,7 @@ export function recordPhoneOrder(user: User, id: string, body: Record<string, un
   const out = mutateStore((x) => {
     const y = x.requests.find((z) => z.id === id)!;
     if (sendState(y) === "sent") return null;
-    const at = `${DEMO_TODAY}T${timeIn(propertyById[y.propertyId].timeZone)}`;
+    const at = `${DEMO_TODAY}T${timeIn(localOf(propertyById[y.propertyId], settingsOf(y.propertyId).local).timeZone)}`;
     const detail = `Phoned to ${acct.contact} on ${acct.phone}${note ? `. ${note}` : ""}.`;
     y.dispatch = { channel: "manual", key: y.dispatch?.key ?? sendKey(y), state: "sent", attempts: [...(y.dispatch?.attempts ?? []), { at, by: user.id, channel: "manual", result: "sent", detail }] };
     y.sentAt = at;
@@ -900,7 +943,7 @@ export function purchasingSettingsFor(user: User, propertyId: string) {
   const policy = approvalPolicyFor(propertyId);
   return {
     ok: true as const, settings: s, valuationLabel: VALUATION_LABEL[s.valuation], currency: propertyById[propertyId].currency,
-    vat: { scheme: s.vatScheme, label: VAT_SCHEMES[s.vatScheme].label, rates: STOCK_AREAS.map((a) => ({ area: a.name, rate: VAT_SCHEMES[s.vatScheme].rates[a.id] })) },
+    vat: { label: vatLabel(localOf(propertyById[propertyId], s.local)), rates: STOCK_AREAS.map((a) => ({ area: a.name, rate: localOf(propertyById[propertyId], s.local).vat[a.id] })) },
     limits: policy, limitsSet: s.limits ? { by: userById[s.limits.by]?.name ?? s.limits.by, at: s.limits.at } : null, mayChange: can(user, "finance.review") || can(user, "purchase.approveManager"), maySending: mayManage(user), autoSend: s.autoSend !== false,
     statuses: Object.entries(PO_STATUS).map(([id, v]) => ({ id, label: v.label })),
   };

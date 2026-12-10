@@ -1,11 +1,18 @@
 // Fictional master data for the demo. Nothing here describes a real business.
 import type { Ingredient, MenuItem, Outlet, PriceChange, Property, Staff, Supplier, User } from "../types";
-import { DEMO_TIME_ZONE, rel } from "../util";
+import { DEMO_TIME_ZONE, rel, setFxRates } from "../util";
+import { DEMO_GROUP, DEMO_GROUP_OUTLETS, DEMO_GROUP_PROPERTIES, DEMO_GROUP_RATE_TEXT, DEMO_GROUP_SUPPLIER_NAMES, DEMO_GROUP_USERS } from "./demo-group";
+
+// The demo group's starting rates, for views across its hotels; the browser replaces them with the group's saved rates.
+setFxRates(DEMO_GROUP_RATE_TEXT);
 
 export const GROUP_NAME = "Lumière Hotels";
 
 export const PROPERTIES: Property[] = [
-  { id: "lis", name: "Grand Hotel Lumière", city: "Lisbon", currency: "EUR", rooms: 250, costFactor: 1, timeZone: DEMO_TIME_ZONE },
+  // Lisbon keeps the look it always had: numbers as the chosen language writes them and dates as "13 Oct".
+  { id: "lis", name: "Grand Hotel Lumière", city: "Lisbon", currency: "EUR", rooms: 250, costFactor: 1, timeZone: DEMO_TIME_ZONE, locale: { country: "PT", numberFormat: "language", dateFormat: "short" } },
+  // The separate demo group (Berlin, Muscat, Dubai). Its own records and people; never shown to Lumière Hotels.
+  ...DEMO_GROUP_PROPERTIES,
 ];
 
 export const SUPPLIERS: Supplier[] = [
@@ -260,6 +267,7 @@ export const OUTLETS: Outlet[] = [
     baseOrders: 28, linesPerOrder: 2.6, openMin: 6 * 60, closeMin: 23 * 60 + 59, roomChargeShare: 0.94,
     laborFixed: 620, laborVariable: 0.08, opexDaily: 250, targetMinutes: 35, reservable: false,
   },
+  ...DEMO_GROUP_OUTLETS,
 ];
 
 const FIRST = ["Aisha", "Daniel", "Mei", "Rahul", "Elena", "Tariq", "Grace", "Jonas", "Nadia", "Samuel", "Leila", "Viktor", "Amara", "Hassan", "Sofia", "Kenji", "Farah", "Mateo", "Zainab", "Lucas"];
@@ -314,6 +322,7 @@ export const USERS: User[] = [
   { id: "u-store", name: "Ahmed Karimi", role: "storekeeper", title: "Storekeeper and Receiving, Grand Hotel Lumière", propertyIds: ["lis"], outletIds: [] },
   { id: "u-sales", name: "Noor Al Hashimi", role: "sales", title: "Sales Manager, Grand Hotel Lumière", propertyIds: ["lis"], outletIds: [] },
   { id: "u-dos", name: "Daniel Mercer", role: "sales_director", title: "Director of Sales, Grand Hotel Lumière", propertyIds: ["lis"], outletIds: [] },
+  ...DEMO_GROUP_USERS,
 ];
 
 export const ROLE_LABEL: Record<User["role"], string> = {
@@ -356,7 +365,22 @@ export const outletById = index(OUTLETS);
 export const outletSells = (outletId: string, itemId: string) => outletById[outletId].menu.some((m) => m.itemId === itemId) || !!outletById[outletId].sells?.includes(itemId);
 export const ingredientById = index(INGREDIENTS);
 export const itemById = index(MENU_ITEMS);
-export const supplierById = index(SUPPLIERS);
+/**
+ * The group whose names are shown: on the server the request's group (set by `lib/server/tenant.ts`), in the browser
+ * the signed-in person's (set by the app shell). Null means the demo's own group.
+ */
+export const orgNow: { current: () => string | null } = { current: () => null };
+const GROUP_SUPPLIER_NAMES: Record<string, Record<string, string>> = { [DEMO_GROUP]: DEMO_GROUP_SUPPLIER_NAMES };
+/** A supplier's name in the current group, where that group buys from it under another name. */
+export const groupSupplierName = (id: string): string | undefined => GROUP_SUPPLIER_NAMES[orgNow.current() ?? ""]?.[id];
+/** Suppliers by id, named as the current group knows them. The same ids keep every record and rule in one shape. */
+export const supplierById: Record<string, Supplier> = new Proxy(index(SUPPLIERS), {
+  get(target, id) {
+    const s = typeof id === "string" ? target[id] : undefined;
+    const name = s && typeof id === "string" ? groupSupplierName(id) : undefined;
+    return name ? { ...s, name } : s;
+  },
+});
 export const staffById = index(STAFF);
 export const userById = index(USERS);
 

@@ -94,6 +94,6 @@ describe("everyone else", () => {
       expect(allowedProperties(u)).toEqual(["lis"]);
       expect(clampScope(u, { propertyId: "all", outletId: "all", dept: "all" }).propertyId).toBe("lis");
     }
-    expect(catalog.USERS.some((u) => u.role === "regional_manager")).toBe(false);
+    expect(catalog.USERS.some((u) => !u.orgId && u.role === "regional_manager")).toBe(false);
   });
 });

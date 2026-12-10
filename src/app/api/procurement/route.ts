@@ -4,6 +4,7 @@ import {
   createPurchaseOrders, parsFor, priceHistoryFor, purchasingSettingsFor, saveCatalogueLine, savePar, savePurchasingSettings, saveSupplier, suppliersFor, toOrderFor, procurementOf,
 } from "@/lib/server/procurement";
 import { cleanEntries } from "@/lib/server/stock";
+import { checkPrices, closePriceAlert, saveApproval, savePrices, saveThreshold } from "@/lib/server/price-lists";
 import { allowedProperties, can } from "@/lib/domain/access";
 import { ensureAutoRun } from "@/lib/server/auto-order";
 import { expiringFor } from "@/lib/server/expiry";
@@ -37,6 +38,11 @@ export async function POST(req: NextRequest) {
     }
     case "create_pos": return reply(createPurchaseOrders(g.user, propertyId, body.lines, { source: body.source === "prediction" ? "prediction" : body.source === "par" ? "par" : "manual", notes: typeof body.notes === "string" ? body.notes : undefined }));
     case "prices": return reply(priceHistoryFor(g.user, propertyId, typeof body.ingredientId === "string" ? body.ingredientId : undefined));
+    case "approve": return reply(saveApproval(g.user, propertyId, body));
+    case "check_prices": return reply(checkPrices(g.user, propertyId, body));
+    case "save_prices": return reply(savePrices(g.user, propertyId, body));
+    case "price_alert": return reply(closePriceAlert(g.user, propertyId, body));
+    case "price_threshold": return reply(saveThreshold(g.user, propertyId, body));
     case "settings": return reply(purchasingSettingsFor(g.user, propertyId));
     case "save_settings": return reply(savePurchasingSettings(g.user, propertyId, body));
     case "outbox": {

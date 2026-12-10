@@ -20,6 +20,14 @@
     { "userId": "u-cook", "email": "ravi@lumierehotels.example", "password": "Tyll-Demo-Cook-26", "pin": "3690" },
     { "userId": "u-store", "email": "ahmed@lumierehotels.example", "password": "Tyll-Demo-Stores-26", "pin": "4826" },
     { "userId": "u-sales", "email": "noor@lumierehotels.example", "password": "Tyll-Demo-Sales-26", "pin": "6157" },
-    { "userId": "u-dos", "email": "daniel@lumierehotels.example", "password": "Tyll-Demo-SalesDirector-26", "pin": "7215" }
+    { "userId": "u-dos", "email": "daniel@lumierehotels.example", "password": "Tyll-Demo-SalesDirector-26", "pin": "7215" },
+    { "userId": "u-sol-rm", "email": "katarina@solennehotels.example", "password": "Tyll-Demo-Regional-26", "pin": "618204" },
+    { "userId": "u-sol-owner", "email": "omar@solennehotels.example", "password": "Tyll-Demo-SolOwner-26", "pin": "730514" },
+    { "userId": "u-sol-fc", "email": "ingrid@solennehotels.example", "password": "Tyll-Demo-SolFinance-26", "pin": "402917" },
+    { "userId": "u-sol-buy", "email": "salim@solennehotels.example", "password": "Tyll-Demo-SolBuy-26", "pin": "5193" },
+    { "userId": "u-sol-fnb", "email": "priyanka@solennehotels.example", "password": "Tyll-Demo-SolFnb-26", "pin": "8261" },
+    { "userId": "u-sol-gm-mct", "email": "hamed@solennehotels.example", "password": "Tyll-Demo-SolGmMct-26", "pin": "3947" },
+    { "userId": "u-sol-gm-ber", "email": "jonas@solennehotels.example", "password": "Tyll-Demo-SolGmBer-26", "pin": "6058" },
+    { "userId": "u-sol-gm-dxb", "email": "aisha@solennehotels.example", "password": "Tyll-Demo-SolGmDxb-26", "pin": "2716" }
   ]
 }

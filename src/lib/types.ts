@@ -20,6 +20,8 @@ export interface Property {
   orgId?: string;
   /** The region of its group it sits in (`REGIONS` in `lib/domain/orgs.ts`). Regions are optional: absent means none. */
   regionId?: string;
+  /** Local settings set for the hotel when it joins (`lib/domain/hotel-local.ts`); the rest come from its country. */
+  locale?: Partial<import("./domain/hotel-local").HotelLocal>;
 }
 
 export interface OutletMenuEntry {
@@ -623,6 +625,8 @@ export interface Delivery {
   lines: DeliveryLine[];
   /** A credit note the supplier issued for an invoice difference. Simulated. */
   credit?: { amount: number; date: string };
+  /** The supplier's invoice in its own currency, with the rate and its date (Step 3). Prices above are in the hotel's. */
+  billing?: Billing;
 }
 
 export interface Transfer {
@@ -915,6 +919,8 @@ export interface RequestLine {
   /** How the supplier sells it: units of the item per pack, and the pack's name, such as "Case of 12". */
   packSize?: number;
   packLabel?: string;
+  /** For a supplier billing in another currency: the price per unit in that currency (`unitPrice` is it converted). */
+  billedPrice?: number;
 }
 
 /** One delivery against a purchase order. An order can arrive in several deliveries. */
@@ -1061,6 +1067,8 @@ export interface PurchaseRequest {
   /** WhatsApp: the conversation with the supplier, and the changes Tyll read from replies. */
   thread?: ChatMessage[];
   proposals?: ReplyProposal[];
+  /** For a supplier billing in another currency: what it bills, the rate and its date (Step 3). */
+  billing?: Billing;
   /** One of the WhatsApp, delivery note and margin story's orders (lib/server/story.ts). They stand in for the dataset's
    * regular deliveries of the same items, so the 30 day bought against used check does not count them twice. */
   story?: boolean;
@@ -1475,6 +1483,71 @@ export interface SupplierAccount {
   /** How approved orders reach this supplier: email with the PDF, a push to the supplier's ordering system, or by
    * phone, recorded by purchasing. Email when not set. All simulated in this demo. */
   channel?: SendChannel;
+  /** The currency the supplier bills this hotel in, when it is not the hotel's own (Step 3). */
+  currency?: Currency;
+  /** Approved for this hotel by its management (Step 4). Approval for the whole group is kept once, in `procurement.approvals`. */
+  approved?: { by: string; at: string };
+}
+
+/**
+ * What a supplier billing in another currency charges, with the rate used and its date, so the amount in the hotel's
+ * currency can always be shown and checked. Amounts in the hotel's currency stay the record everywhere else.
+ */
+export interface Billing {
+  currency: Currency;
+  /** Hotel currency per one unit of the supplier's, as a decimal string, so it is stored exactly. */
+  rate: string;
+  rateDate: string;
+  /** Where the rate came from, such as "Rate set by finance". Never a live feed in this demo. */
+  source: string;
+  /** Net amount in the supplier's currency. */
+  net: number;
+}
+
+/** A contract price for one item from one supplier, valid from one day to another, inclusive (Step 4). */
+export interface ContractPrice {
+  id: string;
+  /** Per unit of the item, before VAT, in the currency the supplier bills. */
+  price: number;
+  currency: Currency;
+  from: string;
+  to: string;
+  /** The contract or price list it came from, as the supplier names it. */
+  ref: string;
+  source: "typed" | "csv" | "xlsx" | "seed";
+  by: string;
+  at: string;
+}
+
+/** A supplier approved for the whole group, or for one hotel (Step 4). */
+export interface SupplierApproval {
+  supplierId: string;
+  level: "group" | "hotel";
+  propertyId?: string;
+  by: string;
+  at: string;
+}
+
+/** A new price above today's contract price by more than the hotel's threshold (Step 4). */
+export interface PriceRiseAlert {
+  id: string;
+  propertyId: string;
+  supplierId: string;
+  ingredientId: string;
+  /** Today's contract price and the new one, per unit in the supplier's currency. */
+  was: number;
+  now: number;
+  currency: Currency;
+  /** The rise as a fraction: 0.072 is 7.2%. */
+  rise: number;
+  from: string;
+  source: string;
+  at: string;
+  /** Open until purchasing checks it: accepted (the price stands) or queried with the supplier. */
+  status: "open" | "accepted" | "queried";
+  decidedBy?: string;
+  decidedAt?: string;
+  note?: string;
 }
 
 export type SendChannel = "email" | "portal" | "manual" | "whatsapp";
@@ -1524,6 +1597,10 @@ export interface CatalogueLine {
   vatRate: number;
   /** The supplier the hotel orders this item from first. */
   preferred: boolean;
+  /** For a supplier billing in another currency: the price per unit in that currency. `agreedPrice` is it converted. */
+  billedPrice?: number;
+  /** Contract prices with their dates (Step 4). The one in force today sets the agreed price. */
+  contracts?: ContractPrice[];
 }
 
 /** Minimum and maximum stock of an item at one location: the main store or an outlet's own store. */
@@ -1541,7 +1618,10 @@ export interface ParRecord {
 
 export interface PurchasingSettings {
   valuation: ValuationMethod;
-  vatScheme: VatScheme;
+  /** The VAT scheme Lisbon started with. Settings > Hotel (`local`) now holds each hotel's VAT. */
+  vatScheme?: VatScheme;
+  /** Step 4: a supplier's new price this much above today's contract price (a fraction, 0.05 is 5%) raises an alert. */
+  priceRiseAlert?: number;
   costCentres: { id: string; name: string }[];
   /** Fully approved orders go to the supplier on their own, by the supplier's channel. On unless switched off. */
   autoSend?: boolean;
@@ -1551,6 +1631,8 @@ export interface PurchasingSettings {
   shortWeightPct?: number;
   /** Approval limits set on screen (net of VAT), with who set them and when. The demo's defaults apply unless set. */
   limits?: { accountingAbove: number; fnbAbove: number; managerAbove: number; by: string; at: string };
+  /** Settings > Hotel as an admin saved them: country, currency, VAT, time zone, date and number format. */
+  local?: import("./domain/hotel-local").SavedLocal;
 }
 
 /** An email Tyll prepared, with its attachments kept. In this demo emails to suppliers are logged, never sent. */

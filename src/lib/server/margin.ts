@@ -5,7 +5,7 @@
 // recommendation to change in the till, never changed by Tyll.
 import { MENU_ITEMS, USERS, ingredientById, itemById, outletById, propertyById } from "../data/catalog";
 import { getDataset } from "../data/generate";
-import { allowedProperties, can } from "../domain/access";
+import { allowedProperties, can, homeHotel } from "../domain/access";
 import { DEFAULT_THRESHOLD, OPTION_LABEL, alerts, dishEffect, groupsWith, optionEffects, type DishEffect, type MarginOption, type OptionEffect } from "../domain/margin-alerts";
 import { basePriceAt } from "../domain/pricing";
 import type { User } from "../types";
@@ -98,7 +98,7 @@ function view(s: Shape, a: MarginAlert, user: User): MarginAlertView {
 
 const sees = (user: User) => can(user, "purchase.approveFnb") || can(user, "prep.plan") || can(user, "stock.editPrices");
 
-export function marginAlertsFor(user: User, propertyId = "lis"): Result<{ alerts: MarginAlertView[]; threshold: number; mayDecide: boolean }> {
+export function marginAlertsFor(user: User, propertyId = homeHotel(user)): Result<{ alerts: MarginAlertView[]; threshold: number; mayDecide: boolean }> {
   if (!sees(user) || !allowedProperties(user).includes(propertyId)) return fail(403, "Margin alerts go to the F&B director and the head chef.");
   const s = loadStore();
   const list = (s.marginAlerts ?? []).filter((a) => a.propertyId === propertyId).sort((a, b) => Number(a.status === "decided") - Number(b.status === "decided") || b.effect.drop - a.effect.drop);
@@ -142,7 +142,7 @@ export function decideMarginAlert(user: User, body: Record<string, unknown>): Re
 }
 
 /** The F&B director sets the threshold, in margin points, from 1 to 15. */
-export function saveThreshold(user: User, body: Record<string, unknown>, propertyId = "lis"): Result<{ threshold: number }> {
+export function saveThreshold(user: User, body: Record<string, unknown>, propertyId = homeHotel(user)): Result<{ threshold: number }> {
   if (!can(user, "purchase.approveFnb")) return fail(403, "The F&B director sets the margin alert threshold.");
   const v = Number(body.threshold);
   if (!Number.isFinite(v) || v < 1 || v > 15) return fail(400, "Enter a threshold from 1 to 15 points.");

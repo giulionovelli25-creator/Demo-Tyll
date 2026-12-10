@@ -363,7 +363,8 @@ describe("the sample on the Settings page", () => {
   });
 
   it("is for the roles that see guest bills across the hotel, checked on the server", async () => {
-    const allowed = USERS.filter((u) => can(u, "adapters.view")).map((u) => u.role);
+    // The demo's own group; the separate demo group has no guest data (and a regional manager).
+    const allowed = USERS.filter((u) => !u.orgId && can(u, "adapters.view")).map((u) => u.role);
     expect(new Set(allowed)).toEqual(new Set(["owner", "gm", "controller", "fnb_director"]));
     for (const id of ["u-chef", "u-buy", "u-emp", "u-rm"]) {
       const u = USERS.find((x) => x.id === id);
