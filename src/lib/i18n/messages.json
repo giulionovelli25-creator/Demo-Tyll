@@ -594,6 +594,11 @@
 "AED, dirham degli Emirati",
 "AED، درهم إماراتي"
 ],
+"AED. Each hotel works in its own currency, set in Settings, Hotel. Two currencies are never added as they stand: a view across hotels converts each at the rates finance set.": [
+"AED. Jedes Hotel arbeitet in seiner eigenen Währung, festgelegt unter Einstellungen, Hotel. Zwei Währungen werden nie unverändert addiert: Eine Ansicht über mehrere Hotels rechnet jede zu den Kursen der Finanzabteilung um.",
+"AED. Ogni hotel lavora nella propria valuta, impostata in Impostazioni, Hotel. Due valute non si sommano mai così come sono: una vista su più hotel le converte ai tassi fissati dall'amministrazione.",
+"AED. يعمل كل فندق بعملته الخاصة المحددة في الإعدادات، الفندق. لا تُجمع عملتان كما هما أبدًا: العرض الذي يشمل عدة فنادق يحوّل كل عملة بالأسعار التي حددتها الإدارة المالية."
+],
 "About as many drinks per guest as colleagues on the same shifts.": [
 "Etwa so viele Getränke pro Gast wie die Kollegen in denselben Schichten.",
 "Circa tante bevande per ospite quanto i colleghi negli stessi turni.",
@@ -2394,6 +2399,11 @@
 "Addebitato come {0}",
 "حُسب كـ {0}"
 ],
+"Billed by the supplier in AED: {0} net. Converted at {1} AED = {2} OMR, the rate set by finance on {3}.": [
+"Vom Lieferanten in AED berechnet: {0} netto. Umgerechnet zu {1} AED = {2} OMR, dem Kurs der Finanzabteilung vom {3}.",
+"Fatturato dal fornitore in AED: {0} netto. Convertito a {1} AED = {2} OMR, il tasso fissato dall'amministrazione il {3}.",
+"فوترة المورد بالدرهم الإماراتي: {0} صافي. حُوّل بسعر {1} AED = {2} OMR، وهو السعر الذي حددته الإدارة المالية في {3}."
+],
 "Billed by the supplier in {0}: {1} net. Converted at {2} {3} = {4} {5}, the rate set by finance on {6}.": [
 "Vom Lieferanten in {0} berechnet: {1} netto. Umgerechnet zu {2} {3} = {4} {5}, dem Kurs der Finanzabteilung vom {6}.",
 "Fatturato dal fornitore in {0}: {1} netto. Convertito a {2} {3} = {4} {5}, il tasso fissato dall'amministrazione il {6}.",
@@ -2428,6 +2438,11 @@
 "Gemeldete Rechnungen",
 "Conti segnalati",
 "الفواتير المُشار إليها"
+],
+"Bills in AED": [
+"Rechnet in AED ab",
+"Fattura in AED",
+"يصدر فواتيره بالدرهم الإماراتي"
 ],
 "Bills in {0}": [
 "Rechnet in {0} ab",
@@ -5724,6 +5739,11 @@
 "EUR. Ogni hotel riporta nella propria valuta: EUR, AED o SAR. Importi in valute diverse non si sommano mai.",
 "EUR. يقدّم كل فندق تقاريره بعملته: EUR أو AED أو SAR. لا تُجمع المبالغ بعملات مختلفة أبدًا."
 ],
+"EUR. Each hotel works in its own currency, set in Settings, Hotel. Two currencies are never added as they stand: a view across hotels converts each at the rates finance set.": [
+"EUR. Jedes Hotel arbeitet in seiner eigenen Währung, festgelegt unter Einstellungen, Hotel. Zwei Währungen werden nie unverändert addiert: Eine Ansicht über mehrere Hotels rechnet jede zu den Kursen der Finanzabteilung um.",
+"EUR. Ogni hotel lavora nella propria valuta, impostata in Impostazioni, Hotel. Due valute non si sommano mai così come sono: una vista su più hotel le converte ai tassi fissati dall'amministrazione.",
+"EUR. يعمل كل فندق بعملته الخاصة المحددة في الإعدادات، الفندق. لا تُجمع عملتان كما هما أبدًا: العرض الذي يشمل عدة فنادق يحوّل كل عملة بالأسعار التي حددتها الإدارة المالية."
+],
 "Each amount is an estimate at colleagues’ pace. Most often the guest did not want a drink. If drinks were served, ask the bar whether they were rung.": [
 "Jeder Betrag ist eine Schätzung im Tempo der Kollegen. Meist wollte der Gast kein Getränk. Wurden Getränke serviert, fragen Sie die Bar, ob sie gebucht wurden.",
 "Ogni importo è una stima al ritmo dei colleghi. Quasi sempre l'ospite non voleva bere. Se sono state servite bevande, chiedi al bar se sono state battute.",
@@ -7294,6 +7314,11 @@
 "ven:",
 "الجمعة:"
 ],
+"Friday brunch seafood.": [
+"Meeresfrüchte für den Freitagsbrunch.",
+"Frutti di mare per il brunch del venerdì.",
+"مأكولات بحرية لبرنش يوم الجمعة."
+],
 "From": [
 "Von",
 "Da",
@@ -7489,6 +7514,11 @@
 "Germania",
 "ألمانيا"
 ],
+"Germany, USt: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice.": [
+"Deutschland, USt: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben.",
+"Germania, USt: cibo {0}, bevande {1}, inventario {2}. Indicata su ogni ordine e fattura.",
+"ألمانيا، USt: الطعام {0}، المشروبات {1}، المخزون {2}. تظهر على كل أمر شراء وفاتورة."
+],
 "Gin and tonic": [
 "Gin Tonic",
 "Gin tonic",
@@ -7678,6 +7708,11 @@
 "Einkaufsplattform der Gruppe",
 "Piattaforma acquisti del gruppo",
 "منصة المشتريات الخاصة بالمجموعة"
+],
+"Group totals in EUR. Set by the group financial controller, {0}.": [
+"Gruppensummen in EUR. Festgelegt vom Finanzcontroller der Gruppe, {0}.",
+"Totali del gruppo in EUR. Fissato dal controller finanziario del gruppo, {0}.",
+"إجماليات المجموعة باليورو. حدده المراقب المالي للمجموعة، {0}."
 ],
 "Group totals in {0}.": [
 "Gruppensummen in {0}.",
@@ -8588,6 +8623,11 @@
 "Mehr berechnet als erhalten",
 "Fatturato più di quanto ricevuto",
 "فوترة أكثر مما استُلم"
+],
+"Invoiced in AED: {0} net. Shown here in OMR at {1} AED = {2} OMR, the rate set by finance on {3}.": [
+"In AED berechnet: {0} netto. Hier in OMR angezeigt zu {1} AED = {2} OMR, dem Kurs der Finanzabteilung vom {3}.",
+"Fatturato in AED: {0} netto. Mostrato qui in OMR a {1} AED = {2} OMR, il tasso fissato dall'amministrazione il {3}.",
+"فوترة بالدرهم الإماراتي: {0} صافي. معروض هنا بالريال العماني بسعر {1} AED = {2} OMR، وهو السعر الذي حددته الإدارة المالية في {3}."
 ],
 "Invoiced in {0}: {1} net. Shown here in {2} at {3} {4} = {5} {6}, the rate set by finance on {7}.": [
 "In {0} berechnet: {1} netto. Hier in {2} angezeigt zu {3} {4} = {5} {6}, dem Kurs der Finanzabteilung vom {7}.",
@@ -12769,6 +12809,11 @@
 "OMR, rial omanita",
 "OMR، ريال عماني"
 ],
+"OMR. Each hotel works in its own currency, set in Settings, Hotel. Two currencies are never added as they stand: a view across hotels converts each at the rates finance set.": [
+"OMR. Jedes Hotel arbeitet in seiner eigenen Währung, festgelegt unter Einstellungen, Hotel. Zwei Währungen werden nie unverändert addiert: Eine Ansicht über mehrere Hotels rechnet jede zu den Kursen der Finanzabteilung um.",
+"OMR. Ogni hotel lavora nella propria valuta, impostata in Impostazioni, Hotel. Due valute non si sommano mai così come sono: una vista su più hotel le converte ai tassi fissati dall'amministrazione.",
+"OMR. يعمل كل فندق بعملته الخاصة المحددة في الإعدادات، الفندق. لا تُجمع عملتان كما هما أبدًا: العرض الذي يشمل عدة فنادق يحوّل كل عملة بالأسعار التي حددتها الإدارة المالية."
+],
 "Occupancy": [
 "Belegung",
 "Occupazione",
@@ -12833,6 +12878,11 @@
 "Oman",
 "Oman",
 "عُمان"
+],
+"Oman, VAT: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice.": [
+"Oman, VAT: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben.",
+"Oman, VAT: cibo {0}, bevande {1}, inventario {2}. Indicata su ogni ordine e fattura.",
+"عُمان، ضريبة القيمة المضافة: الطعام {0}، المشروبات {1}، المخزون {2}. تظهر على كل أمر شراء وفاتورة."
 ],
 "On": [
 "An",
@@ -14678,6 +14728,11 @@
 "Portugal",
 "Portogallo",
 "البرتغال"
+],
+"Portugal, IVA: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice.": [
+"Portugal, IVA: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben.",
+"Portogallo, IVA: cibo {0}, bevande {1}, inventario {2}. Indicata su ogni ordine e fattura.",
+"البرتغال، ضريبة القيمة المضافة: الأغذية {0}، المشروبات {1}، المستلزمات {2}. تظهر على كل أمر شراء وفاتورة."
 ],
 "Portugal, IVA: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice. In the UAE {3} and in Saudi Arabia {4} apply.": [
 "Portugal, IVA: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben. In den VAE gelten {3} und in Saudi-Arabien {4}.",
@@ -19354,6 +19409,11 @@
 "Dom, Mar, Gio",
 "الأحد، الثلاثاء، الخميس"
 ],
+"Sun, Tue, Thu; order by {0}": [
+"So, Di, Do; bestellen bis {0}",
+"Dom, Mar, Gio; ordina entro le {0}",
+"الأحد، الثلاثاء، الخميس؛ اطلب قبل {0}"
+],
 "Sun:": [
 "So:",
 "dom:",
@@ -21479,10 +21539,20 @@
 "Totale",
 "الإجمالي"
 ],
+"Total (AED)": [
+"Summe (AED)",
+"Totale (AED)",
+"الإجمالي (AED)"
+],
 "Total (EUR)": [
 "Summe (EUR)",
 "Totale (EUR)",
 "الإجمالي (EUR)"
+],
+"Total (OMR)": [
+"Summe (OMR)",
+"Totale (OMR)",
+"الإجمالي (OMR)"
 ],
 "Total check": [
 "Gesamtprüfung",
@@ -21609,6 +21679,11 @@
 "Mar, Ven",
 "الثلاثاء، الجمعة"
 ],
+"Tue, Fri; order by {0}": [
+"Di, Fr; bestellen bis {0}",
+"Mar, Ven; ordina entro le {0}",
+"الثلاثاء، الجمعة؛ اطلب قبل {0}"
+],
 "Tue, Thu": [
 "Di, Do",
 "Mar, Gio",
@@ -21618,6 +21693,11 @@
 "Di, Do, Sa",
 "Mar, Gio, Sab",
 "الثلاثاء، الخميس، السبت"
+],
+"Tue, Thu, Sat; order by {0}": [
+"Di, Do, Sa; bestellen bis {0}",
+"Mar, Gio, Sab; ordina entro le {0}",
+"الثلاثاء، الخميس، السبت؛ اطلب قبل {0}"
 ],
 "Tue, Thu; order by {0}": [
 "Di, Do; bestellen bis {0}",
@@ -22054,6 +22134,11 @@
 "Emirati Arabi Uniti",
 "الإمارات العربية المتحدة"
 ],
+"United Arab Emirates, VAT: food {0}, beverage {1}, inventory {2}. Shown on every purchase order and invoice.": [
+"Vereinigte Arabische Emirate, VAT: Speisen {0}, Getränke {1}, Inventar {2}. Auf jeder Bestellung und Rechnung angegeben.",
+"Emirati Arabi Uniti, VAT: cibo {0}, bevande {1}, inventario {2}. Indicata su ogni ordine e fattura.",
+"الإمارات العربية المتحدة، ضريبة القيمة المضافة: الطعام {0}، المشروبات {1}، المخزون {2}. تظهر على كل أمر شراء وفاتورة."
+],
 "United Kingdom": [
 "Vereinigtes Königreich",
 "Regno Unito",
@@ -22423,6 +22508,26 @@
 "MwSt.",
 "IVA",
 "ضريبة القيمة المضافة"
+],
+"VAT on purchases, Germany, USt": [
+"MwSt. auf Einkäufe, Deutschland, USt",
+"IVA sugli acquisti, Germania, USt",
+"ضريبة القيمة المضافة على المشتريات، ألمانيا، USt"
+],
+"VAT on purchases, Oman, VAT": [
+"MwSt. auf Einkäufe, Oman, VAT",
+"IVA sugli acquisti, Oman, VAT",
+"ضريبة القيمة المضافة على المشتريات، عُمان"
+],
+"VAT on purchases, Portugal, IVA": [
+"MwSt. auf Einkäufe, Portugal, IVA",
+"IVA sugli acquisti, Portogallo",
+"ضريبة القيمة المضافة على المشتريات، البرتغال، IVA"
+],
+"VAT on purchases, United Arab Emirates, VAT": [
+"MwSt. auf Einkäufe, Vereinigte Arabische Emirate, VAT",
+"IVA sugli acquisti, Emirati Arabi Uniti, VAT",
+"ضريبة القيمة المضافة على المشتريات، الإمارات العربية المتحدة"
 ],
 "VAT on purchases, {0}": [
 "MwSt. auf Einkäufe, {0}",
@@ -22893,6 +22998,11 @@
 "Mi:",
 "mer:",
 "الأربعاء:"
+],
+"Wed; order by {0}": [
+"Mi; bestellen bis {0}",
+"Mer; ordina entro le {0}",
+"الأربعاء؛ اطلب قبل {0}"
 ],
 "Weekend brunch. Still checking the berry quantity.": [
 "Wochenendbrunch. Die Beerenmenge wird noch geprüft.",
@@ -25029,6 +25139,21 @@
 "{0} = {1} recuperati + {2} in sollecito + {3} non richiesti.",
 "{0} = {1} مسترد + {2} قيد المتابعة + {3} لم يُطلب."
 ],
+"{0} AED = {1} OMR, {2} OMR = {3} EUR, {4} AED = {5} EUR": [
+"{0} AED = {1} OMR, {2} OMR = {3} EUR, {4} AED = {5} EUR",
+"{0} AED = {1} OMR, {2} OMR = {3} EUR, {4} AED = {5} EUR",
+"{0} AED = {1} OMR، {2} OMR = {3} EUR، {4} AED = {5} EUR"
+],
+"{0} AED in EUR": [
+"{0} AED in EUR",
+"{0} AED in EUR",
+"{0} AED باليورو"
+],
+"{0} AED in OMR": [
+"{0} AED in OMR",
+"{0} AED in OMR",
+"{0} AED بالريال العماني"
+],
 "{0} Coca-Cola cans": [
 "{0} Dosen Coca-Cola",
 "{0} lattine di Coca-Cola",
@@ -25163,6 +25288,11 @@
 "{0} L, {1}, eine Schätzung",
 "{0} L, {1}, una stima",
 "{0} لتر، {1}، تقدير"
+],
+"{0} OMR in EUR": [
+"{0} OMR in EUR",
+"{0} OMR in EUR",
+"{0} OMR باليورو"
 ],
 "{0} a week before": [
 "{0} pro Woche davor",
@@ -29164,6 +29294,11 @@
 "{0}, barista",
 "{0}، ساقي البار"
 ],
+"{0}, bills in AED": [
+"{0}, rechnet in AED ab",
+"{0}, fattura in AED",
+"{0}، يصدر فواتيره بالدرهم الإماراتي"
+],
 "{0}, bills in {1}": [
 "{0}, rechnet in {1} ab",
 "{0}, fattura in {1}",
@@ -29723,6 +29858,11 @@
 "{0}:",
 "{0}:",
 "{0}:"
+],
+"{0}: Harbourline price list, next quarter from {1} (Excel). {2} up {3} from tomorrow: price alert opened.": [
+"{0}: Harbourline-Preisliste, nächstes Quartal, von {1} (Excel). {2} plus {3} ab morgen: Preisalarm geöffnet.",
+"{0}: listino Harbourline, prossimo trimestre, da {1} (Excel). {2} più {3} da domani: avviso prezzo aperto.",
+"{0}: قائمة أسعار Harbourline للربع القادم من {1} (Excel). {2} بارتفاع {3} اعتبارًا من الغد: فُتح تنبيه سعر."
 ],
 "{0}: Wine use at {1} is {2} above what was sold": [
 "{0}: Weinverbrauch in {1} liegt {2} über dem Verkauf",
