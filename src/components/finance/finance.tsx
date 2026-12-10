@@ -318,7 +318,7 @@ function BudgetReport({ data, money, title }: { data: ReportData; money: (n: num
   return (
     <Panel title={`${title}, ${month ? data.month : "last 7 days"}`} description={month ? "Recorded expenses are counted against the budget. Invoices awaiting review and open orders are shown separately, never added to recorded spending." : "Spending only: budgets are monthly."}
       action={<Button size="sm" onClick={() => downloadCsv(csvName("budget", data.propertyId), [["Department", "Budget", "Recorded", "Invoices awaiting review", "Open orders", "Requested", "Remaining", "Remaining if all open items are spent", "Currency"], ...data.budgets.map((b) => [b.label, b.budget, b.recorded, b.invoices, b.committed, b.requested, b.remaining, b.remainingIfSpent, data.currency])])}><Download size={14} /> CSV</Button>} flush>
-      <TableWrap>
+      {data.budgets.length === 0 ? <Note className="px-6 py-4">No purchasing budget is set for this hotel in the demo.</Note> : <TableWrap>
         <table className="w-full text-sm">
           <thead><tr><Th>Department</Th>{month && <Th align="right">Budget</Th>}<Th align="right">Recorded</Th><Th align="right">Invoices awaiting review</Th><Th align="right">Open orders</Th>{month && <Th align="right">Remaining</Th>}{month && <Th align="right">If all open items are spent</Th>}</tr></thead>
           <tbody>
@@ -335,7 +335,7 @@ function BudgetReport({ data, money, title }: { data: ReportData; money: (n: num
             ))}
           </tbody>
         </table>
-      </TableWrap>
+      </TableWrap>}
     </Panel>
   );
 }

@@ -334,6 +334,8 @@ export interface BudgetRow {
 const inPeriod = (date: string, period: string) => (period === "week" ? date >= addDays(DEMO_TODAY, -6) && date <= DEMO_TODAY : date >= BUDGET_MONTH.from && date <= BUDGET_MONTH.to);
 
 export function budgetRows(s: Shape, propertyId: string, period = "month"): BudgetRow[] {
+  // A hotel with no budget set has no budget rows: nothing is shown as over or under a budget nobody gave.
+  if (!BUDGETS[propertyId]) return [];
   // Recorded expenses and the dataset's invoices count in their own month; Tyll's open orders count until settled.
   const entries = spendEntries(s, propertyId).filter((e) => !(e.stage === "recorded" || (e.stage === "invoice" && e.source === "dataset")) || inPeriod(e.date, period));
   return FIN_DEPTS.map((d) => {
@@ -350,7 +352,8 @@ export function budgetForRequest(propertyId: string, dept: FinDept, exceptId?: s
   const all = loadStore();
   // Everything except this order, and except the invoices against it, so nothing is counted twice or looked up missing.
   const s = { ...all, requests: all.requests.filter((r) => r.id !== exceptId), finance: { ...all.finance, invoices: all.finance.invoices.filter((i) => i.requestId !== exceptId) } };
-  const row = budgetRows(s, propertyId).find((r) => r.dept === dept)!;
+  const row = budgetRows(s, propertyId).find((r) => r.dept === dept);
+  if (!row) return null;
   // Tyll's own approved orders are shown as one figure; everything else already recorded or invoiced is "spent before".
   const tyll = spendEntries(s, propertyId).filter((e) => e.dept === dept && e.source === "tyll" && e.stage !== "requested" && (e.stage !== "recorded" || inPeriod(e.date, "month")));
   const committed = r2(tyll.reduce((t, e) => t + e.amount, 0));

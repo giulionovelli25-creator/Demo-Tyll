@@ -1069,6 +1069,8 @@ export interface PurchaseRequest {
   proposals?: ReplyProposal[];
   /** For a supplier billing in another currency: what it bills, the rate and its date (Step 3). */
   billing?: Billing;
+  /** Set on the way out, never stored: the hotel keeps an approved supplier list and this order's supplier is not on it. */
+  unapproved?: true;
   /** One of the WhatsApp, delivery note and margin story's orders (lib/server/story.ts). They stand in for the dataset's
    * regular deliveries of the same items, so the 30 day bought against used check does not count them twice. */
   story?: boolean;

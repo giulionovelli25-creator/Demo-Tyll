@@ -101,7 +101,8 @@ export interface RequestDetail {
   total: number;
   steps: ("purchasing" | "accounting" | "fnb" | "manager")[];
   policy: { accountingAbove: number; fnbAbove: number; fnbLabel: string; managerAbove: number; managerLabel: string };
-  budget: { month: string; label: string; budget: number; spentBefore: number; committed: number; available: number };
+  /** Null for a hotel with no budget set. */
+  budget: { month: string; label: string; budget: number; spentBefore: number; committed: number; available: number } | null;
   quotes: Record<string, { supplierId: string; name: string; unitPrice: number; leadDays: number; usual: boolean }[]>;
   poStatus: import("./domain/procurement").PoStatus;
   totals: import("./domain/procurement").Totals;

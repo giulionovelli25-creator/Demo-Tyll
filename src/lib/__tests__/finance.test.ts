@@ -43,7 +43,7 @@ describe("Scenario A: approval, receipt, invoice and spending stages", () => {
     expect(afterApproval.recorded).toBe(before.recorded);
     expect(afterApproval.committed).toBeGreaterThan(before.committed);
     // Stage 3 sees the same figure as Finance.
-    const b = P.budgetFor(r);
+    const b = P.budgetFor(r)!;
     expect(b.budget).toBe(BUDGETS.lis.fnb);
     // The approval screen leaves the request itself out, then subtracts it as "left after this request".
     expect(b.available - r.lines[0].qty * r.lines[0].unitPrice).toBeCloseTo(afterApproval.remainingIfSpent, 2);

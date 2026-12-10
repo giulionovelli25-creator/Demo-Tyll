@@ -13,9 +13,13 @@ const { OUTLETS, propertyById, userById } = await import("../data/catalog");
 const { getDataset } = await import("../data/generate");
 const { allowedProperties, allowedOutlets } = await import("../domain/access");
 const { hotelsByRegion } = await import("../domain/orgs");
-const { loadStore } = await import("../server/purchasing-store");
+const { loadStore, mutateStore } = await import("../server/purchasing-store");
 const { inOrg } = await import("../server/tenant");
 const { PRICE_RISE } = await import("../server/demo-group-seed");
+const { serviceShares } = await import("../server/late-delivery");
+const { requestsFor, budgetFor } = await import("../server/purchasing");
+const { financeAlerts } = await import("../server/finance");
+const { approvalFor } = await import("../domain/contracts");
 
 describe("the demo group", () => {
   it("has Berlin with 4 outlets, Muscat with 3 and Dubai with 3, each in its own currency", () => {
@@ -69,5 +73,34 @@ describe("the demo group", () => {
     const lis = loadStore();
     expect(lis.procurement?.suppliers.every((x) => x.propertyId === "lis")).toBe(true);
     expect(lis.requests.every((r) => r.propertyId === "lis")).toBe(true);
+  });
+  it("keeps Lisbon's late delivery story to Lisbon's outlets, as before the group's sales existed", () => {
+    const lisbon = new Set(OUTLETS.filter((o) => o.propertyId === "lis").map((o) => o.id));
+    for (const share of serviceShares("lis").values()) {
+      for (const svc of ["breakfast", "lunch", "dinner"] as const) {
+        for (const id of Object.keys(share.outlets[svc])) expect(lisbon.has(id)).toBe(true);
+      }
+    }
+  });
+  it("warns on an order from a supplier off the hotel's approved list, and never in Lisbon, which keeps no list", () => {
+    expect(requestsFor(userById["u-gm"]).some((r) => r.unapproved)).toBe(false);
+    const s = inOrg("solenne", () => loadStore());
+    const seen = inOrg("solenne", () => requestsFor(userById["u-sol-rm"]));
+    expect(seen.length).toBeGreaterThan(0);
+    for (const r of seen) expect(!!r.unapproved).toBe(!!r.supplierId && !approvalFor(s.procurement!.approvals ?? [], r.supplierId, r.propertyId));
+    // Nothing is written back: the flag exists only on the way out.
+    expect(s.requests.some((r) => "unapproved" in r)).toBe(false);
+    // Every seeded order is from an approved supplier; take one off the list and its orders carry the warning.
+    const target = seen.find((r) => r.supplierId)!;
+    inOrg("solenne", () => mutateStore((x) => { x.procurement!.approvals = (x.procurement!.approvals ?? []).filter((a) => a.supplierId !== target.supplierId); }));
+    const after = inOrg("solenne", () => requestsFor(userById["u-sol-rm"]));
+    expect(after.filter((r) => r.supplierId === target.supplierId).every((r) => r.unapproved)).toBe(true);
+    expect(after.filter((r) => r.supplierId !== target.supplierId).some((r) => r.unapproved)).toBe(false);
+  });
+  it("shows no budget for a hotel that has none set, instead of failing to open its orders", () => {
+    const seen = inOrg("solenne", () => requestsFor(userById["u-sol-rm"]));
+    for (const r of seen) expect(inOrg("solenne", () => budgetFor(r))).toBeNull();
+    expect(() => inOrg("solenne", () => financeAlerts(userById["u-sol-rm"]))).not.toThrow();
+    expect(inOrg("solenne", () => financeAlerts(userById["u-sol-rm"])).some((a) => a.id.startsWith("fin-budget"))).toBe(false);
   });
 });

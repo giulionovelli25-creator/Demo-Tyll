@@ -429,7 +429,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
   const lineSupplier = (g: string, s: string) => edits[g]?.supplierId ?? s;
   const priceOf = (g: string, s: string, fallback: number) => data.quotes[g]?.find((x) => x.supplierId === s)?.unitPrice ?? fallback;
   const liveTotal = r.lines.reduce((s, l) => s + lineQty(l.ingredientId, l.qty) * priceOf(l.ingredientId, lineSupplier(l.ingredientId, l.supplierId), l.unitPrice), 0);
-  const afterBudget = data.budget.available - liveTotal;
+  const afterBudget = data.budget ? data.budget.available - liveTotal : 0;
   const showMoney = user.role !== "chef";
 
   const m = data.match;
@@ -515,7 +515,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
         <section className="mt-5">
           <h3 className="text-[13px] font-medium text-ink">Status history</h3>
           <ol className="mt-2 space-y-1.5 text-[13px]">
-            {r.history.map((h, i) => <li key={i} className="flex gap-3"><span className="num w-28 shrink-0 text-steel">{fmtDate(hotelDate(h.at))} {hotelTime(h.at)}</span><span className="text-graphite"><span className="text-ink">{h.action}</span>, {personName(h.by)}{h.comment ? `. ${h.comment}` : ""}</span></li>)}
+            {r.history.map((h, i) => <li key={i} className="flex gap-3"><span className="num w-28 shrink-0 text-steel">{fmtDate(hotelDate(h.at, propertyById[r.propertyId].timeZone))} {hotelTime(h.at, propertyById[r.propertyId].timeZone)}</span><span className="text-graphite"><span className="text-ink">{h.action}</span>, {personName(h.by)}{h.comment ? `. ${h.comment}` : ""}</span></li>)}
           </ol>
         </section>
         {r.comment && !r.supplierId && <p className="mt-4 text-sm text-graphite"><span className="text-steel">Comment: </span>{r.comment}</p>}
@@ -570,7 +570,8 @@ function RequestView({ id, base }: { id: string; base: string }) {
               <div className="flex justify-between gap-6"><dt className="text-graphite">{withVat ? "Net" : "Expected total"}</dt><dd className="num text-ink">{money(t.net)}</dd></div>
               {withVat && t.rates.map((v) => <div key={v.rate} className="flex justify-between gap-6"><dt className="text-graphite">VAT {Math.round(v.rate * 100)}% on {money(v.net)}</dt><dd className="num text-ink">{money(v.vat)}</dd></div>)}
               {withVat && <div className="flex justify-between gap-6 border-t border-hair pt-1.5"><dt className="font-medium text-ink">Total ({data.currency})</dt><dd className="num text-[20px] text-ink">{money(t.gross)}</dd></div>}
-              {r.billing && <p className="pt-1.5 text-xs text-steel">{`Billed by the supplier in ${r.billing.currency}: ${fmtMoney(t.net / Number(r.billing.rate), r.billing.currency)} net. Converted at 1 ${r.billing.currency} = ${r.billing.rate} ${data.currency}, the rate set by finance on ${fmtDate(r.billing.rateDate)}.`}</p>}
+              {r.unapproved && <p className="pt-1.5 text-xs font-medium text-warn">{`Not on the approved supplier list for ${propertyById[r.propertyId].name}. Check the supplier before approving.`}</p>}
+              {r.billing && <p className="pt-1.5 text-xs text-steel">{`Billed by the supplier in ${r.billing.currency}: ${fmtMoney(t.net / Number(r.billing.rate), r.billing.currency, { decimals: true })} net. Converted at 1 ${r.billing.currency} = ${r.billing.rate} ${data.currency}, the rate set by finance on ${fmtDate(r.billing.rateDate)}.`}</p>}
             </dl>
           );
         })()}
@@ -632,13 +633,17 @@ function RequestView({ id, base }: { id: string; base: string }) {
         <Receipts r={r} />
         {showMoney && (can(user, "purchase.review") || can(user, "purchase.approveFinance") || can(user, "purchase.approveFnb") || can(user, "purchase.approveManager")) && (
           <Panel title="Budget and approval rules" action={<Badge>Demo estimate</Badge>}>
+            {data.budget ? (
+              <>
             <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between"><dt className="text-steel">{data.budget.label} budget, {data.budget.month}</dt><dd className="num">{money(data.budget.budget)}</dd></div>
-              <div className="flex justify-between"><dt className="text-steel">Recorded or invoiced this month</dt><dd className="num">{money(data.budget.spentBefore)}</dd></div>
-              <div className="flex justify-between"><dt className="text-steel">Other approved Tyll orders</dt><dd className="num">{money(data.budget.committed)}</dd></div>
+              <div className="flex justify-between"><dt className="text-steel">{data.budget!.label} budget, {data.budget!.month}</dt><dd className="num">{money(data.budget!.budget)}</dd></div>
+              <div className="flex justify-between"><dt className="text-steel">Recorded or invoiced this month</dt><dd className="num">{money(data.budget!.spentBefore)}</dd></div>
+              <div className="flex justify-between"><dt className="text-steel">Other approved Tyll orders</dt><dd className="num">{money(data.budget!.committed)}</dd></div>
               <div className="flex justify-between border-t border-hair pt-2"><dt className="text-ink">Left after this request</dt><dd className={cn("num", afterBudget < 0 ? "text-neg" : "text-ink")}>{money(afterBudget)}</dd></div>
             </dl>
             <Note className="mt-3">The same figures as Reconciliation. Budgets are demo planning figures, not balances from an accounting system. Approving a request creates a commitment, not a recorded expense.</Note>
+              </>
+            ) : <Note>No purchasing budget is set for this hotel in the demo, so none is checked here.</Note>}
             <p className="mt-3 text-[13px] text-graphite">At {propertyById[r.propertyId].name}: purchasing reviews every order; accounting approves orders {data.policy.accountingAbove > 0 ? `over ${money(data.policy.accountingAbove)}` : "of any size"}; the {data.policy.fnbLabel} approves orders over {money(data.policy.fnbAbove)}; the {data.policy.managerLabel.toLowerCase()} also approves orders over {money(data.policy.managerAbove)}. Limits are before VAT. Nobody approves their own order.</p>
           </Panel>
         )}
@@ -647,7 +652,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
           <ul className="space-y-3">
             {r.history.slice().reverse().map((h, i) => (
               <li key={i} className="text-sm">
-                <p className="flex flex-wrap justify-between gap-2"><span className="text-ink">{h.action}</span><span className="text-xs text-steel">{personName(h.by)} · {hotelTime(h.at)}</span></p>
+                <p className="flex flex-wrap justify-between gap-2"><span className="text-ink">{h.action}</span><span className="text-xs text-steel">{personName(h.by)} · {hotelTime(h.at, propertyById[r.propertyId].timeZone)}</span></p>
                 {h.comment && <p className="text-graphite">{h.comment}</p>}
                 {h.changes?.map((c, j) => <p key={j} className="text-xs text-steel">{ingredientById[c.ingredientId].name}: {c.from !== c.to ? `${fmtQty(c.from, ingredientById[c.ingredientId].unit)} to ${fmtQty(c.to, ingredientById[c.ingredientId].unit)}. ` : ""}{c.reason}</p>)}
               </li>

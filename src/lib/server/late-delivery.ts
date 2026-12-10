@@ -3,7 +3,7 @@
 // lib/domain/late-delivery.ts; the history in lib/data/delivery-history.ts. Arrivals and decisions are saved in the
 // store with the person and role. Nothing is sent to a supplier, and emails stay prepared, not sent.
 import { ownsProperty } from "./tenant";
-import { USERS, ingredientById, itemById, supplierById, userById } from "../data/catalog";
+import { USERS, ingredientById, itemById, outletById, supplierById, userById } from "../data/catalog";
 import { WAGYU_STORY } from "../data/constants";
 import { deliveryHistory, windowFor } from "../data/delivery-history";
 import { getDataset } from "../data/generate";
@@ -94,16 +94,17 @@ export function ensureDeliveryStory(propertyId = "lis") {
 // ---- Use by service -----------------------------------------------------------------------------------------------
 
 interface ServiceShare { share: Record<ServiceId, number>; outlets: Record<ServiceId, Record<string, number>>; dishes: Record<ServiceId, Record<string, number>>; /** Sales per unit of the item, per service. */ revenuePerUnit: Record<ServiceId, number> }
-let shares: { day: string; map: Map<string, ServiceShare> } | null = null;
+const shares = new Map<string, { day: string; map: Map<string, ServiceShare> }>();
 
-/** How the last 28 days' sales used each item across breakfast, lunch and dinner, which outlets and which dishes. */
-export function serviceShares(): Map<string, ServiceShare> {
-  if (shares?.day === DEMO_TODAY) return shares.map;
+/** How the last 28 days' sales at one hotel used each item across breakfast, lunch and dinner, which outlets and which dishes. */
+export function serviceShares(propertyId: string): Map<string, ServiceShare> {
+  const cached = shares.get(propertyId);
+  if (cached?.day === DEMO_TODAY) return cached.map;
   const from = addDays(DEMO_TODAY, -28);
   const raw = new Map<string, { qty: Record<ServiceId, number>; sales: Record<ServiceId, number>; outlets: Record<ServiceId, Record<string, number>>; dishes: Record<ServiceId, Record<string, number>> }>();
   const blank = () => ({ breakfast: 0, lunch: 0, dinner: 0 });
   for (const o of getDataset().orders) {
-    if (o.date < from || o.date >= DEMO_TODAY || o.voided) continue;
+    if (o.date < from || o.date >= DEMO_TODAY || o.voided || outletById[o.outletId]?.propertyId !== propertyId) continue;
     const svc = serviceAt(o.openMin);
     for (const l of o.lines) {
       if (l.state === "removed_pre" || l.state === "removed_post") continue;
@@ -128,7 +129,7 @@ export function serviceShares(): Map<string, ServiceShare> {
       revenuePerUnit: { breakfast: e.qty.breakfast ? e.sales.breakfast / e.qty.breakfast : 0, lunch: e.qty.lunch ? e.sales.lunch / e.qty.lunch : 0, dinner: e.qty.dinner ? e.sales.dinner / e.qty.dinner : 0 },
     });
   }
-  shares = { day: DEMO_TODAY, map };
+  shares.set(propertyId, { day: DEMO_TODAY, map });
   return map;
 }
 
@@ -233,7 +234,7 @@ export function deliveryRiskFor(user: User, propertyId: string, planItems: reado
   const now = hotelNow();
   if (!can(user, "deliveries.view") || !allowedProperties(user).includes(propertyId)) return { now, rows: [] };
   const record = timingRecord(s);
-  const share = serviceShares();
+  const share = serviceShares(propertyId);
   const late = lateOf(s);
   const mine = new Set(allowedOutlets(user));
   const tomorrow = addDays(DEMO_TODAY, 1);

@@ -2,7 +2,7 @@
 // Suppliers at this hotel: contact, order email, delivery days, cut-off, minimum order and payment terms, and each
 // supplier's catalogue with packs, barcodes and agreed prices. Purchase prices follow the invoices: the last invoiced
 // price sits beside the agreed one, and a price above it is flagged. Another hotel keeps its own suppliers and terms.
-import { homeHotel } from "@/lib/domain/access";
+import { allowedProperties, homeHotel } from "@/lib/domain/access";
 import { unitChain } from "@/lib/domain/units";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
@@ -27,6 +27,13 @@ function usePid() {
   const { propertyId: feedPid } = useAlertFeed();
   const { propertyId, user } = useView();
   return feedPid ?? propertyId ?? homeHotel(user);
+}
+
+/** Terms and prices are per hotel: with All hotels chosen, say which one is shown and how to see another. */
+function useHotelLead(pid: string) {
+  const { propertyId, user } = useView();
+  const several = !propertyId && !!user && allowedProperties(user).length > 1;
+  return several ? `${propertyById[pid].name}. Terms are per hotel: choose another hotel at the top. Simulated data.` : `${propertyById[pid].name}. Simulated data.`;
 }
 
 const APPROVAL_LABEL = { group: "Approved for the group", hotel: "Approved for this hotel" } as const;
@@ -149,6 +156,7 @@ function PriceHistory({ pid, line, onClose }: { pid: string; line: CatalogueView
 
 export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalogue"; tabs?: ReactNode }) {
   const pid = usePid();
+  const hotelLead = useHotelLead(pid);
   const { data, error } = useSuppliers(pid);
   const money = (n: number, d = false) => fmtMoney(n, propertyById[pid].currency, { decimals: d });
   const [editing, setEditing] = useState<SupplierView | null>(null);
@@ -164,7 +172,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
   const above = (data?.catalogue ?? []).filter((c) => c.aboveAgreed);
   return (
     <div className="space-y-6">
-      <PageHeader title={view === "suppliers" ? "Suppliers" : "Catalogue and prices"} question={view === "suppliers" ? "Who do we buy from, and on what terms?" : "What does each supplier sell us, and at what price?"} lead={`${propertyById[pid].name}. Simulated data.`} />
+      <PageHeader title={view === "suppliers" ? "Suppliers" : "Catalogue and prices"} question={view === "suppliers" ? "Who do we buy from, and on what terms?" : "What does each supplier sell us, and at what price?"} lead={hotelLead} />
       {error ? <WidgetError>Suppliers could not load.</WidgetError> : !data ? <Skeleton className="h-64 w-full" /> : (
         <>
           <SummaryBar items={[
@@ -235,7 +243,7 @@ export function SupplierDirectory({ view, tabs }: { view: "suppliers" | "catalog
                 </TableWrap>
               )}
               {!filtered && catalogue.length > LINES && <div className="border-t border-hair px-5 py-3 sm:px-6"><button type="button" onClick={() => setAllLines((v) => !v)} className="text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">{allLines ? "Show less" : `Show all ${catalogue.length}`}</button></div>}
-              <Note className="px-6 py-4">Agreed prices, before VAT. A price under contract follows the contract in force that day.</Note>
+              <Note className="px-6 py-4">{catalogue.some((c) => c.contract) ? "Agreed prices, before VAT. A price under contract follows the contract in force that day." : "Agreed prices, before VAT."}</Note>
             </Panel>
             {data.mayImport && (
               <Section id="catalogue.import" title="Import a price list" summary="Excel or CSV from a supplier. Every row is checked before anything is saved.">

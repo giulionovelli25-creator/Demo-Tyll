@@ -146,7 +146,8 @@ export function PurchasingSettings({ propertyId }: { propertyId: string }) {
             </div>
           ) : <Note className="mt-2">The F&amp;B director sets the threshold.</Note>}
         </section>
-        <PriceRiseSetting propertyId={propertyId} data={data} />
+        {/* Only for the people who set the alert or receive it; a chef or bar manager sees the settings as before. */}
+        {(data.mayChange || user?.role === "purchasing" || user?.role === "regional_manager") && <PriceRiseSetting propertyId={propertyId} data={data} />}
         <section>
           <h3 className="text-[13px] font-medium text-ink">Short weight</h3>
           <p className="mt-1 text-graphite">When the receiving scale shows less than the delivery note by more than {tolPct}%, the line is a &ldquo;Short weight&rdquo; difference with a credit request. Smaller gaps are ordinary variation.</p>

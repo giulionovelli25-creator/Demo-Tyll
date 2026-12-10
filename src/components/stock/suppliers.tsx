@@ -125,7 +125,7 @@ export function Suppliers({ propertyId, tabs }: { propertyId: string; tabs?: Rea
                               })}
                             </tbody>
                           </table>
-                          {priced && d.billing && <p className="mt-2 text-xs text-steel">{`Invoiced in ${d.billing.currency}: ${fmtMoney(d.billing.net, d.billing.currency)} net. Shown here in ${property.currency} at 1 ${d.billing.currency} = ${d.billing.rate} ${property.currency}, the rate set by finance on ${fmtDate(d.billing.rateDate)}.`}</p>}
+                          {priced && d.billing && <p className="mt-2 text-xs text-steel">{`Invoiced in ${d.billing.currency}: ${fmtMoney(d.billing.net, d.billing.currency, { decimals: true })} net. Shown here in ${property.currency} at 1 ${d.billing.currency} = ${d.billing.rate} ${property.currency}, the rate set by finance on ${fmtDate(d.billing.rateDate)}.`}</p>}
                           {priced && over > 0 && !d.credit && <div className="mt-3"><Button size="sm" onClick={() => setDraft(d.id)}><Mail size={14} aria-hidden /> Draft a credit request for {fmtMoney(over, property.currency)}</Button></div>}
                           <ReceiveForm deliveryId={d.id} lines={d.lines} />
                         </td>

@@ -239,7 +239,7 @@ describe("end to end: low stock to a credit request", () => {
     expect(m.match.priceMoney).toBe(112.5);
 
     // The order still opens with its budget once an invoice is recorded against it.
-    expect(F.budgetForRequest("lis", "fnb", po.id).budget).toBeGreaterThan(0);
+    expect(F.budgetForRequest("lis", "fnb", po.id)!.budget).toBeGreaterThan(0);
 
     // 8. The credit request is drafted from those differences.
     const credit = ok(X.draftCredit(priya, po.id)).credit;

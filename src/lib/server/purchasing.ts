@@ -24,6 +24,7 @@ import { catalogueFor, createPurchaseOrders, openDraftFor, supplierAccount } fro
 import { leadBufferFor as bufferFor } from "../data/delivery-history";
 import { deliveryRiskFor, emptyLate, type RiskOut } from "./late-delivery";
 import type { ReceiptLine } from "../types";
+import { approvalFor } from "../domain/contracts";
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; status: number; error: string };
 const fail = (status: number, error: string): { ok: false; status: number; error: string } => ({ ok: false, status, error });
@@ -747,7 +748,12 @@ export function canSee(user: User, r: PurchaseRequest): boolean {
 }
 
 export function requestsFor(user: User): PurchaseRequest[] {
-  return loadStore().requests.filter((r) => canSee(user, r)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  const s = loadStore();
+  const approvals = s.procurement?.approvals ?? [];
+  // Only a hotel that keeps an approved supplier list gets the warning; a hotel without one sees its orders as before.
+  const keepsList = (pid: string) => approvals.some((a) => a.level === "group" || a.propertyId === pid);
+  const flag = (r: PurchaseRequest): PurchaseRequest => (r.supplierId && keepsList(r.propertyId) && !approvalFor(approvals, r.supplierId, r.propertyId) ? { ...r, unapproved: true } : r);
+  return s.requests.filter((r) => canSee(user, r)).map(flag).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
 }
 
 /** The request's department budget, from the same records Finance uses. */
@@ -1070,7 +1076,7 @@ export function alertsFor(user: User, entries: SessionEntries): PlanAlert[] {
   // A request over the remaining demo budget.
   for (const r of visible.filter((x) => ["accounting", "fnb", "manager"].includes(x.status))) {
     const b = budgetFor(r);
-    if (requestTotal(r) > b.available && (can(user, "purchase.approveFinance") || can(user, "purchase.approveFnb") || can(user, "purchase.approveManager"))) {
+    if (b && requestTotal(r) > b.available && (can(user, "purchase.approveFinance") || can(user, "purchase.approveFnb") || can(user, "purchase.approveManager"))) {
       out.push({ id: `budget-${r.id}`, text: `${r.id} would take ${outletLabelFor(r)} over this month's demo purchasing budget.`, href: `/forecast?tab=approvals&request=${r.id}`, action: "Review" });
       break;
     }
