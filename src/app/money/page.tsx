@@ -22,7 +22,7 @@ import { MealNoDrink, useMealNoDrink } from "@/components/money/meal-no-drink";
 import { Badge, Button, EmptyState, linkButton, Field, Note, PageHeader, Panel, Segmented, Select, SummaryBar, TableWrap, Td, Th, cn, rowClass, textLink } from "@/components/ui";
 import { STAFF, outletById, outletLabel, propertyById, staffById } from "@/lib/data/catalog";
 import { HERO_EXCEPTION_ID } from "@/lib/data/constants";
-import { can, canSeeOutlet } from "@/lib/domain/access";
+import { allowedProperties, can, canSeeOutlet } from "@/lib/domain/access";
 import { BOUGHT_USED_RULES } from "@/lib/domain/bought-used";
 import { POLICY, ROOM_TYPES, TYPE_LABEL, datedFlags, detectOrderException, isEstimateFlag } from "@/lib/domain/detect";
 import { adjustmentRate, compare, computeTotals, exceptionInSel, totalsByOutlet } from "@/lib/domain/metrics";
@@ -102,7 +102,7 @@ export default function MoneyPage() {
     return (
       <div className="space-y-6">
         <PageHeader title={sub} question={tab ? SUB_QUESTION[tab]?.[0] : undefined} lead={tab ? SUB_QUESTION[tab]?.[1] : undefined} />
-        {tab === "cash" && <CashUps propertyId={propertyId ?? "lis"} />}
+        {tab === "cash" && <CashUps propertyId={propertyId ?? allowedProperties(user)[0] ?? "lis"} />}
         {tab === "orders" && <><Period /><Orders /></>}
         {tab === "rooms" && <><Period /><RoomChargeCheck /></>}
         {tab === "till" && <><Period /><TillRuleCheck /></>}

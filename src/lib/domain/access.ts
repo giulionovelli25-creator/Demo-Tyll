@@ -2,7 +2,7 @@
 // so hiding a button is never the only thing standing between a user and data.
 import { OUTLETS, PROPERTIES, outletById } from "../data/catalog";
 import type { Currency, Role, Scope, User } from "../types";
-import { orgOfUser, propertiesOfOrg } from "./orgs";
+import { orgOfUser, propertiesOfOrg, regionOfProperty } from "./orgs";
 
 export type ModuleId = "overview" | "money" | "stock" | "forecast" | "events" | "flow" | "rooms" | "investigations" | "reports" | "settings" | "tasks" | "finance" | "staff" | "alerts" | "more" | "waste" | "drinks";
 
@@ -102,6 +102,8 @@ export type Permission =
   | "security.manage";
 
 const MODULES: Record<Role, ModuleId[]> = {
+  // A regional manager oversees the hotels of their region as their general managers do.
+  regional_manager: ["overview", "money", "drinks", "stock", "waste", "forecast", "alerts", "events", "flow", "rooms", "investigations", "reports", "finance", "more", "settings"],
   owner: ["overview", "money", "drinks", "stock", "waste", "forecast", "alerts", "events", "flow", "rooms", "investigations", "reports", "finance", "more", "settings"],
   gm: ["overview", "money", "drinks", "stock", "waste", "forecast", "alerts", "events", "flow", "rooms", "investigations", "reports", "finance", "more", "settings"],
   controller: ["overview", "money", "drinks", "stock", "waste", "forecast", "alerts", "rooms", "investigations", "reports", "finance", "more", "settings"],
@@ -124,6 +126,8 @@ const MODULES: Record<Role, ModuleId[]> = {
 };
 
 const PERMISSIONS: Record<Role, Permission[]> = {
+  // The general manager's, for each hotel of the region. Group-wide security settings stay with the owner and general manager.
+  regional_manager: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update"],
   owner: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "finance.view", "sales.view", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage"],
   gm: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage"],
   controller: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.editPrices", "reports.export", "settings.reset", "settings.audit", "purchase.approveFinance", "finance.view", "finance.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view"],
@@ -181,8 +185,11 @@ export function moduleOfPath(path: string): ModuleId {
  * of another group named in a person's list is dropped, so a mistake in a user record cannot open another group's data.
  */
 export function allowedProperties(user: User): string[] {
-  const own = propertiesOfOrg(orgOfUser(user)).map((p) => p.id);
-  return user.propertyIds === "all" ? own : user.propertyIds.filter((id) => own.includes(id));
+  const own = propertiesOfOrg(orgOfUser(user));
+  if (user.propertyIds === "all") return own.map((p) => p.id);
+  // A regional manager holds every hotel of their group in their regions, so a hotel added to a region needs no user change.
+  const regions = user.regionIds ?? [];
+  return own.filter((p) => (user.propertyIds as string[]).includes(p.id) || regions.includes(regionOfProperty(p)?.id ?? "")).map((p) => p.id);
 }
 
 export function allowedOutlets(user: User): string[] {

@@ -26,7 +26,7 @@ export const CHECK_BELOW = 0.8;
 
 const mayIssue = (u: User) => can(u, "stock.issue");
 const mayRequest = (u: User) => can(u, "stock.requisition");
-const seesAll = (u: User) => mayIssue(u) || ["owner", "gm", "fnb_director", "controller"].includes(u.role);
+const seesAll = (u: User) => mayIssue(u) || ["owner", "regional_manager", "gm", "fnb_director", "controller"].includes(u.role);
 
 /** What the main store holds now: the stock position on Stock levels, which issues already reduce. */
 export function mainStock(user: User, propertyId = "lis"): Map<string, number> {

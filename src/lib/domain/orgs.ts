@@ -4,8 +4,16 @@
 import { GROUP_NAME, PROPERTIES, userById } from "../data/catalog";
 import type { Property, User } from "../types";
 
+/** Group > Region (optional) > Hotel > Outlet. A hotel names its region (`Property.regionId`); an outlet names its hotel. */
 export interface Org {
   id: string;
+  name: string;
+}
+
+/** A set of a group's hotels, usually by country or area, overseen by a regional manager. Optional: Lumière Hotels has none. */
+export interface Region {
+  id: string;
+  orgId: string;
   name: string;
 }
 
@@ -13,6 +21,8 @@ export interface Org {
 export const DEFAULT_ORG = "lumiere";
 
 export const ORGS: Org[] = [{ id: DEFAULT_ORG, name: GROUP_NAME }];
+
+export const REGIONS: Region[] = [];
 
 /** Group ids become folder names on the server, so they are kept to plain lower-case letters, digits and dashes. */
 export const isOrgId = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9-]{1,39}$/.test(v);
@@ -23,3 +33,23 @@ export const orgOfProperty = (p: Pick<Property, "orgId">): string => p.orgId ?? 
 /** The group of a person by id, or null for an id nobody has (a failed sign-in with an unknown email). */
 export const orgOfUserId = (id: string | null | undefined): string | null => (id && userById[id] ? orgOfUser(userById[id]) : null);
 export const propertiesOfOrg = (orgId: string): Property[] => PROPERTIES.filter((p) => orgOfProperty(p) === orgId);
+export const regionById = (id: string): Region | undefined => REGIONS.find((r) => r.id === id);
+export const regionsOfOrg = (orgId: string): Region[] => REGIONS.filter((r) => r.orgId === orgId);
+/** A hotel's region, only if that region belongs to the hotel's own group, so a wrong id never joins two groups. */
+/** Hotels grouped under their regions, in the order given; hotels with no region come last, under no region. */
+export function hotelsByRegion(propertyIds: string[]): { region: Region | undefined; hotels: string[] }[] {
+  const groups = new Map<string, { region: Region | undefined; hotels: string[] }>();
+  for (const id of propertyIds) {
+    const p = PROPERTIES.find((x) => x.id === id);
+    const region = p ? regionOfProperty(p) : undefined;
+    const key = region?.id ?? "";
+    if (!groups.has(key)) groups.set(key, { region, hotels: [] });
+    groups.get(key)!.hotels.push(id);
+  }
+  return [...groups.values()].sort((a, b) => Number(!a.region) - Number(!b.region));
+}
+
+export const regionOfProperty = (p: Pick<Property, "orgId" | "regionId">): Region | undefined => {
+  const r = p.regionId ? regionById(p.regionId) : undefined;
+  return r && r.orgId === orgOfProperty(p) ? r : undefined;
+};

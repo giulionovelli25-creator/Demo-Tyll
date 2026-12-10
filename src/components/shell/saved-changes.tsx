@@ -31,7 +31,7 @@ const TYPED = new Set(["Note added", "Recount recorded", "Standard quantity chan
 /** Who may put the records back to the start: the owner or general manager, or any visitor in their own public demo workspace. */
 export function useMayReset(user: User): boolean {
   const publicDemo = useSession((s) => !!s.demoRoles);
-  return publicDemo || user.role === "owner" || user.role === "gm";
+  return publicDemo || user.role === "owner" || user.role === "regional_manager" || user.role === "gm";
 }
 
 export function DemoDataPanel({ user }: { user: User }) {

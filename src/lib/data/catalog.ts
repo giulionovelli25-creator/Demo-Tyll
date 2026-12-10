@@ -318,6 +318,7 @@ export const USERS: User[] = [
 
 export const ROLE_LABEL: Record<User["role"], string> = {
   owner: "Hotel group owner",
+  regional_manager: "Regional manager",
   gm: "General manager",
   controller: "Financial controller",
   fnb_director: "F&B director",

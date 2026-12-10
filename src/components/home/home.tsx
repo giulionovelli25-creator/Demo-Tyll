@@ -249,11 +249,13 @@ const signed = (change: number | null) => (change === null ? "" : `${change >= 0
 export function Home() {
   const { user, sel, money, propertyId } = useView();
   const ctx = useCtx();
-  const { plan, open, pour, error, loading } = useAlertFeed();
+  // The feed's hotel is the one in view, or the person's first own hotel: never another group's.
+  const { plan, open, pour, error, loading, propertyId: feedPid } = useAlertFeed();
+  const hotel = plan?.propertyId ?? propertyId ?? feedPid ?? "lis";
   // What automatic ordering placed this morning, for the Predictions card. Only for roles that order.
   const autoOrder = useAutoOrder(can(user, "purchase.create") && plan ? plan.propertyId : null).data?.auto;
   const investigations = useInvestigations();
-  const checks = useDeliveryChecks(plan?.propertyId ?? propertyId ?? "lis");
+  const checks = useDeliveryChecks(hotel);
   // What automatic ordering placed this morning, for the Predictions card. Only for roles that order.
   const wasteRows = useMemo(() => wasteInCurrency(ctx, sel.outletIds, sel.currency), [ctx, sel.outletIds, sel.currency]);
   const pourRate = pour ? fxRate(propertyById[pour.propertyId].currency, sel.currency) : 1;
@@ -276,7 +278,7 @@ export function Home() {
   const dailyRevenue = daily.map(({ date, t }) => ({ date, value: Math.round(t.net) }));
   const openFlags = useMemo(() => investigations.filter((i) => i.status !== "closed" && exceptionInSel(i, sel)), [investigations, sel]);
   const flagValue = (i: (typeof openFlags)[number]) => i.exposure * fxRate(propertyById[i.propertyId].currency, sel.currency);
-  const unexplained = useUnexplained(plan?.propertyId ?? propertyId ?? "lis");
+  const unexplained = useUnexplained(hotel);
   const [brief, setBrief] = useState(false);
   // ?open=value opens Tyll's value straight away (the last stop of the full story tour).
   const opened = useSearchParams()?.get("open");
@@ -313,7 +315,11 @@ export function Home() {
     return { from, before, ...lostAndSaved(rows.map((r) => ({ ...r, lost: Math.round(r.lost), saved: Math.round(r.saved), ...(r.estimate ? { estimate: Math.round(r.estimate) } : {}) }))) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wasteRows, investigations, sel, pour, pourRate, pourDaily, checks.value, checks.credited, unexplained]);
-  const purchases30 = useMemo(() => sum(ctx.data.deliveries.filter((d) => d.status === "delivered" && d.date >= ledger.from), (d) => sum(d.lines, (l) => l.invoiced * l.invoicePrice)), [ctx.data.deliveries, ledger.from]);
+  // Purchases of the hotels in view only.
+  const purchases30 = useMemo(() => {
+    const hotels = new Set(sel.outletIds.map((o) => outletById[o].propertyId));
+    return sum(ctx.data.deliveries.filter((d) => hotels.has(d.propertyId) && d.status === "delivered" && d.date >= ledger.from), (d) => sum(d.lines, (l) => l.invoiced * l.invoicePrice));
+  }, [ctx.data.deliveries, ledger.from, sel.outletIds]);
   const value = tyllValue(ledger.saved, purchases30);
   const week = useMemo(() => compare(ctx, { ...sel, range: presetRange("week") }), [ctx, sel]);
   const today = useMemo(() => computeTotals(ctx, { ...sel, range: { from: DEMO_TODAY, to: DEMO_TODAY } }), [ctx, sel]);
@@ -323,7 +329,7 @@ export function Home() {
 
   if (sel.outletIds.length === 0) return <EmptyState title="Choose an outlet to begin">Your figures appear here once you pick an outlet in the top bar.</EmptyState>;
 
-  const myQueue = can(user, "purchase.review") ? "purchasing" : can(user, "purchase.approveFinance") ? "accounting" : user.role === "fnb_director" ? "fnb" : user.role === "gm" || user.role === "owner" ? "manager" : null;
+  const myQueue = can(user, "purchase.review") ? "purchasing" : can(user, "purchase.approveFinance") ? "accounting" : user.role === "fnb_director" ? "fnb" : user.role === "gm" || user.role === "owner" || user.role === "regional_manager" ? "manager" : null;
   const approves = myQueue !== null;
   const ordersWaiting = (orders ?? []).filter((r) => ["purchasing", "accounting", "fnb", "manager"].includes(r.status));
   const ordersMine = ordersWaiting.filter((r) => r.status === myQueue);
@@ -334,7 +340,7 @@ export function Home() {
   const toOrder = items.filter((i) => i.orderQty > 0);
   const nextDate = toOrder.map((i) => i.orderBy ?? "").filter(Boolean).sort()[0];
   const held = autoOrder?.run ? autoOrder.orders.filter((r) => r.auto?.decision === "held").length : 0;
-  const local = (n: number) => fmtMoney(n, propertyById[plan?.propertyId ?? "lis"].currency, { compact: true });
+  const local = (n: number) => fmtMoney(n, propertyById[hotel].currency, { compact: true });
   const critical = items.filter((i) => i.health === "critical");
   const low = items.filter((i) => i.health === "low");
   const net = week.now.net;
@@ -456,7 +462,7 @@ export function Home() {
         <div className="space-y-5 text-sm">
           <div className="rounded-[var(--radius-control)] bg-cloud px-4 py-3"><p className="text-xs text-steel">Total, a year</p><p className="num mt-0.5 text-[24px] font-medium text-ink">{money(value.total)}</p></div>
           {/* The visitor's own hotel comes right under this hotel's total, so it is in view when the panel opens. */}
-          <YourHotel savedShare={purchases30 > 0 ? ledger.saved / purchases30 : 0} hoursWeek={value.hoursWeek} currency={propertyById[plan?.propertyId ?? "lis"].currency} />
+          <YourHotel savedShare={purchases30 > 0 ? ledger.saved / purchases30 : 0} hoursWeek={value.hoursWeek} currency={propertyById[hotel].currency} />
           <ul className="divide-y divide-hair">
             <li className="py-2.5"><Link href="#" onClick={(e) => { e.preventDefault(); setBreakdown("saved"); }} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Losses stopped</span><span className="text-xs text-graphite">Money saved in the last 30 days, {money(ledger.saved)}, for 12 months.</span></span><span className="num shrink-0 font-medium text-pos">{money(value.stopped)}</span></Link></li>
             <li className="py-2.5"><Link href="/forecast" prefetch={false} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Less over-ordering</span><span className="text-xs text-graphite">Orders sized to the forecast instead of to par: {fmtPct(OVER_ORDERING_SHARE, 1)} of {money(purchases30)} purchases in 30 days.</span></span><span className="num shrink-0 font-medium text-ink">{money(value.ordering)}</span></Link></li>
@@ -474,7 +480,7 @@ export function Home() {
 
       <Drawer open={brief} onClose={() => setBrief(false)} title={`Morning brief, ${fmtDate(addDays(DEMO_TODAY, 1), true)}`} description="What a manager reads at 7 AM. In this demo it is a preview: nothing is sent.">
         <MorningBrief
-          date={fmtDate(addDays(DEMO_TODAY, 1), true)} hotel={propertyById[plan?.propertyId ?? propertyId ?? "lis"].name} reader={`${user.name}, ${user.title.split(",")[0]}`}
+          date={fmtDate(addDays(DEMO_TODAY, 1), true)} hotel={propertyById[hotel].name} reader={`${user.name}, ${user.title.split(",")[0]}`}
           waste={today.waste} breakage={today.breakage} drinks={pourDaily[pourDaily.length - 1]?.value ?? 0}
           revenue={today.net} covers={today.covers} flags={openFlags.length} flagsValue={sum(openFlags, flagValue)}
           todo={top.slice(0, 3)} lost30={ledger.lost} saved30={ledger.saved} share={ledger.share} money={money}

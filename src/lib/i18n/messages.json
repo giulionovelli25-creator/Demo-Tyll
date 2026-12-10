@@ -13474,6 +13474,11 @@
 "Altri ordini Tyll approvati",
 "طلبات Tyll أخرى موافق عليها"
 ],
+"Other hotels": [
+"Weitere Hotels",
+"Altri hotel",
+"فنادق أخرى"
+],
 "Other margin alerts": [
 "Weitere Margenwarnungen",
 "Altri avvisi margine",
@@ -15218,6 +15223,11 @@
 "Erstattungen über {0} einer Rechnung, verspätet oder ungeklärt.",
 "Rimborsi oltre {0} del conto, tardivi o non spiegati.",
 "مبالغ مستردة تتجاوز {0} من الفاتورة، أو متأخرة، أو غير مفسرة."
+],
+"Regional manager": [
+"Regionalleitung",
+"Responsabile regionale",
+"المدير الإقليمي"
 ],
 "Regional sales conference dinner": [
 "Abendessen zur regionalen Vertriebskonferenz",

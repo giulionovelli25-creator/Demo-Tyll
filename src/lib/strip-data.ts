@@ -1,7 +1,7 @@
 "use client";
 // Shared figures for the number strips. Each is computed once per page from the records the screens already read.
 import { useMemo } from "react";
-import { canOpen } from "./domain/access";
+import { allowedProperties, canOpen } from "./domain/access";
 import { outletById, propertyById } from "./data/catalog";
 import { countVariance, countVarianceValue, deliveryOvercharge, matchDeliveryLine, receivedAsCorrected } from "./domain/inventory";
 import { computeTotals, type Totals } from "./domain/metrics";
@@ -70,7 +70,7 @@ export function useUnexplained(propertyId: string | null) {
   const ctx = useCtx();
   const { sel, user } = useView();
   // Missing stock is for roles that follow cases up. Others are not asked for it, so their pages make no refused request.
-  const { data } = useVariancePeriods(canOpen(user, "investigations") ? propertyId ?? "lis" : null);
+  const { data } = useVariancePeriods(canOpen(user, "investigations") ? propertyId ?? allowedProperties(user)[0] ?? null : null);
   return useMemo(() => {
     const outlets = new Set(sel.outletIds);
     const flagged = (data?.periods ?? []).filter((p) => outlets.has(p.outletId)).map((p) => periodVariance(p, ctx.adjust)).filter((v) => v.significant && v.unexplained > 0);

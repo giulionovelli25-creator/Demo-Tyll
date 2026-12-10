@@ -17,6 +17,8 @@ export interface Property {
   timeZone: string;
   /** The hotel group it belongs to (`lib/domain/orgs.ts`). Absent means the demo's own group, Lumière Hotels. */
   orgId?: string;
+  /** The region of its group it sits in (`REGIONS` in `lib/domain/orgs.ts`). Regions are optional: absent means none. */
+  regionId?: string;
 }
 
 export interface OutletMenuEntry {
@@ -845,7 +847,7 @@ export interface GuestRequest {
 
 // ---- Access -----------------------------------------------------------------
 
-export type Role = "owner" | "gm" | "controller" | "fnb_director" | "restaurant_manager" | "event_manager" | "purchasing" | "chef" | "front_office" | "housekeeping_manager" | "concierge" | "bell_captain" | "employee" | "sales" | "sales_director" | "storekeeper";
+export type Role = "owner" | "regional_manager" | "gm" | "controller" | "fnb_director" | "restaurant_manager" | "event_manager" | "purchasing" | "chef" | "front_office" | "housekeeping_manager" | "concierge" | "bell_captain" | "employee" | "sales" | "sales_director" | "storekeeper";
 
 export interface User {
   id: string;
@@ -859,6 +861,8 @@ export interface User {
   deptId?: string;
   /** The hotel group the person works for. A person never sees another group's hotels, records or people. Absent means Lumière Hotels. */
   orgId?: string;
+  /** Regions the person oversees (a regional manager): every hotel of their group in these regions, including hotels added later. */
+  regionIds?: string[];
 }
 
 export interface Scope {

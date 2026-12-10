@@ -213,7 +213,7 @@ export function StockPage() {
   const { plan, error } = useAlertFeed();
   const [tab, setTab] = useRemembered<"stock" | "requisitions" | "analysis">("stock.tab", "stock");
   // Requisitions and transfers: outlets that ask for stock, the store that issues it, and managers who see every outlet.
-  const reqs = can(user, "stock.requisition") || can(user, "stock.issue") || ["owner", "gm", "fnb_director", "controller"].includes(user.role);
+  const reqs = can(user, "stock.requisition") || can(user, "stock.issue") || ["owner", "regional_manager", "gm", "fnb_director", "controller"].includes(user.role);
   const askedTab = params.get("tab");
   useEffect(() => { if (askedTab === "requisitions" && reqs) setTab("requisitions"); }, [askedTab, reqs, setTab]);
   const shownTab = tab === "requisitions" && !reqs ? "stock" : tab;

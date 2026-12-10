@@ -43,6 +43,7 @@ import { SharedStockSync } from "@/lib/shared-stock";
 import { RecordsSync } from "@/lib/records-sync";
 import { PinScreen } from "./pin";
 import { MfaScreen } from "./mfa";
+import { hotelsByRegion } from "@/lib/domain/orgs";
 import { Tour } from "./tour";
 import { PILOT_URL } from "@/lib/pilot";
 
@@ -587,7 +588,9 @@ function ScopeControl({ user }: { user: User }) {
   const outlets = allowedOutlets(user).filter((id) => scope.propertyId === "all" || outletById[id].propertyId === scope.propertyId);
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const label = [scope.outletId !== "all" ? outletById[scope.outletId].name : scope.propertyId !== "all" && props.length > 1 ? propertyById[scope.propertyId].name : "All outlets", scope.dept === "food" ? "Kitchen" : scope.dept === "beverage" ? "Bar" : null].filter(Boolean).join(", ");
+  const label = [scope.outletId !== "all" ? outletById[scope.outletId].name : props.length > 1 ? (scope.propertyId !== "all" ? propertyById[scope.propertyId].name : "All hotels") : "All outlets", scope.dept === "food" ? "Kitchen" : scope.dept === "beverage" ? "Bar" : null].filter(Boolean).join(", ");
+  // Group > Region > Hotel: hotels are listed under their region when the group has regions.
+  const byRegion = hotelsByRegion(props);
   return (
     <div className="relative min-w-0">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="dialog" className="flex h-10 max-w-[148px] items-center gap-2 rounded-full border border-line bg-paper px-3 text-[13px] text-ink transition-colors duration-200 hover:bg-cloud sm:max-w-[220px]">
@@ -598,12 +601,14 @@ function ScopeControl({ user }: { user: User }) {
         {props.length > 1 && (
           <Select label="Hotel" value={scope.propertyId} onChange={(e) => setScope({ propertyId: e.target.value })}>
             <option value="all">All hotels</option>
-            {props.map((id) => <option key={id} value={id}>{propertyById[id].name}</option>)}
+            {byRegion.length > 1 || byRegion[0]?.region
+              ? byRegion.map((g) => <optgroup key={g.region?.id ?? "none"} label={g.region?.name ?? "Other hotels"}>{g.hotels.map((id) => <option key={id} value={id}>{propertyById[id].name}</option>)}</optgroup>)
+              : props.map((id) => <option key={id} value={id}>{propertyById[id].name}</option>)}
           </Select>
         )}
         <Select label="Outlet" value={scope.outletId} onChange={(e) => setScope({ outletId: e.target.value })} disabled={outlets.length === 1}>
           {outlets.length > 1 && <option value="all">All outlets</option>}
-          {outlets.map((id) => <option key={id} value={id}>{outletById[id].name}</option>)}
+          {outlets.map((id) => <option key={id} value={id}>{scope.propertyId === "all" && props.length > 1 ? `${outletById[id].name}, ${propertyById[outletById[id].propertyId].city}` : outletById[id].name}</option>)}
         </Select>
         <Select label="Department" value={scope.dept} onChange={(e) => setScope({ dept: e.target.value as "all" | Dept })}>
           <option value="all">All departments</option>

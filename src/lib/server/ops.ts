@@ -57,7 +57,7 @@ const banquetingOf = (propertyId: string) => DEPTS.find((d) => d.propertyId === 
 /** Who may see an event: planners at its hotel, and the kitchen that prepares its food. */
 export function canSeeEvent(user: User, e: EventRecord): boolean {
   if (!allowedProperties(user).includes(e.propertyId)) return false;
-  if (can(user, "events.plan")) return e.status !== "draft" || e.createdBy === user.id || user.role === "owner" || user.role === "gm" || user.role === "event_manager";
+  if (can(user, "events.plan")) return e.status !== "draft" || e.createdBy === user.id || user.role === "owner" || user.role === "regional_manager" || user.role === "gm" || user.role === "event_manager";
   // Sales follows the events it confirmed, read only.
   if (can(user, "sales.view") && e.status !== "draft") return true;
   return user.role === "chef" && allowedOutlets(user).includes(e.kitchenOutletId) && isCommitted(e);
