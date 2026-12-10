@@ -112,11 +112,18 @@ export function valueForHotel({ purchasesMonth, savedShare, hoursWeek, rate }: {
   return { stopped, ordering, hours, total: stopped + ordering + hours };
 }
 
-/** What Tyll is worth in a year at the last 30 days' rate: losses stopped, less over-ordering and hours saved. */
-export function tyllValue(saved30: number, purchases30: number) {
+/**
+ * What Tyll is worth in a year at the last 30 days' rate: losses stopped, less over-ordering and hours saved. Hours are
+ * saved in every hotel in view, each at the hourly cost in the view's currency (`hourlyIn`), so a group's value is the
+ * sum of its hotels' values.
+ */
+export function tyllValue(saved30: number, purchases30: number, { hotels = 1, hourly = HOURLY_RATE }: { hotels?: number; hourly?: number } = {}) {
   const stopped = yearly(saved30);
   const ordering = yearly(purchases30 * OVER_ORDERING_SHARE);
   const hoursWeek = ROLE_HOURS.reduce((s, r) => s + r.hours, 0);
-  const hours = hoursWeek * 52 * HOURLY_RATE;
-  return { stopped, ordering, hoursWeek, hours, total: stopped + ordering + hours };
+  const hours = Math.round((hoursWeek * 52 * hourly * hotels) / 100) * 100;
+  return { stopped, ordering, hoursWeek, hourly, hotels, hours, total: stopped + ordering + hours };
 }
+
+/** The assumed hourly cost (`HOURLY_RATE`, euros) in another currency, at the rates finance set. An estimate. */
+export const hourlyIn = (currency: Currency) => (currency === "EUR" ? HOURLY_RATE : Math.round(HOURLY_RATE * fxRate("EUR", currency) * 1000) / 1000);

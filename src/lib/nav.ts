@@ -1,7 +1,7 @@
 // The sidebar, grouped into the three sections of tyll.ai. One list, read by the sidebar, the phone menu, the page colour and the Back button.
 // Each page appears once. Similar pages are merged into one item and reached by the tabs on that page.
 import {
-  Banknote, Bell, BookOpen, CalendarClock, CalendarX, ClipboardCheck, ListChecks, Plug, Store, FileText, Flag, LayoutDashboard, LayoutGrid, Package, Settings, ShoppingCart, Trash2, Truck, ClipboardList, Wine, type LucideIcon,
+  Banknote, Bell, BookOpen, CalendarClock, CalendarX, ClipboardCheck, ListChecks, Plug, Store, FileText, Flag, LayoutDashboard, LayoutGrid, Package, Settings, ShoppingCart, Trash2, Truck, ClipboardList, Wine, Building2, type LucideIcon,
 } from "lucide-react";
 import { moduleOfPath, type ModuleId, type Permission } from "./domain/access";
 import { featureOn } from "./features";
@@ -34,6 +34,8 @@ export interface NavSection {
 export const PINNED: NavItem[] = [
   { id: "overview", label: "Overview", href: "/", icon: LayoutDashboard, does: "The hotel today: money lost and saved, what needs you, and each area in one card." },
   { id: "alerts", label: "Alerts", href: "/alerts", icon: Bell, does: "Everything that needs a decision, largest amount first, each with the button that acts on it." },
+  // The one item a hotel group adds, for the regional manager only: no hotel role sees it.
+  { id: "group", label: "Hotels", href: "/group", icon: Building2, needs: ["group.view"], does: "Each hotel side by side: how far its rollout is, who uses Tyll by team, and what it is worth." },
 ];
 
 export const SECTIONS: NavSection[] = [

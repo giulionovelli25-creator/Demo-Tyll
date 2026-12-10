@@ -104,7 +104,9 @@ export type Permission =
   | "hotel.settings"
   /** Approved suppliers (Step 4): for the whole group (regional manager, owner), or for one hotel (also the general manager). */
   | "suppliers.approveGroup"
-  | "suppliers.approveHotel";
+  | "suppliers.approveHotel"
+  /** Hotels: every hotel of the group side by side (rollout, use, value). The regional manager only. */
+  | "group.view";
 
 const MODULES: Record<Role, ModuleId[]> = {
   // A regional manager oversees the hotels of their region as their general managers do.
@@ -132,7 +134,7 @@ const MODULES: Record<Role, ModuleId[]> = {
 
 const PERMISSIONS: Record<Role, Permission[]> = {
   // The general manager's, for each hotel of the region. Group-wide security settings stay with the owner and general manager.
-  regional_manager: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "hotel.settings", "suppliers.approveGroup", "suppliers.approveHotel"],
+  regional_manager: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "hotel.settings", "suppliers.approveGroup", "suppliers.approveHotel", "group.view"],
   owner: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "finance.view", "sales.view", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage", "hotel.settings", "suppliers.approveGroup", "suppliers.approveHotel"],
   gm: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage", "hotel.settings", "suppliers.approveHotel"],
   controller: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.editPrices", "reports.export", "settings.reset", "settings.audit", "purchase.approveFinance", "finance.view", "finance.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "hotel.settings"],
@@ -169,7 +171,7 @@ export const demoRoleFits = (user: User, module: ModuleId) =>
 export const homePath = (user: User) => (user.role === "employee" || user.role === "storekeeper" ? "/staff" : user.role === "sales" || user.role === "sales_director" ? "/events" : user.role === "event_manager" ? "/events" : user.role === "purchasing" ? "/stock" : user.role === "chef" ? "/stock" : ["front_office", "housekeeping_manager", "concierge", "bell_captain"].includes(user.role) ? "/rooms" : user.role === "controller" ? "/deliveries?tab=invoices" : "/");
 
 /** Pages inside a module that also need a permission. A role without it is sent to its home page, like a module it cannot open. */
-const PAGE_PERMISSION: [path: string, permission: Permission][] = [["/settings/adapters", "adapters.view"]];
+const PAGE_PERMISSION: [path: string, permission: Permission][] = [["/settings/adapters", "adapters.view"], ["/group", "group.view"]];
 
 /** Whether a role may open a page: its module, and the permission a page inside the module asks for. */
 export const canOpenPath = (user: User, path: string) =>

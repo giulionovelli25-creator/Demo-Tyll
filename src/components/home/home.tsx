@@ -7,23 +7,23 @@ import { featureOn } from "@/lib/features";
 import Link from "next/link";
 import { OrderNowButton, orderable } from "@/components/stock/order-now";
 import { ChevronRight, Sunrise } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { MODULE_ICON, MODULE_TONE } from "@/components/theme";
 import { Drawer, EmptyState, Field, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
 import { useSearchParams } from "next/navigation";
 import type { Currency } from "@/lib/types";
 import { StripTrend } from "@/components/charts";
 import { ribbon } from "@/lib/wave";
-import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, valueForHotel, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
+import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, valueForHotel, byDay, hourlyIn, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
+import { buildLedger, mergeLedgers, purchasesOf, useHotelLedger, type HotelLedger } from "@/lib/ledger";
 import { useDailyTotals, useDeliveryChecks, useUnexplained } from "@/lib/strip-data";
 import { useAlertFeed } from "@/lib/alert-feed";
 import { outletById, propertyById } from "@/lib/data/catalog";
 import { compare, computeTotals, exceptionInSel } from "@/lib/domain/metrics";
 import { topAlerts } from "@/lib/domain/top-alerts";
-import { inBillsLedger, isEstimateFlag } from "@/lib/domain/detect";
 import { can, type ModuleId } from "@/lib/domain/access";
 import { useCtx, useInvestigations, useView } from "@/lib/hooks";
-import { DEMO_NOW_MIN, DEMO_TODAY, addDays, diffDays, fmtDate, fmtMoney, fmtPct, fxRate, pctChange, presetRange, sum } from "@/lib/util";
+import { DEMO_NOW_MIN, DEMO_TODAY, addDays, fmtDate, fmtMoney, fmtPct, fxRate, pctChange, presetRange, sum } from "@/lib/util";
 
 
 type Tone = "neg" | "warn" | "pos" | "money" | undefined;
@@ -246,6 +246,13 @@ function MorningBrief({ date, hotel, reader, waste, breakage, drinks, revenue, c
 
 const signed = (change: number | null) => (change === null ? "" : `${change >= 0 ? "up" : "down"} ${fmtPct(Math.abs(change), 0)}`);
 
+/** One hotel's ledger, worked out on its own and handed up, for a view of several hotels. Draws nothing. */
+function HotelLedgerProbe({ propertyId, onLedger }: { propertyId: string; onLedger: (l: HotelLedger) => void }) {
+  const l = useHotelLedger(propertyId);
+  useEffect(() => { onLedger(l); }, [l, onLedger]);
+  return null;
+}
+
 export function Home() {
   const { user, sel, money, propertyId } = useView();
   const ctx = useCtx();
@@ -283,44 +290,23 @@ export function Home() {
   // ?open=value opens Tyll's value straight away (the last stop of the full story tour).
   const opened = useSearchParams()?.get("open");
   const [breakdown, setBreakdown] = useState<"lost" | "saved" | "value" | null>(opened === "value" ? "value" : null);
-  // This month: every kind of loss Tyll measures, and what was saved on each. Each part links to its records.
-  const ledger = useMemo(() => {
-    // The last 30 days, compared with the 30 days before.
-    const from = addDays(DEMO_TODAY, -29);
-    const before = addDays(from, -30);
-    const beforeDays = diffDays(from, before);
-    // The pace uses full days only, so today's half day does not look like a saving.
-    const nowDays = diffDays(DEMO_TODAY, from);
-    const fullDay = (d: string) => d >= from && d < DEMO_TODAY;
-    const lastMonth = (d: string) => d >= before && d < from;
-    const wasteOf = (broken: boolean, when: (d: string) => boolean) => sum(wasteRows.filter((e) => e.broken === broken && when(e.w.date)), (e) => e.cost);
-    const monthCases = investigations.filter((i) => exceptionInSel(i, sel) && i.date >= from);
-    const recoveredOf = (cases: typeof monthCases) => sum(cases.filter((i) => i.status === "closed"), (i) => i.recovered * fxRate(propertyById[i.propertyId].currency, sel.currency));
-    // Count cases are the stock missing at counts, so bills and counts never count the same money twice. Bought against
-    // used gaps are estimates a count confirms, and the stock a count finds missing is already in its own row, so they
-    // are not added as money lost. Items rung twice were charged to the guest in error: a refund, never a loss or a
-    // recovery (inBillsLedger).
-    const bills = monthCases.filter(inBillsLedger);
-    const counts = monthCases.filter((i) => i.period);
-    const drinksBefore = pour ? (pour.wine.lastMonth.gapValue + pour.spirits.lastMonth.gapValue) * pourRate : 0;
-    const rows: LeakRow[] = [
-      { id: "waste", label: "Food and drinks thrown away", lost: wasteOf(false, (d) => d >= from), saved: paceSaving(wasteOf(false, lastMonth), beforeDays, wasteOf(false, fullDay), nowDays), how: "pace", href: "/waste" },
-      { id: "broken", label: "Glass and china broken", lost: wasteOf(true, (d) => d >= from), saved: paceSaving(wasteOf(true, lastMonth), beforeDays, wasteOf(true, fullDay), nowDays), how: "pace", href: "/waste" },
-      { id: "drinks", label: "Drinks poured, not billed", lost: pour ? (pour.wine.totals.month.gapValue + pour.spirits.totals.month.gapValue) * pourRate : 0, saved: paceSaving(drinksBefore, beforeDays, pour ? (pour.wine.recentFull.gapValue + pour.spirits.recentFull.gapValue) * pourRate : 0, nowDays), how: "pace", href: "/drinks" },
-      // Open cases valued at an estimate (a seated table with no bill, a cheaper item rung up) count at that value until they close, and the row says how much.
-      { id: "bills", label: "Flagged bills", lost: sum(bills, flagValue), saved: recoveredOf(bills), how: "recovered", href: "/money?tab=flags", estimate: sum(bills.filter((i) => i.status !== "closed" && isEstimateFlag(i)), flagValue) },
-      { id: "invoices", label: "Supplier invoice differences", lost: checks.value, saved: checks.credited, how: "credit", href: "/deliveries" },
-      { id: "counts", label: "Stock missing at counts", lost: unexplained?.value ?? 0, saved: recoveredOf(counts), how: "recovered", href: "/stock?tab=where" },
-    ];
-    return { from, before, ...lostAndSaved(rows.map((r) => ({ ...r, lost: Math.round(r.lost), saved: Math.round(r.saved), ...(r.estimate ? { estimate: Math.round(r.estimate) } : {}) }))) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wasteRows, investigations, sel, pour, pourRate, pourDaily, checks.value, checks.credited, unexplained]);
-  // Purchases of the hotels in view only.
-  const purchases30 = useMemo(() => {
-    const hotels = new Set(sel.outletIds.map((o) => outletById[o].propertyId));
-    return sum(ctx.data.deliveries.filter((d) => hotels.has(d.propertyId) && d.status === "delivered" && d.date >= ledger.from), (d) => sum(d.lines, (l) => l.invoiced * l.invoicePrice));
-  }, [ctx.data.deliveries, ledger.from, sel.outletIds]);
-  const value = tyllValue(ledger.saved, purchases30);
+  // This month: every kind of loss Tyll measures, and what was saved on each. Each part links to its records. One hotel
+  // in view is worked out from the figures above. With several, each hotel is worked out on its own, as on Hotels, and
+  // added up in the view's currency, so drinks, invoices and counts of every hotel count, and hours are saved in each.
+  const hotelsInView = useMemo(() => [...new Set(sel.outletIds.map((o) => outletById[o].propertyId))], [sel.outletIds]);
+  const many = hotelsInView.length > 1;
+  const one = useMemo(
+    () => buildLedger({ wasteRows, cases: investigations.filter((i) => exceptionInSel(i, sel)), pour, pourRate, checks, unexplained: unexplained?.value ?? 0, currency: sel.currency }),
+    [wasteRows, investigations, sel, pour, pourRate, checks, unexplained],
+  );
+  const [parts, setParts] = useState<Record<string, HotelLedger>>({});
+  const merged = useMemo(() => (many && hotelsInView.every((id) => parts[id]?.ready) ? mergeLedgers(hotelsInView.map((id) => parts[id]), sel.currency) : null), [many, hotelsInView, parts, sel.currency]);
+  const ledger = merged?.ledger ?? one;
+  // Purchases of the hotels in view only, each converted from its own currency.
+  const purchases30 = useMemo(() => merged?.purchases30 ?? purchasesOf(ctx.data.deliveries, hotelsInView, sel.currency), [merged, ctx.data.deliveries, hotelsInView, sel.currency]);
+  const value = merged?.value ?? tyllValue(ledger.saved, purchases30, { hourly: hourlyIn(sel.currency) });
+  const settlingGroup = many && !merged;
+  const takePart = useCallback((l: HotelLedger) => setParts((p) => (p[l.propertyId] === l ? p : { ...p, [l.propertyId]: l })), []);
   const week = useMemo(() => compare(ctx, { ...sel, range: presetRange("week") }), [ctx, sel]);
   const today = useMemo(() => computeTotals(ctx, { ...sel, range: { from: DEMO_TODAY, to: DEMO_TODAY } }), [ctx, sel]);
 
@@ -358,6 +344,7 @@ export function Home() {
 
 
       {error && <WidgetError>The stock prediction could not load. The other figures are still current.</WidgetError>}
+      {many && hotelsInView.map((id) => <HotelLedgerProbe key={id} propertyId={id} onLedger={takePart} />)}
 
       {/* Two blocks side by side: the money story on the left, what needs doing today on the right. Then one row of small doors into each area. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -370,7 +357,7 @@ export function Home() {
               <button key={b.id} type="button" onClick={() => setBreakdown(b.id)} aria-haspopup="dialog"
                 className={cn("group min-w-0 rounded-[var(--radius-control)] px-2 py-2 text-start transition-colors duration-150 hover:bg-cloud sm:px-3", i === 1 && "relative before:absolute before:-start-1 before:top-2 before:bottom-2 before:border-s before:border-hair sm:before:-start-2")}>
                 <span className="flex items-center gap-1 text-[13px] text-steel">{b.label}<ChevronRight size={13} className="shrink-0 text-fog transition-transform duration-150 ease-tyll group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden /></span>
-                <span className={cn("num mt-1 block whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.02em] sm:text-[32px]", b.tone)}>{b.value}</span>
+                {settlingGroup ? <Skeleton className="mt-1 h-8 w-32" /> : <span className={cn("num mt-1 block whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.02em] sm:text-[32px]", b.tone)}>{b.value}</span>}
                 <span className="mt-1.5 block text-xs text-graphite">{b.note}</span>
               </button>
             ))}
@@ -468,7 +455,7 @@ export function Home() {
           <ul className="divide-y divide-hair">
             <li className="py-2.5"><Link href="#" onClick={(e) => { e.preventDefault(); setBreakdown("saved"); }} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Losses stopped</span><span className="text-xs text-graphite">Money saved in the last 30 days, {money(ledger.saved)}, for 12 months.</span></span><span className="num shrink-0 font-medium text-pos">{money(value.stopped)}</span></Link></li>
             <li className="py-2.5"><Link href="/forecast" prefetch={false} className="flex items-baseline justify-between gap-3 hover:text-accent-ink"><span><span className="block font-medium text-ink">Less over-ordering</span><span className="text-xs text-graphite">Orders sized to the forecast instead of to par: {fmtPct(OVER_ORDERING_SHARE, 1)} of {money(purchases30)} purchases in 30 days.</span></span><span className="num shrink-0 font-medium text-ink">{money(value.ordering)}</span></Link></li>
-            <li className="py-2.5"><span className="flex items-baseline justify-between gap-3"><span><span className="block font-medium text-ink">Hours saved</span><span className="text-xs text-graphite">{value.hoursWeek} hours a week across the team, at {money(HOURLY_RATE)} an hour.</span></span><span className="num shrink-0 font-medium text-ink">{money(value.hours)}</span></span></li>
+            <li className="py-2.5"><span className="flex items-baseline justify-between gap-3"><span><span className="block font-medium text-ink">Hours saved</span><span className="text-xs text-graphite">{value.hoursWeek} hours a week across the team{value.hotels > 1 ? ` in each of ${value.hotels} hotels` : ""}, at {money(value.hourly, { decimals: value.hourly % 1 !== 0 })} an hour.</span></span><span className="num shrink-0 font-medium text-ink">{money(value.hours)}</span></span></li>
           </ul>
           <section>
             <h3 className="font-medium text-ink">Hours saved a week, by role</h3>

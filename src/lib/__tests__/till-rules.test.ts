@@ -316,9 +316,10 @@ describe("an item rung twice is the guest's money", () => {
     expect(month.some((e) => e.type === "duplicate_ring")).toBe(true);
     for (const type of ["bill_reopened", "price_override", "cheaper_item_rung"] as const) expect(ledger.some((e) => e.type === type), type).toBe(true);
     expect(ledger.some((e) => e.period || e.type === "bought_not_used")).toBe(false);
-    // The Overview builds its Flagged bills row with this rule.
-    const home = fs.readFileSync(path.join(import.meta.dirname, "../../components/home/home.tsx"), "utf8");
-    expect(home).toContain("monthCases.filter(inBillsLedger)");
+    // The Overview (and Hotels) build their Flagged bills row with this rule, in the one shared ledger.
+    const ledgerSource = fs.readFileSync(path.join(import.meta.dirname, "../ledger.ts"), "utf8");
+    expect(ledgerSource).toContain("monthCases.filter(inBillsLedger)");
+    expect(fs.readFileSync(path.join(import.meta.dirname, "../../components/home/home.tsx"), "utf8")).toContain("buildLedger(");
   });
 });
 

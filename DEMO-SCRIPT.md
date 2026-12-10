@@ -43,7 +43,7 @@ If asked about uploads: a supplier's Excel price list is read in the browser and
 
 **Say:** "Muscat works in rials to the baisa. The seafood supplier invoices in dirhams, and each order keeps the rate and the date finance set, so an approved amount never moves afterwards."
 
-## 3. Purchasing with approved suppliers and today's contract price (3 minutes)
+## 3. Purchasing with approved suppliers and today's contract price (2 minutes)
 
 **Role:** Purchasing, Muscat
 **Page:** Suppliers, http://localhost:3290/forecast?tab=suppliers
@@ -63,17 +63,25 @@ If asked about uploads: a supplier's Excel price list is read in the browser and
 
 **Say:** "The price on today's order is the contract in force today. A rise above the limit the group set is caught before it applies, not when the invoice arrives."
 
-## 4. The group view across Berlin, Muscat and Dubai (2 minutes)
+## 4. The group view across Berlin, Muscat and Dubai (3 minutes)
 
 **Role:** Regional Manager
 **Page:** Overview, http://localhost:3290/
 
-1. With **All hotels** chosen at the top, show money lost and saved for the last 30 days, in euros, labelled "All hotels, in EUR at the group's exchange rates".
-2. **Needs you today** lists the three things that matter most across the hotels, each with its hotel and amount.
-3. Click **All hotels** at the top left and choose **Solenne Dubai Creek** under Hotel. Amounts change to dirhams for that hotel alone. Choose **Solenne Muscat Bay**, and they change to rials. The choice is remembered, so set it back to All hotels before the next meeting.
-4. Click any figure to open the records behind it.
+1. With **All hotels** chosen at the top, show money lost and saved for the last 30 days, in euros, labelled "All hotels, in EUR at the group's exchange rates". Each hotel is worked out on its own and added up, so the total is the three hotels' figures together.
+2. Click **All hotels** at the top left and choose **Solenne Dubai Creek** under Hotel. Amounts change to dirhams for that hotel alone. Set it back to **All hotels** (the choice is remembered).
 
-**Say:** "One screen for the three hotels, in one currency converted at finance's own rates and labelled as such; each hotel still works in its own currency, and every figure opens the records behind it."
+**Page:** Hotels, http://localhost:3290/group (in the sidebar under Alerts; only the regional manager has it)
+
+3. The strip shows rollout complete in 2 of 3 hotels, the share of people using Tyll this week against four weeks ago, money saved in 30 days and Tyll's value this year, both in euros.
+4. Each row is one hotel: rollout steps done, people using Tyll this week, saved and value in the hotel's own currency, and a status. Dubai shows "2 steps to do".
+5. Open **Solenne Dubai Creek**. Show:
+   - the seven rollout steps, each checked against the hotel's records with its date where one is recorded;
+   - automatic ordering still off, with **Open the page** to go straight to it for Dubai (the top bar switches to Dubai; set it back to All hotels afterwards);
+   - use by team: the kitchen is below 60%, by team and never by name;
+   - Tyll value this year in dirhams, worked out as on the hotel's Overview.
+
+**Say:** "Every hotel side by side: how far its rollout is, whether its teams are using Tyll, and what it is worth. Nothing here is ticked by hand; the steps come from the hotel's own records, so you see where to send help, never who to blame."
 
 ## Questions to expect
 

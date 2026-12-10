@@ -150,8 +150,9 @@ export function seedDemoGroupAudit(proc: ProcurementShape): AuditEntry[] {
   ];
 }
 
-/** Automatic ordering at each hotel, each limit in the hotel's own currency. Runs at 06:00 like Lisbon's. */
+/** Automatic ordering at each hotel, each limit in the hotel's own currency. Runs at 06:00 like Lisbon's, once switched on. */
 export function seedDemoGroupAuto(): AutoShape {
-  const set = (sendUnder: number, changedBy: string) => ({ on: true, time: "06:00", sendUnder, never: ["lobster", "wagyu"], changedBy, changedAt: `${rel(-14)}T10:00` });
-  return { settings: { "sol-ber": set(1500, "u-sol-gm-ber"), "sol-mct": set(600, "u-sol-fnb"), "sol-dxb": set(6000, "u-sol-gm-dxb") }, runs: [] };
+  const set = (sendUnder: number, changedBy: string, on = true) => ({ on, time: "06:00", sendUnder, never: ["lobster", "wagyu"], changedBy, changedAt: `${rel(-14)}T10:00` });
+  // Dubai is still rolling out: its rules are written but not switched on yet (a step on Hotels).
+  return { settings: { "sol-ber": set(1500, "u-sol-gm-ber"), "sol-mct": set(600, "u-sol-fnb"), "sol-dxb": set(6000, "u-sol-gm-dxb", false) }, runs: [] };
 }
