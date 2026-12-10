@@ -13,6 +13,7 @@ import { Drawer, EmptyState, Field, Note, OutletDot, PageHeader, Skeleton, Widge
 import { useSearchParams } from "next/navigation";
 import type { Currency } from "@/lib/types";
 import { StripTrend } from "@/components/charts";
+import { ribbon } from "@/lib/wave";
 import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, valueForHotel, byDay, lostAndSaved, paceSaving, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
 import { useDailyTotals, useDeliveryChecks, useUnexplained } from "@/lib/strip-data";
 import { useAlertFeed } from "@/lib/alert-feed";
@@ -31,14 +32,14 @@ const TONE: Record<string, string> = { neg: "text-neg", warn: "text-warn", pos: 
 function Card({ module, title, number, tone, line, cta, href, loading, action }: { module: ModuleId; title: string; number: ReactNode; tone?: Tone; line: ReactNode; cta: string; href: string; loading?: boolean; action?: ReactNode }) {
   const Icon = MODULE_ICON[module];
   return (
-    <section aria-label={title} data-mod={MODULE_TONE[module]} className="relative flex min-w-0 items-center gap-3 rounded-panel border border-line border-t-[3px] border-t-accent-ink bg-paper p-3 shadow-panel transition-shadow duration-200 ease-tyll hover:shadow-lift sm:flex-col sm:items-stretch sm:gap-0 sm:p-4">
+    <section aria-label={title} data-mod={MODULE_TONE[module]} className="relative flex min-w-0 items-center gap-3 rounded-panel border border-line border-t-[3px] border-t-accent-ink bg-paper p-3 shadow-panel transition-shadow duration-200 ease-tyll hover:shadow-lift sm:flex-col sm:items-stretch sm:gap-0 sm:p-3.5">
       <div className="min-w-0 flex-1">
-        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-ink text-paper"><Icon size={15} aria-hidden /></span>{title}</h2>
+        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink xl:text-[14px] 2xl:text-[15px]"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-ink text-paper"><Icon size={15} aria-hidden /></span>{title}</h2>
         {loading ? (
           <div className="space-y-2 pt-2" aria-hidden><Skeleton className="h-8 w-2/3" /><Skeleton className="h-4 w-full" /></div>
         ) : (
           <>
-            <p className={cn("num mt-0.5 whitespace-nowrap text-[24px] font-medium leading-tight tracking-[-0.02em] sm:mt-1.5 sm:text-[28px] xl:text-[25px]", tone ? TONE[tone] : "text-ink")}>{number}</p>
+            <p className={cn("num mt-0.5 whitespace-nowrap text-[24px] font-medium leading-tight tracking-[-0.02em] sm:mt-1 sm:text-[26px] xl:text-[21px] 2xl:text-[25px]", tone ? TONE[tone] : "text-ink")}>{number}</p>
             <p className="text-[13px] leading-snug text-graphite sm:mt-1 sm:min-h-[2.6em]">{line}</p>
           </>
         )}
@@ -48,10 +49,10 @@ function Card({ module, title, number, tone, line, cta, href, loading, action }:
       {action ? (
         <>
           <Link href={href} aria-label={`${title}: ${cta}`} className="absolute inset-0 rounded-panel focus-visible:outline-2" />
-          <div className="relative z-10 shrink-0 sm:mt-3 [&>button]:w-full [&>button]:sm:h-10">{action}</div>
+          <div className="relative z-10 shrink-0 sm:mt-2.5 [&>button]:w-full [&>button]:sm:h-9">{action}</div>
         </>
       ) : (
-        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-[13px] after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-3 sm:w-full sm:px-4 sm:text-sm")}>{cta}</Link>
+        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-[13px] after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-2.5 sm:h-9 sm:w-full sm:px-4 sm:text-sm")}>{cta}</Link>
       )}
     </section>
   );
@@ -131,6 +132,114 @@ function LedgerBars({ rows, lost, saved, money, before }: { rows: LeakRow[]; los
         ))}
       </ul>
       <Note>Saved: money recovered, supplier credits, and losses below the pace of the month before (an estimate).</Note>
+    </div>
+  );
+}
+
+type Money = (n: number, o?: { compact?: boolean }) => string;
+
+/** A section of the brief: a quiet label over a hairline, like a printed report. */
+function BriefSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="border-b border-hair pb-2 text-[13px] font-medium text-steel">{title}</h3>
+      <div className="pt-3">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * The morning brief as a manager would receive it: a dark masthead with the silver wave, yesterday in three figures, where
+ * yesterday's loss went, the three things to do today (each opens its page) and the last 30 days. Same figures as before.
+ */
+function MorningBrief({ date, hotel, reader, waste, breakage, drinks, revenue, covers, flags, flagsValue, todo, lost30, saved30, share, money }: {
+  date: string; hotel: string; reader: string; waste: number; breakage: number; drinks: number; revenue: number; covers: number;
+  flags: number; flagsValue: number; todo: { id: string; next: { href: string }; what: string; where: string; amount: number | null; amountWord?: string }[]; lost30: number; saved30: number; share: number; money: Money;
+}) {
+  const lost = waste + breakage + drinks;
+  const parts = [
+    { id: "waste", label: "Waste", value: waste, swatch: "bg-graphite" },
+    { id: "breakage", label: "Breakage", value: breakage, swatch: "bg-[var(--color-silver-mid)]" },
+    { id: "drinks", label: "Drinks not billed", value: drinks, swatch: "bg-money" },
+  ];
+  const pct = (n: number) => `${lost > 0 ? Math.max((n / lost) * 100, n > 0 ? 2 : 0) : 0}%`;
+  return (
+    <div className="space-y-6 text-sm">
+      {/* Masthead: fixed dark colours in light and dark mode, so it reads like the email it previews. */}
+      <div className="relative overflow-hidden rounded-panel bg-[var(--color-brief-ink)] px-5 pb-5 pt-4 text-[var(--color-brief-paper)] shadow-panel">
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden>
+          <g fill="none" stroke="var(--color-silver)" strokeWidth="1">{ribbon(0.3).map((l, i) => <path key={i} d={l.d} opacity={l.opacity * 0.5} vectorEffect="non-scaling-stroke" />)}</g>
+        </svg>
+        <div className="relative">
+          <p className="flex items-center gap-2 text-[12px] font-medium text-[var(--color-brief-quiet)]"><Sunrise size={14} aria-hidden />Morning brief</p>
+          <p className="mt-2 text-[26px] font-medium leading-tight tracking-[-0.02em]">{date}</p>
+          <p className="mt-1 text-[13px] text-[var(--color-silver)]">{hotel}</p>
+          <p className="mt-4 text-[12px] text-[var(--color-brief-quiet)]">{`For ${reader}. Arrives at 7 AM.`}</p>
+        </div>
+      </div>
+
+      <BriefSection title="Yesterday">
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { label: "Lost", value: money(lost), note: "Waste, breakage, drinks", tone: "text-ink" },
+            { label: "Revenue", value: money(revenue, { compact: true }), note: `${covers} guests`, tone: "text-ink" },
+            { label: "Flagged bills open", value: String(flags), note: `${money(flagsValue)} until checked`, tone: flags ? "text-warn" : "text-ink" },
+          ].map((t) => (
+            <div key={t.label} className="min-w-0 rounded-[var(--radius-control)] border border-line bg-cloud px-3 py-2.5">
+              <p className="text-xs text-steel">{t.label}</p>
+              <p className={cn("num mt-1 truncate text-[22px] font-medium leading-none tracking-[-0.02em]", t.tone)}>{t.value}</p>
+              <p className="mt-1.5 truncate text-xs text-graphite">{t.note}</p>
+            </div>
+          ))}
+        </div>
+        {lost > 0 && (
+          <div className="mt-4">
+            <p className="text-xs text-steel">Where yesterday&apos;s loss went</p>
+            <div className="mt-2 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-hair" aria-hidden>
+              {parts.filter((p) => p.value > 0).map((p) => <span key={p.id} className={cn("h-full", p.swatch)} style={{ width: pct(p.value) }} />)}
+            </div>
+            <ul className="mt-2.5 grid grid-cols-3 gap-2 text-[13px]">
+              {parts.map((p) => (
+                <li key={p.id} className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-graphite"><span className={cn("h-2 w-2 shrink-0 rounded-full", p.swatch)} aria-hidden />{p.label}</span>
+                  <span className="num mt-0.5 block font-medium text-ink">{money(p.value)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </BriefSection>
+
+      <BriefSection title="Three things to do today">
+        {todo.length === 0 ? <p className="text-graphite">Nothing needs you today.</p> : (
+          <ol className="divide-y divide-hair overflow-hidden rounded-[var(--radius-control)] border border-line">
+            {todo.map((a, i) => (
+              <li key={a.id}>
+                <Link href={a.next.href} prefetch={false} className="group flex items-start gap-3 px-3.5 py-3 transition-colors duration-150 hover:bg-cloud">
+                  <span className="num mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brief-ink)] text-[12px] font-medium text-[var(--color-brief-paper)]" aria-hidden>{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium leading-snug text-ink">{a.what}</span>
+                    <span className="mt-0.5 block text-xs text-steel">{a.where}</span>
+                  </span>
+                  {a.amount !== null && <span className="shrink-0 text-end text-xs text-steel"><span className="num block text-[14px] font-medium text-ink">{money(a.amount, { compact: true })}</span>{a.amountWord}</span>}
+                  <ChevronRight size={16} className="mt-1 shrink-0 text-fog transition-transform duration-150 ease-tyll group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
+      </BriefSection>
+
+      <BriefSection title="Last 30 days">
+        <div className="grid grid-cols-2 gap-4">
+          <div><p className="text-xs text-steel">Lost</p><p className="num mt-1 text-[22px] font-medium leading-none text-ink">{money(lost30)}</p></div>
+          <div><p className="text-xs text-steel">Saved</p><p className="num mt-1 text-[22px] font-medium leading-none text-pos">{money(saved30)}</p></div>
+        </div>
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-hair" aria-hidden><div className="h-full rounded-full bg-pos" style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }} /></div>
+        <p className="mt-2 text-[13px] text-graphite">{money(lost30)} lost and {money(saved30)} saved, {fmtPct(share)} of the loss.</p>
+      </BriefSection>
+
+      <Note>Sent by email at 7 AM to the managers who choose it in Settings. Figures are simulated in this demo.</Note>
     </div>
   );
 }
@@ -234,8 +343,8 @@ export function Home() {
   const greeting = DEMO_NOW_MIN < 720 ? "Good morning" : DEMO_NOW_MIN < 1020 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={`${greeting}, ${user.name.split(" ")[0]}`} lead={`${place}. Simulated data.`}>
+    <div className="space-y-4">
+      <PageHeader compact title={`${greeting}, ${user.name.split(" ")[0]}`} lead={`${place}. Simulated data.`}>
         <button type="button" onClick={() => setBrief(true)} className={cn(linkButton("secondary"), "max-sm:hidden")}><Sunrise size={16} aria-hidden /> Morning brief</button>
       </PageHeader>
 
@@ -243,9 +352,9 @@ export function Home() {
       {error && <WidgetError>The stock prediction could not load. The other figures are still current.</WidgetError>}
 
       {/* Two blocks side by side: the money story on the left, what needs doing today on the right. Then one row of small doors into each area. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section aria-label="Money lost and saved, last 30 days" className="min-w-0 rounded-panel border border-line bg-paper shadow-panel lg:col-span-2">
-          <div className="grid grid-cols-2 gap-2 px-3 pb-3 pt-4 sm:gap-4 sm:px-4 sm:pt-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section aria-label="Money lost and saved, last 30 days" className="min-w-0 rounded-panel border border-line bg-paper shadow-panel">
+          <div className="grid grid-cols-2 gap-2 px-3 pb-2 pt-3 sm:gap-4 sm:px-4 sm:pt-4">
             {([
               { id: "lost" as const, label: "Money lost, last 30 days", value: money(ledger.lost), tone: "text-ink", note: "Includes estimates" },
               { id: "saved" as const, label: "Money saved, last 30 days", value: money(ledger.saved), tone: "text-pos", note: `${fmtPct(ledger.share, 0)} of the loss` },
@@ -253,13 +362,13 @@ export function Home() {
               <button key={b.id} type="button" onClick={() => setBreakdown(b.id)} aria-haspopup="dialog"
                 className={cn("group min-w-0 rounded-[var(--radius-control)] px-2 py-2 text-start transition-colors duration-150 hover:bg-cloud sm:px-3", i === 1 && "relative before:absolute before:-start-1 before:top-2 before:bottom-2 before:border-s before:border-hair sm:before:-start-2")}>
                 <span className="flex items-center gap-1 text-[13px] text-steel">{b.label}<ChevronRight size={13} className="shrink-0 text-fog transition-transform duration-150 ease-tyll group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden /></span>
-                <span className={cn("num mt-1 block whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.02em] sm:text-[34px]", b.tone)}>{b.value}</span>
+                <span className={cn("num mt-1 block whitespace-nowrap text-[26px] font-medium leading-none tracking-[-0.02em] sm:text-[32px]", b.tone)}>{b.value}</span>
                 <span className="mt-1.5 block text-xs text-graphite">{b.note}</span>
               </button>
             ))}
           </div>
-          <div className="border-t border-hair px-5 pb-3 pt-3 sm:px-7">
-            <StripTrend height={104} goodWhen="down" title="Money lost per day, last 30 days" points={lostDaily} format={(n) => money(n)}
+          <div className="border-t border-hair px-5 pb-2 pt-2.5 sm:px-7">
+            <StripTrend height={60} goodWhen="down" title="Money lost per day, last 30 days" points={lostDaily} format={(n) => money(n)}
               explain="Everything the hotel lost each day: waste, breakage and drinks not billed. Switch on revenue to see whether losses rise with how busy it is."
               series={[
                 { id: "waste", label: "Waste", axis: "main", format: (n) => money(n), points: byDay(wasteRows.filter((e) => !e.broken), (e) => e.w.date, (e) => e.cost), goodWhen: "down" as const, explain: "Food and drinks thrown away." },
@@ -270,7 +379,7 @@ export function Home() {
         </section>
 
         <section aria-labelledby="today-title" className="order-first flex min-w-0 flex-col rounded-panel lg:order-none border border-line bg-paper shadow-panel">
-          <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-5">
+          <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-4">
             <h2 id="today-title" className="text-[17px] font-medium text-ink">Needs you today</h2>
             <Link href="/alerts" prefetch={false} className={textLink}>All alerts</Link>
           </div>
@@ -278,10 +387,10 @@ export function Home() {
             <ol className="flex-1">
               {top.map((a, i) => (
                 <li key={a.id} className="border-t border-hair">
-                  <Link href={a.next.href} prefetch={false} className="flex gap-3 px-5 py-3 transition-colors duration-150 hover:bg-cloud">
+                  <Link href={a.next.href} prefetch={false} className="flex gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-cloud">
                     <span className="num mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-medium text-accent-ink" aria-hidden>{i + 1}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-medium leading-snug text-ink">{a.what}</span>
+                      <span className="block text-[13.5px] font-medium leading-snug text-ink">{a.what}</span>
                       <span className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-steel">
                         <span className="min-w-0"><OutletDot id={a.outletId} />{a.where}</span>
                         {a.amount !== null && <span className="shrink-0"><span className="num font-medium text-ink">{money(a.amount, { compact: true })}</span> {a.amountWord}</span>}
@@ -364,25 +473,12 @@ export function Home() {
       </Drawer>
 
       <Drawer open={brief} onClose={() => setBrief(false)} title={`Morning brief, ${fmtDate(addDays(DEMO_TODAY, 1), true)}`} description="What a manager reads at 7 AM. In this demo it is a preview: nothing is sent.">
-        <div className="space-y-5 text-sm">
-          <section>
-            <h3 className="font-medium text-ink">Yesterday</h3>
-            <ul className="mt-2 space-y-1.5 text-graphite">
-              <li>Lost {money(today.waste + today.breakage + (pourDaily[pourDaily.length - 1]?.value ?? 0))}: {money(today.waste)} waste, {money(today.breakage)} breakage, {money(pourDaily[pourDaily.length - 1]?.value ?? 0)} drinks not billed.</li>
-              <li>Revenue {money(today.net, { compact: true })} from {today.covers} guests.</li>
-              <li>{openFlags.length} flagged {openFlags.length === 1 ? "bill" : "bills"} still open, {money(sum(openFlags, flagValue))} until checked.</li>
-            </ul>
-          </section>
-          <section>
-            <h3 className="font-medium text-ink">Three things to do today</h3>
-            <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-graphite">{top.slice(0, 3).map((a) => <li key={a.id}>{a.what}{a.amount !== null ? `, ${money(a.amount, { compact: true })} ${a.amountWord}` : ""}.</li>)}</ol>
-          </section>
-          <section>
-            <h3 className="font-medium text-ink">Last 30 days</h3>
-            <p className="mt-2 text-graphite">{money(ledger.lost)} lost and {money(ledger.saved)} saved, {fmtPct(ledger.share)} of the loss.</p>
-          </section>
-          <Note>Sent by email at 7 AM to the managers who choose it in Settings. Figures are simulated in this demo.</Note>
-        </div>
+        <MorningBrief
+          date={fmtDate(addDays(DEMO_TODAY, 1), true)} hotel={propertyById[plan?.propertyId ?? propertyId ?? "lis"].name} reader={`${user.name}, ${user.title.split(",")[0]}`}
+          waste={today.waste} breakage={today.breakage} drinks={pourDaily[pourDaily.length - 1]?.value ?? 0}
+          revenue={today.net} covers={today.covers} flags={openFlags.length} flagsValue={sum(openFlags, flagValue)}
+          todo={top.slice(0, 3)} lost30={ledger.lost} saved30={ledger.saved} share={ledger.share} money={money}
+        />
       </Drawer>
 
     </div>

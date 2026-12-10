@@ -107,25 +107,32 @@ function usePageItem() {
   return { icon: (own ?? activeItem(pathname, tab))?.icon ?? MODULE_ICON[moduleOfPath(pathname)], does: own?.does, section: sectionOf(pathname, tab)?.title };
 }
 
-export function PageHeader({ title, lead, children, crumbs }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode }) {
+export function PageHeader({ title, lead, children, crumbs, compact }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode; compact?: boolean }) {
   const { icon, does, section } = usePageItem();
   return (
     // The header sits on a soft wash of the section's colour, fading to white, so each area is known at a glance
     // (Stock and waste teal, Purchasing blue, Revenue violet; Overview and Settings their own quiet shade).
-    <header data-tour="page" className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-panel bg-[linear-gradient(105deg,var(--color-accent-soft)_0%,color-mix(in_srgb,var(--color-accent-soft)_45%,transparent)_45%,transparent_85%)] px-4 py-5 sm:px-6">
-      <div className="min-w-0 max-w-[76ch] flex-1 basis-[280px]">
+    // Compact (the Overview): the same header, tighter, with the lead on the purpose line, so the page fits one screen.
+    <header data-tour="page" className={cn("flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-panel bg-[linear-gradient(105deg,var(--color-accent-soft)_0%,color-mix(in_srgb,var(--color-accent-soft)_45%,transparent)_45%,transparent_85%)] px-4 sm:px-6", compact ? "py-3 sm:items-center" : "py-5")}>
+      <div className={cn("min-w-0 flex-1 basis-[280px]", !compact && "max-w-[76ch]")}>
         {crumbs && <div className="mb-2">{crumbs}</div>}
         {section && <p className="mb-2 text-[13px] font-medium text-accent-ink">{section}</p>}
         <div className="flex items-center gap-3">
           {/* The section's colour, solid: the one place on a page where it is strong, so each area is known at a glance. */}
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-ink text-paper shadow-panel">{createElement(icon, { size: 19, "aria-hidden": true })}</span>
-          <h1 className="text-[26px] font-medium leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">{title}</h1>
+          <span className={cn("flex shrink-0 items-center justify-center rounded-[12px] bg-accent-ink text-paper shadow-panel", compact ? "h-9 w-9" : "h-10 w-10")}>{createElement(icon, { size: compact ? 17 : 19, "aria-hidden": true })}</span>
+          <h1 className={cn("text-[26px] font-medium leading-tight tracking-[-0.025em] text-ink", compact ? "sm:text-[28px]" : "sm:text-[32px]")}>{title}</h1>
         </div>
         {/* What the page does, in one line from the menu (lib/nav.ts), so it explains itself when it is shown. */}
-        {does && <p className="mt-2.5 text-[15px] leading-snug text-graphite">{does}</p>}
-        {lead && <p className="mt-1 text-[13px] leading-relaxed text-steel">{lead}</p>}
+        {compact ? (
+          (does || lead) && <p className="mt-1.5 text-[14px] leading-snug text-graphite">{does}{does && lead ? " " : ""}{lead && <span className="text-[13px] text-steel">{lead}</span>}</p>
+        ) : (
+          <>
+            {does && <p className="mt-2.5 text-[15px] leading-snug text-graphite">{does}</p>}
+            {lead && <p className="mt-1 text-[13px] leading-relaxed text-steel">{lead}</p>}
+          </>
+        )}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2 sm:pt-1">{children}</div>}
+      {children && <div className={cn("flex flex-wrap items-center gap-2", !compact && "sm:pt-1")}>{children}</div>}
     </header>
   );
 }

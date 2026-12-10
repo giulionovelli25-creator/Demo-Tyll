@@ -2584,6 +2584,11 @@
 "Acquistato, {0} giorni",
 "المشتريات، {0} يومًا"
 ],
+"Breakage": [
+"Bruch",
+"Rotture",
+"الكسر"
+],
 "Breakage by outlet": [
 "Bruch nach Outlet",
 "Rotture per punto vendita",
@@ -6579,6 +6584,11 @@
 "Conti segnalati",
 "فواتير مُعلَّمة"
 ],
+"Flagged bills open": [
+"Offene markierte Rechnungen",
+"Conti segnalati aperti",
+"فواتير معلّمة مفتوحة"
+],
 "Flagged by rule": [
 "Gemeldet nach Regel",
 "Segnalati per regola",
@@ -6858,6 +6868,11 @@
 "Für {0} Gäste",
 "Per {0} ospiti",
 "لـ {0} نزلاء"
+],
+"For {0}. Arrives at 7 AM.": [
+"Für {0}. Kommt um 7 Uhr.",
+"Per {0}. Arriva alle 7.",
+"إلى {0}. يصل الساعة 7 صباحًا."
 ],
 "Forecast covers": [
 "Prognostizierte Gäste",
@@ -8718,6 +8733,11 @@
 "Größter Fehlbestand zuerst.",
 "Prima l'ammanco maggiore.",
 "أكبر نقص أولًا."
+],
+"Last 30 days": [
+"Letzte 30 Tage",
+"Ultimi 30 giorni",
+"آخر 30 يومًا"
 ],
 "Last 7 days, down {0}": [
 "Letzte 7 Tage, minus {0}",
@@ -11998,6 +12018,11 @@
 "Gerade ist nichts zu tun.",
 "Al momento non serve nulla.",
 "لا شيء يحتاج إليك الآن."
+],
+"Nothing needs you today.": [
+"Heute braucht Sie nichts.",
+"Oggi non serve nulla da te.",
+"لا شيء يحتاجك اليوم."
 ],
 "Nothing on the way": [
 "Nichts unterwegs",
@@ -21734,6 +21759,11 @@
 "Sprechi, rotture o merce scaduta non registrati.",
 "هدر أو كسر أو مخزون منتهي الصلاحية لم يُسجَّل."
 ],
+"Waste, breakage, drinks": [
+"Abfall, Bruch, Getränke",
+"Sprechi, rotture, bevande",
+"الهدر والكسر والمشروبات"
+],
 "Waste, {0}, Lisbon": [
 "Abfall, {0}, Lisbon",
 "Scarti, {0}, Lisbon",
@@ -22318,6 +22348,11 @@
 "Woher diese Zahlen kommen",
 "Da dove vengono queste cifre",
 "مصدر هذه الأرقام"
+],
+"Where yesterday's loss went": [
+"Wohin der Verlust von gestern ging",
+"Dove è andata la perdita di ieri",
+"أين ذهبت خسارة الأمس"
 ],
 "Where you are": [
 "Sie sind hier",
@@ -27218,6 +27253,11 @@
 "{0} Stück, {1}, eine Schätzung",
 "{0} unità, {1}, una stima",
 "{0} وحدة، {1}، تقدير"
+],
+"{0} until checked": [
+"{0} bis zur Prüfung",
+"{0} fino al controllo",
+"{0} حتى التحقق"
 ],
 "{0} use at {1} is {2} above the recipes": [
 "{0}-Verbrauch in {1} liegt {2} über den Rezepten",

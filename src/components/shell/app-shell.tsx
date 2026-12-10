@@ -447,7 +447,7 @@ function Signed({ user, children }: { user: User; children: ReactNode }) {
       <Sidebar user={user} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} />
-        <main id="main" data-mod={sectionOf(pathname, tab)?.tone ?? MODULE_TONE[current]} tabIndex={-1} className={cn("mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-6 outline-none sm:px-6 md:pb-10 lg:px-8", canBreak && "md:pb-24")}>
+        <main id="main" data-mod={sectionOf(pathname, tab)?.tone ?? MODULE_TONE[current]} tabIndex={-1} className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-6 outline-none sm:px-6 md:pb-10 lg:px-8">
           {allowed && (publicDemo ? <GuidedPath offer={pathname === "/"} /> : pathname === (featureOn("otherTools") ? "/more" : "/") && <TourOffer user={user} />)}
           {allowed && preview && (
             <p className="mb-4 flex items-start gap-2 rounded-[var(--radius-control)] bg-accent-soft px-4 py-3 text-sm text-accent-ink">

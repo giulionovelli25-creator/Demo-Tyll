@@ -137,6 +137,10 @@
   --color-silver-mid: #a3a9b2;
   --color-silver-deep: #a3a9b2;
   --wave-opacity: 0.8;
+  /* The morning brief's masthead: always dark, in light and dark mode, like the email it previews */
+  --color-brief-ink: #14161a;
+  --color-brief-paper: #f4f5f7;
+  --color-brief-quiet: #a3a9b2;
 }
 
 /* One section, one colour. Links, labels, quiet buttons and money figures inside follow it. */

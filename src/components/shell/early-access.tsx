@@ -140,7 +140,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
     // The offer is one line at the top of the Overview, the first page a visitor sees.
     if (!offer) return null;
     return (
-      <div className="no-print mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-2.5">
+      <div className="no-print mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-paper px-4 py-1.5">
         <Compass size={18} strokeWidth={1.6} className="shrink-0 text-graphite" aria-hidden />
         <p className="min-w-[160px] flex-1 text-sm text-ink">New here? Take a short tour.</p>
         <span className="flex items-center gap-1">
@@ -148,7 +148,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
           <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing</button>
           <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photos</button>
           <Button size="sm" variant="primary" onClick={() => void startGuidedPath(true)}>Start the tour</Button>
-          <button type="button" onClick={close} aria-label="Close the guided path offer" className="rounded-full p-2 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
+          <button type="button" onClick={close} aria-label="Close the guided path offer" className="rounded-full p-1.5 text-steel hover:bg-mist hover:text-ink"><X size={16} /></button>
         </span>
       </div>
     );
