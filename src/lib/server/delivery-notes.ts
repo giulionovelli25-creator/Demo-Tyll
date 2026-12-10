@@ -3,6 +3,7 @@
 // invoice and lists each "Difference" with its value. "Confirm delivery" is the person's authorisation: the goods receipt
 // and invoice records fill in, stock and the weighted average cost follow, and a "Credit request" goes for each
 // difference worth money, on the supplier's channel, chased on a schedule until credited or written off.
+import { ownsProperty } from "./tenant";
 import { ingredientById, propertyById, supplierById, userById } from "../data/catalog";
 import { allowedProperties, can } from "../domain/access";
 import { DIFFERENCE_LABEL, LOW_CONFIDENCE, SHORT_WEIGHT_TOLERANCE, findDifferences, photoDifferences, type Difference, type LineChecks, type NoteLine } from "../domain/delivery-note";
@@ -286,6 +287,8 @@ export function confirmNote(user: User, body: Record<string, unknown>, opts: { a
 
 /** Sends the reminders that are due (simulated: logged on the thread or as an email), up to the business date. */
 export function ensureReminders(propertyId = "lis") {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (!ownsProperty(propertyId)) return;
   const s = loadStore();
   const due = s.requests.some((r) => r.propertyId === propertyId && (r.credits ?? []).some((k) => isOpen(k) && !k.stopped && dueCount(k) > (k.reminders?.length ?? 0)));
   if (!due) return;

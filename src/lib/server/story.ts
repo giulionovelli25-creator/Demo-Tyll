@@ -6,6 +6,8 @@
 //  4. the confirmed price rise took Lobster linguine's margin down about 5 points: a margin alert waits for the F&B director.
 // Plus an untouched second instance of each live step (a reply to apply, a delivery to photograph; the margin alert is
 // still open) and smaller supporting cases. "Reset this story" removes only these records and plants them again.
+import { currentOrg } from "./tenant";
+import { DEFAULT_ORG } from "../domain/orgs";
 import { ingredientById, userById } from "../data/catalog";
 import { sendKey } from "../domain/dispatch";
 import type { ChatMessage, PurchaseRequest, RequestLine, TyllInvoice } from "../types";
@@ -70,6 +72,8 @@ const invoice = (id: string, r: PurchaseRequest, day: number, lines: [string, nu
 
 /** Plants the story once per business day, unless it is already there. Safe to call on every read. */
 export function ensureHeroStory() {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (currentOrg() !== DEFAULT_ORG) return;
   const s = loadStore();
   if (s.heroStoryDay === DEMO_TODAY && s.requests.some((r) => r.id === STORY.hero.id)) return;
   if (s.requests.some((r) => IDS.includes(r.id))) {

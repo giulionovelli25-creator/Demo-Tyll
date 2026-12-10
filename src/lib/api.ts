@@ -3,13 +3,15 @@
 import { create } from "zustand";
 import { clearDataset } from "./data/dataset";
 
-export type SessionStatus = "loading" | "locked" | "ready";
+export type SessionStatus = "loading" | "locked" | "mfa" | "ready";
 
 interface SessionState {
   status: SessionStatus;
   userId: string | null;
   demoPin?: string;
   pinExpiresAt: number | null;
+  /** Two-step sign-in still to do after the password: a code from the app, or setting the app up first. */
+  mfa?: "code" | "enrol" | null;
   /** Public demo only: the roles a visitor can switch between. */
   demoRoles?: { userId: string; label: string }[] | null;
   set(patch: Partial<Omit<SessionState, "set">>): void;
@@ -48,7 +50,10 @@ export async function api<T>(url: string, init?: { method?: "GET" | "POST"; body
   });
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status === 401 && !url.startsWith("/api/auth/")) goToLogin();
-  if (res.status === 423) lockLocally();
+  if (res.status === 423 && (body.mfa === "code" || body.mfa === "enrol")) {
+    clearDataset();
+    useSession.getState().set({ status: "mfa", mfa: body.mfa, pinExpiresAt: null });
+  } else if (res.status === 423) lockLocally();
   if (!res.ok) throw new ApiError(res.status, typeof body.error === "string" ? body.error : "Something went wrong.", body);
   return body as T;
 }

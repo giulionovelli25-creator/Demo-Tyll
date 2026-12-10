@@ -15,6 +15,8 @@ export interface Property {
   costFactor: number;
   /** IANA time zone. "Today", deadlines and times on orders are this hotel's, whoever looks at them and from wherever. */
   timeZone: string;
+  /** The hotel group it belongs to (`lib/domain/orgs.ts`). Absent means the demo's own group, Lumière Hotels. */
+  orgId?: string;
 }
 
 export interface OutletMenuEntry {
@@ -855,6 +857,8 @@ export interface User {
   staffId?: string;
   /** Hotel department a department manager runs, such as Housekeeping. */
   deptId?: string;
+  /** The hotel group the person works for. A person never sees another group's hotels, records or people. Absent means Lumière Hotels. */
+  orgId?: string;
 }
 
 export interface Scope {

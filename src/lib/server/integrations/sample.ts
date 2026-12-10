@@ -2,6 +2,7 @@
 // The responses (fixtures/) are written to each system's documented format with simulated data for one night at the
 // Grand Hotel Lumière. Here they are replayed as last night of the demo's business date. No live call is made and
 // nothing read here reaches the demo's figures: the demo keeps running on its simulated adapters.
+import { DEFAULT_ORG, orgOfUser } from "../../domain/orgs";
 import { can } from "../../domain/access";
 import { classifyRoomCharge, detectRoomChargeException, type RoomChargeStatus } from "../../domain/detect";
 import type { User } from "../../types";
@@ -221,6 +222,8 @@ const cache = new Map<string, Promise<AdapterSampleView>>();
 /** The sample replayed as last night, for roles that may see adapter checks. Nothing here changes a figure in the demo. */
 export async function adapterSampleFor(user: User): Promise<{ ok: true; sample: AdapterSampleView } | { ok: false; status: number; error: string }> {
   if (!can(user, "adapters.view")) return { ok: false, status: 403, error: "Your role cannot do this." };
+  // The recorded samples are the demo hotel's outlets and bills, so other hotel groups do not get them (tenant.ts).
+  if (orgOfUser(user) !== DEFAULT_ORG) return { ok: false, status: 404, error: "The adapter samples are not set up for your hotel in this demo." };
   const date = rel(-1);
   if (!cache.has(date)) cache.set(date, runSample(date));
   try {

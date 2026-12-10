@@ -58,7 +58,7 @@ export interface RoomsBoard {
 export function roomsBoard(user: User): Result<{ board: RoomsBoard }> {
   if (!mayView(user)) return fail(403, "Your role cannot open rooms.");
   const pid = guestProperty(user);
-  if (!pid) return fail(403, "Rooms and guest services are set up for Grand Hotel Lumière in this demo.");
+  if (!pid) return fail(403, "Rooms and guest services are not set up for your hotel in this demo.");
   const s = loadStore();
   const g = s.guest;
   const now = demoNow(g);
@@ -230,7 +230,7 @@ const bellPeople = () => EMPLOYEES.filter((e) => e.deptId === "lis-bell" && e.sk
 
 export function bellBoard(user: User): Result<{ tasks: (BellTask & { assigneeName?: string; overdue: boolean; age: number })[]; team: { id: string; name: string; onShift: boolean }[]; now: number; mine?: boolean }> {
   if (!mayView(user) && !can(user, "bell.task")) return fail(403, "Your role cannot open bell tasks.");
-  if (!guestProperty(user)) return fail(403, "Rooms and guest services are set up for Grand Hotel Lumière in this demo.");
+  if (!guestProperty(user)) return fail(403, "Rooms and guest services are not set up for your hotel in this demo.");
   const g = loadStore().guest;
   const now = demoNow(g);
   const frontline = can(user, "bell.task") && !can(user, "bell.dispatch") && !can(user, "fo.desk");
@@ -244,7 +244,7 @@ export function bellBoard(user: User): Result<{ tasks: (BellTask & { assigneeNam
 
 export function createBell(user: User, body: Record<string, unknown>): Result<{ task: BellTask }> {
   if (!can(user, "fo.desk") && !can(user, "bell.dispatch") && !can(user, "concierge")) return fail(403, "Your role cannot request luggage help.");
-  if (!guestProperty(user)) return fail(403, "Rooms and guest services are set up for Grand Hotel Lumière in this demo.");
+  if (!guestProperty(user)) return fail(403, "Rooms and guest services are not set up for your hotel in this demo.");
   const kind = (["delivery", "pickup", "arrival", "departure"] as BellKind[]).find((k) => k === body.kind);
   if (!kind) return fail(400, "Choose what the guest needs.");
   const room = text(body.room, 8);

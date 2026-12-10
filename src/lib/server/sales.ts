@@ -95,7 +95,8 @@ export function salesFor(user: User, propertyId?: string): Result<{ opps: OppVie
   const props = allowedProperties(user).filter((p) => !propertyId || p === propertyId);
   const opps = s.sales.opps.filter((o) => props.includes(o.propertyId) && canSeeOpp(user, o)).map((o) => viewOpp(s, o)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   const people = [...new Map(props.flatMap(salesPeople).map((u) => [u.id, { id: u.id, name: u.name }])).values()];
-  return { ok: true, opps, people, policy: SALES_POLICY };
+  // Only the approval rules of the hotels the person may see: never another group's hotels.
+  return { ok: true, opps, people, policy: Object.fromEntries(Object.entries(SALES_POLICY).filter(([p]) => props.includes(p))) };
 }
 
 const nextId = (list: { id: string }[], prefix: string) => `${prefix}-${String(list.filter((x) => x.id.startsWith(`${prefix}-`)).reduce((m, x) => Math.max(m, Number(x.id.split("-").pop()) || 0), 0) + 1).padStart(4, "0")}`;

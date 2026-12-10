@@ -2,6 +2,8 @@
 // till's menu for Mercado and compares it with the dishes Tyll costs: a price change updates the dish's price and its
 // margin, a dish no longer on the till is archived, and a new dish is costed at a labelled standard cost until the chef
 // confirms its recipe, starting from a suggested one. The chef is told on the bell.
+import { currentOrg } from "./tenant";
+import { DEFAULT_ORG } from "../domain/orgs";
 import { marginAlertsFor } from "./margin";
 import { OPTION_LABEL } from "../domain/margin-alerts";
 import { MENU_ITEMS, itemById } from "../data/catalog";
@@ -61,6 +63,8 @@ export function known(s: MenuSyncShape | undefined) {
 
 /** Runs the sync once per business day, at or after 06:00 hotel time. Safe to call on every read. */
 export async function ensureMenuSync(): Promise<MenuSyncShape | undefined> {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (currentOrg() !== DEFAULT_ORG) return undefined;
   const cur = loadStore().menuSync;
   if (cur?.day === DEMO_TODAY) return cur;
   let menu: PosMenuItem[];

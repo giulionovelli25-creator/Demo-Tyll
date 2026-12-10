@@ -1,6 +1,7 @@
 // Stock takes: count one location by area, item by item, on a phone or tablet, by barcode or by hand. Nothing changes
 // until a manager has seen the variance report (system against counted, in units and money, by item and group) and
 // approved it; approval turns each counted line into a count, and stock follows. Every stock take is kept.
+import { ownsProperty } from "./tenant";
 import { ingredientById, outletById, propertyById } from "../data/catalog";
 import { COUNT_LOCATIONS, STOCK_GROUPS, locationOf, stockGroupOf } from "../data/locations";
 import { allowedProperties, can } from "../domain/access";
@@ -304,7 +305,7 @@ function ensureMonthEndTake(propertyId: string) {
 /** When the demo is opened: a partial stock take of the main store (walk in fridge, dry store, cellar, bar store), counted
  * this morning by purchasing and the storekeeper and submitted, waiting for a manager who did not count to approve it. */
 export function ensureStockTakeStory(propertyId = "lis") {
-  if (propertyId !== "lis") return;
+  if (propertyId !== "lis" || !ownsProperty(propertyId)) return;
   ensureMonthEndTake(propertyId);
   const s = loadStore();
   if (s.stockTakeStoryDay === DEMO_TODAY || (s.stockTakes ?? []).some((t) => t.propertyId === propertyId && t.status === "submitted")) { ensureLambTray(propertyId); return; }

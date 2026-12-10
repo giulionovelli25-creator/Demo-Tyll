@@ -2,6 +2,7 @@
 // delivery day). Stock is used first expiring, first out, so what is on the shelf is the batches that expire last.
 // Batches expiring within three days get a suggested action by fixed rules: use it first, transfer it, a special or
 // the staff meal. An expired batch is to be logged as waste with the reason Expired.
+import { ownsProperty } from "./tenant";
 import { MENU_ITEMS, USERS, ingredientById, outletById, outletsOfProperty, propertyById } from "../data/catalog";
 import { getDataset } from "../data/generate";
 import { allowedProperties, can } from "../domain/access";
@@ -122,6 +123,8 @@ const qty = (r: ExpiryRow) => `${r.left % 1 ? r.left.toFixed(1) : r.left} ${r.un
 
 /** Once a day per hotel: a bell notice listing the batches to use today or tomorrow, and any expired on the shelf. */
 export function ensureExpiryNotice(propertyId: string) {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (!ownsProperty(propertyId)) return;
   if (loadStore().expiryChecks?.[propertyId] === DEMO_TODAY) return;
   const reader = USERS.find((u) => u.role === "gm" && allowedProperties(u).includes(propertyId)) ?? USERS.find((u) => u.role === "owner");
   const r = reader ? expiringFor(reader, propertyId, NO_ENTRIES, 1) : null;
@@ -190,7 +193,7 @@ export const EXPIRY_STORY_PREFIX = "PR-LIS-EXP-";
  * cancelled went to the main store. The supplier's label says use by tomorrow, sooner than the usual shelf life, so the
  * use-by date was changed on receiving: the one case where it is typed by hand. */
 export function ensureExpiryStory(propertyId = "lis") {
-  if (propertyId !== "lis") return;
+  if (propertyId !== "lis" || !ownsProperty(propertyId)) return;
   const day = DEMO_TODAY.replace(/-/g, "");
   const id = `${EXPIRY_STORY_PREFIX}${day}`;
   const s = loadStore();

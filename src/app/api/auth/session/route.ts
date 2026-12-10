@@ -7,5 +7,5 @@ export async function GET(req: NextRequest) {
   const view = resolveSession(req.cookies.get(SESSION_COOKIE)?.value, { touch: true });
   if (!view) return json({ error: "Sign in to continue.", publicDemo: publicDemo() }, 401);
   const demoPin = DEMO_MODE && view.pinRequired ? demoAccounts().find((a) => a.userId === view.user.id)?.pin : undefined;
-  return json({ userId: view.user.id, pinRequired: view.pinRequired, pinUnlocked: view.pinUnlocked, pinExpiresAt: view.pinExpiresAt, sessionExpiresAt: view.sessionExpiresAt, demoPin, publicDemo: publicDemo() ? PUBLIC_DEMO_ROLES : null });
+  return json({ userId: view.user.id, mfa: view.mfa, pinRequired: view.pinRequired, pinUnlocked: view.pinUnlocked, pinExpiresAt: view.pinExpiresAt, sessionExpiresAt: view.sessionExpiresAt, demoPin, publicDemo: publicDemo() ? PUBLIC_DEMO_ROLES : null });
 }

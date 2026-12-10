@@ -2,6 +2,7 @@
 // in-house list (rooms, rates) and the breakfast list stay on the server; this sends the totals per morning, per rate and
 // per outlet, and the rooms flagged. The flags are the ones the snapshot sends this user (the public demo keeps every open
 // one), so the check, the flags page and the Money Back List count the same rooms.
+import { DEFAULT_ORG, orgOfUser } from "../domain/orgs";
 import { BREAKFAST_STORY_EXCEPTION_ID } from "../data/constants";
 import { getDataset } from "../data/generate";
 import { allowedOutlets, can } from "../domain/access";
@@ -99,6 +100,8 @@ export interface GuestsCheck {
 
 export function guestsCheckFor(user: User, q: { days?: string | null; outlets?: string | null }): GuestsCheck | Fail {
   if (!can(user, "guests.view")) return fail(403, "Your role cannot see hotel guests against outlet charges.");
+  // The rules name the demo hotel's breakfast outlet and outlets, so other hotel groups do not get them (tenant.ts).
+  if (orgOfUser(user) !== DEFAULT_ORG) return fail(404, "The hotel guests check is not set up for your hotel in this demo.");
   const days = q.days === "7" ? 7 : 30;
   // Breakfast is checked once it closes, so this morning counts. Outlet sales are whole days, so they end last night.
   const to = DEMO_TODAY;

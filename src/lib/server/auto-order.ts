@@ -1,6 +1,7 @@
 // Automatic ordering. Once a business day, at the time set in the rules, the items the prediction says must be ordered
 // today become orders, one per supplier. Fixed rules decide whether an order goes straight to the supplier or waits
 // for the usual approval. Simulated: nothing is sent to a supplier from this demo.
+import { ownsProperty } from "./tenant";
 import { ingredientById, outletsOfProperty, propertyById, userById } from "../data/catalog";
 import { supplierName } from "../data/purchasing-rules";
 import { can } from "../domain/access";
@@ -24,6 +25,8 @@ const settingsOf = (propertyId: string): AutoSettings | undefined => (loadStore(
 
 /** Runs this morning's automatic ordering once, if it is on and has not run today. Returns the run, or null. */
 export function ensureAutoRun(propertyId: string, entries: SessionEntries): AutoRun | null {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (!ownsProperty(propertyId)) return null;
   const auto = loadStore().autoOrder ?? defaultAuto();
   const set = auto.settings[propertyId];
   const done = auto.runs.find((r) => r.propertyId === propertyId && r.date === DEMO_TODAY);

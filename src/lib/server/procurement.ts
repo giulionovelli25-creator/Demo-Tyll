@@ -2,6 +2,7 @@
 // par levels and To order, purchase orders by supplier, sending by email as a PDF, the three way match per order,
 // credit requests, closing, price history, stock valuation and the procurement export.
 // Simulated where it would touch the outside world: emails to suppliers are logged with their PDF, never sent.
+import { orgRel } from "./tenant";
 import fs from "node:fs";
 import path from "node:path";
 import { ingredientById, outletById, outletsOfProperty, propertyById, storeOwner, userById } from "../data/catalog";
@@ -25,7 +26,7 @@ import { dataFile } from "./data-file";
 import { workspaceFile } from "./workspace";
 import { PdfDoc } from "./pdf";
 import { canSee, type Result } from "./purchasing";
-import { loadStore, mutateStore, nextNumber, type Shape } from "./purchasing-store";
+import { loadStore, mutateStore, nextNumber, recordAudit, type Shape } from "./purchasing-store";
 import { issueStep, seedProcurement } from "./procurement-seed";
 import { stockFor, type SessionEntries } from "./stock";
 
@@ -209,6 +210,8 @@ export function saveCatalogueLine(user: User, propertyId: string, body: Record<s
     if (body.preferred === true) for (const c of x.procurement.catalogue) if (c.propertyId === propertyId && c.ingredientId === cur.ingredientId) c.preferred = c.supplierId === cur.supplierId;
     const i = x.procurement.catalogue.findIndex((c) => c.propertyId === propertyId && c.supplierId === cur.supplierId && c.ingredientId === cur.ingredientId);
     x.procurement.catalogue[i] = { ...next, preferred: body.preferred === true ? true : x.procurement.catalogue[i].preferred };
+    // Price changes go in the audit log (Settings > Security), with who made them.
+    if (next.agreedPrice !== cur.agreedPrice) recordAudit(x, user, "Agreed price changed", `${ingredientById[cur.ingredientId]?.name ?? cur.ingredientId}, ${supplierName(cur.supplierId)}: ${cur.agreedPrice.toFixed(2)} to ${next.agreedPrice.toFixed(2)} a unit`);
     return x.procurement.catalogue[i];
   });
   return { ok: true, line };
@@ -566,7 +569,8 @@ export function purchaseOrderPdf(r: PurchaseRequest): Buffer {
 }
 
 /** Purchase order PDFs belong to the workspace whose order they print, so one visitor never opens another's. */
-const pdfPath = (name: string) => workspaceFile(`po/${name}`, () => dataFile(`po/${name}`));
+// Each hotel group keeps its purchase order PDFs in its own folder (`tenant.ts`).
+const pdfPath = (name: string) => workspaceFile(orgRel(`po/${name}`), () => dataFile(orgRel(`po/${name}`)));
 export function readPurchaseOrderPdf(user: User, id: string): Result<{ name: string; bytes: Buffer }> {
   const r = loadStore().requests.find((x) => x.id === id);
   if (!r || !canSee(user, r)) return fail(404, "This order is not available.");

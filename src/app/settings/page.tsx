@@ -14,9 +14,11 @@ import { BOUGHT_USED_RULES } from "@/lib/domain/bought-used";
 import { COVER_RULES } from "@/lib/domain/covers";
 import { MIX_RULES } from "@/lib/domain/till-rules";
 import { WAITER_RULES } from "@/lib/domain/waiters";
-import { useApi, useUser } from "@/lib/hooks";
+import { useUser } from "@/lib/hooks";
 import { NotificationSettings } from "@/components/shell/notification-settings";
 import { VisitConsentSetting } from "@/components/shell/visit-consent";
+import { MfaLine } from "@/components/shell/mfa";
+import { SecurityPanel } from "@/components/shell/security-panel";
 import type { Role } from "@/lib/types";
 
 
@@ -38,7 +40,7 @@ const PERMISSION_LABEL: Record<Permission, string | null> = {
   "adapters.view": "See the POS and PMS adapters on sample data",
   "deliveries.view": "See deliveries at risk of arriving late", "deliveries.handle": "Act on a late delivery",
   "stock.requisition": "Raise requisitions and photograph slips", "stock.issue": "Issue stock from the main store", "menu.update": "Update the menu from a photo",
-  "reports.export": "Export reports", "settings.audit": "See the audit trail", "settings.reset": null,
+  "reports.export": "Export reports", "settings.audit": "See the audit trail", "settings.reset": null, "security.manage": null,
   "purchase.create": null, "purchase.review": null, "purchase.approveFinance": null, "purchase.approveFnb": null, "purchase.approveManager": null, "purchase.receive": null,
   "prep.plan": null, "prep.complete": null, "events.plan": null, "staff.request": null, "staff.lend": null, "rooms.view": null, "hk.manage": null, "hk.clean": null,
   "fo.desk": null, "concierge": null, "bell.dispatch": null, "bell.task": null, "gc.respond": null, "finance.view": null, "finance.review": null,
@@ -53,7 +55,6 @@ export default function SettingsPage() {
   const user = useUser()!;
   const mayAudit = can(user, "settings.audit");
   const maySample = can(user, "adapters.view");
-  const { data: security } = useApi<{ entries: { at: string; name: string; action: string; detail: string; ip: string }[] }>(mayAudit ? "/api/audit" : null);
   const sample = (role: Role) => USERS.find((u) => u.role === role)!;
 
   return (
@@ -67,6 +68,8 @@ export default function SettingsPage() {
             <div><dt className="text-[13px] text-steel">Hotels</dt><dd>{allowedProperties(user).map((p) => propertyById[p].name).join(", ")}</dd></div>
             <div><dt className="text-[13px] text-steel">Outlets</dt><dd>{user.outletIds === "all" ? "All outlets in those hotels" : allowedOutlets(user).map((o) => outletById[o].name).join(", ")}</dd></div>
           </dl>
+          {/* Your own two-step sign-in. Not for frontline staff, who get it only if their hotel group requires it. */}
+          {user.role !== "employee" && <MfaLine />}
           <Note className="mt-4">The server checks your session, role and PIN before every page and every data request, and sends only the records your role may see. Every change you make is saved on the demo server with your name and role.</Note>
         </Panel>
 
@@ -141,27 +144,9 @@ export default function SettingsPage() {
 
       <SavedChanges user={user} />
 
-      {mayAudit && (
-        <Panel title="Sign-in and access log" description="Recorded on the server: sign-ins, failed attempts, lockouts, PIN unlocks and data requests." flush>
-          {security === undefined ? <div className="px-6 pb-6"><Note>Loading the log.</Note></div> : !security ? <div className="px-6 pb-6"><Note>The log could not be loaded.</Note></div> : (
-            <div className="scroll-thin max-h-[360px] overflow-y-auto">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-paper"><tr><Th>Time</Th><Th>Account</Th><Th>Event</Th><Th>Detail</Th></tr></thead>
-                <tbody>
-                  {security.entries.slice(0, 150).map((a, i) => (
-                    <tr key={i} className={rowClass}>
-                      <Td className="num whitespace-nowrap text-graphite">{new Date(a.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</Td>
-                      <Td className="whitespace-nowrap">{a.name}</Td>
-                      <Td className={cn("whitespace-nowrap", /failed|locked|blocked/i.test(a.action) ? "text-warn" : "text-ink")}>{a.action}</Td>
-                      <Td className="text-graphite">{a.detail}</Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
-      )}
+      {/* Settings > Security (admins): two-step sign-in, data region, encryption, and the audit log of sign-ins,
+          approvals, orders and price changes. It took the place of the sign-in and access log, which it includes. */}
+      {mayAudit && <SecurityPanel />}
 
       <Panel title="Before real customer use" description="This is a demonstration. These are the main pieces of work between it and a production system.">
         <ul className="grid gap-x-10 gap-y-2.5 text-sm text-graphite md:grid-cols-2">

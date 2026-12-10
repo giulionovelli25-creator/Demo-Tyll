@@ -7,6 +7,9 @@ import path from "node:path";
 import { userById } from "../data/catalog";
 import { dataFile } from "./data-file";
 import type { Role, User } from "../types";
+import { DEFAULT_ORG, orgOfUser, orgOfUserId } from "../domain/orgs";
+import { currentOrg } from "./tenant";
+import { matchCode, newTotpSecret, otpauthUri } from "./totp";
 
 // ---- Policy -----------------------------------------------------------------
 const seconds = (name: string, fallback: number) => (Number(process.env[name]) > 0 ? Number(process.env[name]) : fallback) * 1000;
@@ -98,6 +101,11 @@ interface AccountRecord {
   lockedUntil: number | null;
   failedPins: number;
   pinLockedUntil: number | null;
+  /** Two-step sign-in with an authenticator app: the shared secret, when it was turned on, and the last code step used. */
+  mfa?: { secret: string; enabledAt: string; lastStep: number };
+  /** A secret shown during setup, kept until the person confirms it with a first code. */
+  mfaSetup?: { secret: string; at: number };
+  failedMfa?: number;
 }
 
 interface SessionRecord {
@@ -106,6 +114,15 @@ interface SessionRecord {
   lastSeenAt: number;
   pinVerifiedAt: number | null;
   pinActiveAt: number | null;
+  /** Two-step sign-in still to do after the password: a code from the app, or setting the app up first. */
+  mfa?: "code" | "enrol" | null;
+}
+
+/** Sign-in rules a hotel group sets for all its people (Settings > Security). */
+export interface OrgSecurity {
+  requireMfa: boolean;
+  changedAt?: string;
+  changedBy?: string;
 }
 
 export interface AuditRecord {
@@ -116,6 +133,8 @@ export interface AuditRecord {
   ip: string;
   /** Public demo: the visitor's workspace, so each visitor sees only their own sign-ins and changes. */
   ws?: string;
+  /** The hotel group of the person, so each group's admins see only their own group's sign-ins. */
+  org?: string;
 }
 
 interface StoreShape {
@@ -123,6 +142,8 @@ interface StoreShape {
   accounts: Record<string, AccountRecord>;
   sessions: Record<string, SessionRecord>;
   audit: AuditRecord[];
+  /** Per hotel group: whether everyone must use two-step sign-in. Absent means not required. */
+  orgs?: Record<string, OrgSecurity>;
 }
 
 const storePath = () => process.env.TYLL_AUTH_STORE ?? dataFile("auth.json");
@@ -186,14 +207,19 @@ function mutate<T>(run: (s: StoreShape) => T): T {
 export function audit(userId: string | null, action: string, detail: string, ip: string) {
   mutate((s) => {
     const ws = workspaceId() ?? undefined;
-    s.audit.unshift({ at: new Date().toISOString(), userId, action, detail, ip, ...(ws ? { ws } : {}) });
+    const org = orgOfUserId(userId) ?? undefined;
+    s.audit.unshift({ at: new Date().toISOString(), userId, action, detail, ip, ...(ws ? { ws } : {}), ...(org ? { org } : {}) });
     s.audit = s.audit.slice(0, 2000);
   });
 }
 
-/** The access log. In the public demo a visitor sees only the entries of their own workspace, never another visitor's. */
-export function readAudit(limit = 300): AuditRecord[] {
-  const all = load().audit;
+/**
+ * The access log of one hotel group, by default the request's. Entries of another group are never returned. A failed
+ * sign-in with an email nobody has belongs to no group and is shown to the demo's own group, as before groups existed.
+ * In the public demo a visitor sees only the entries of their own workspace, never another visitor's.
+ */
+export function readAudit(limit = 300, org = currentOrg()): AuditRecord[] {
+  const all = load().audit.filter((a) => (a.org ?? orgOfUserId(a.userId) ?? DEFAULT_ORG) === org);
   if (!publicDemo()) return all.slice(0, limit);
   const ws = workspaceId();
   return ws ? all.filter((a) => a.ws === ws).slice(0, limit) : [];
@@ -204,7 +230,7 @@ export type Failure = { ok: false; status: 401 | 403 | 423 | 429; error: string;
 
 const DUMMY_HASH = hashSecret("not-a-real-password");
 
-export function login(email: string, password: string, ip: string): { ok: true; token: string; user: User } | Failure {
+export function login(email: string, password: string, ip: string): { ok: true; token: string; user: User; mfa: "code" | "enrol" | null } | Failure {
   const now = Date.now();
   const s = load();
   const account = Object.values(s.accounts).find((a) => a.email === email.trim().toLowerCase());
@@ -230,15 +256,17 @@ export function login(email: string, password: string, ip: string): { ok: true; 
       : { ok: false, status: 401, error: "Email or password is not correct.", attemptsLeft: AUTH_POLICY.loginMaxFailures - failures };
   }
   const token = randomBytes(32).toString("base64url");
+  // Two-step sign-in: a code if the person has turned it on, or setting it up first if their group requires it.
+  const mfa = account.mfa ? "code" : orgSecurity(orgOfUser(userById[account.userId])).requireMfa ? "enrol" : null;
   mutate((st) => {
     st.accounts[account.userId].failedLogins = 0;
     st.accounts[account.userId].lockedUntil = null;
-    st.sessions[tokenKey(token)] = { userId: account.userId, createdAt: now, lastSeenAt: now, pinVerifiedAt: null, pinActiveAt: null };
+    st.sessions[tokenKey(token)] = { userId: account.userId, createdAt: now, lastSeenAt: now, pinVerifiedAt: null, pinActiveAt: null, mfa };
     // Drop expired sessions while we are here.
     for (const [k, v] of Object.entries(st.sessions)) if (expired(v, now)) delete st.sessions[k];
   });
-  audit(account.userId, "Signed in", "", ip);
-  return { ok: true, token, user: userById[account.userId] };
+  audit(account.userId, mfa ? "Password accepted" : "Signed in", mfa === "code" ? "Waiting for the two-step code" : mfa === "enrol" ? "Two-step sign-in must be set up first" : "", ip);
+  return { ok: true, token, user: userById[account.userId], mfa };
 }
 
 const expired = (v: SessionRecord, now: number) => now - v.lastSeenAt > AUTH_POLICY.sessionIdleMs || now - v.createdAt > AUTH_POLICY.sessionMaxMs;
@@ -246,6 +274,8 @@ const expired = (v: SessionRecord, now: number) => now - v.lastSeenAt > AUTH_POL
 // ---- Sessions ---------------------------------------------------------------
 export interface SessionView {
   user: User;
+  /** Two-step sign-in still to do. Until it is done the session opens nothing. */
+  mfa: "code" | "enrol" | null;
   pinRequired: boolean;
   pinUnlocked: boolean;
   pinExpiresAt: number | null;
@@ -285,6 +315,7 @@ export function resolveSession(token: string | undefined, opts: { touch?: boolea
   const fresh = load().sessions[key] ?? rec;
   return {
     user,
+    mfa: fresh.mfa ?? null,
     pinRequired: required,
     pinUnlocked: unlocked,
     pinExpiresAt: required && unlocked && fresh.pinActiveAt ? fresh.pinActiveAt + AUTH_POLICY.pinIdleMs : null,
@@ -343,6 +374,130 @@ export function logout(token: string | undefined, ip: string) {
   if (!rec) return;
   mutate((st) => delete st.sessions[tokenKey(token)]);
   audit(rec.userId, "Signed out", "", ip);
+}
+
+// ---- Two-step sign-in (MFA) -------------------------------------------------------------------------------------------
+
+/** A hotel group's sign-in rules. Not required unless an admin of the group switches it on. */
+export const orgSecurity = (orgId: string): OrgSecurity => load().orgs?.[orgId] ?? { requireMfa: false };
+
+/** Switches "Require two-step sign-in for everyone" for a group. Applies at each person's next sign-in. */
+export function setRequireMfa(orgId: string, on: boolean, byUserId: string, ip: string) {
+  mutate((st) => {
+    st.orgs = { ...(st.orgs ?? {}), [orgId]: { requireMfa: on, changedAt: new Date().toISOString(), changedBy: byUserId } };
+  });
+  audit(byUserId, on ? "Two-step sign-in required for everyone" : "Two-step sign-in no longer required", "Applies from each person's next sign-in", ip);
+}
+
+/** One person's own two-step sign-in: whether it is on and since when, and whether their group requires it. */
+export function mfaOf(userId: string): { on: boolean; since: string | null; required: boolean } {
+  const a = load().accounts[userId];
+  return { on: !!a?.mfa, since: a?.mfa?.enabledAt ?? null, required: !!userById[userId] && orgSecurity(orgOfUser(userById[userId])).requireMfa };
+}
+
+/** Who has two-step sign-in turned on, for the people given. People with no account are left out. */
+export function mfaStatus(userIds: string[]): Record<string, boolean> {
+  const s = load();
+  return Object.fromEntries(userIds.filter((id) => s.accounts[id]).map((id) => [id, !!s.accounts[id].mfa]));
+}
+
+type SessionFailure = Failure & { signedOut?: boolean };
+
+/** The live session behind a token, also while two-step sign-in is still to do. */
+function sessionOf(token: string | undefined): { key: string; rec: SessionRecord; account: AccountRecord } | null {
+  const view = token ? resolveSession(token) : null;
+  if (!token || !view) return null;
+  const key = tokenKey(token);
+  const s = load();
+  return s.sessions[key] && s.accounts[view.user.id] ? { key, rec: s.sessions[key], account: s.accounts[view.user.id] } : null;
+}
+
+/** Starts setting up the authenticator app: a new secret, shown once, kept until the first code confirms it. */
+export function startMfaSetup(token: string | undefined): { ok: true; secret: string; uri: string } | Failure {
+  const ses = sessionOf(token);
+  if (!ses) return { ok: false, status: 401, error: "Sign in to continue." };
+  if (ses.rec.mfa === "code") return { ok: false, status: 403, error: "Enter your code first." };
+  const secret = newTotpSecret();
+  mutate((st) => (st.accounts[ses.account.userId].mfaSetup = { secret, at: Date.now() }));
+  return { ok: true, secret, uri: otpauthUri(secret, ses.account.email) };
+}
+
+/** Confirms the setup with a first code from the app. Turns two-step sign-in on and finishes a sign-in that was waiting for it. */
+export function confirmMfaSetup(token: string | undefined, code: string, ip: string): { ok: true } | Failure {
+  const ses = sessionOf(token);
+  if (!ses) return { ok: false, status: 401, error: "Sign in to continue." };
+  const setup = ses.account.mfaSetup;
+  if (!setup || Date.now() - setup.at > 15 * 60 * 1000) return { ok: false, status: 403, error: "Start the setup again: the key has expired." };
+  const step = matchCode(setup.secret, code);
+  if (step === null) {
+    audit(ses.account.userId, "Two-step setup code wrong", "", ip);
+    return { ok: false, status: 401, error: "That code is not right. Check the time on your phone and try the newest code." };
+  }
+  mutate((st) => {
+    const a = st.accounts[ses.account.userId];
+    a.mfa = { secret: setup.secret, enabledAt: new Date().toISOString(), lastStep: step };
+    delete a.mfaSetup;
+    a.failedMfa = 0;
+    if (st.sessions[ses.key]) st.sessions[ses.key].mfa = null;
+  });
+  audit(ses.account.userId, "Two-step sign-in turned on", "Authenticator app", ip);
+  return { ok: true };
+}
+
+/** Checks the code after the password. Five wrong codes end the session, so the password is needed again. */
+export function verifyMfa(token: string | undefined, code: string, ip: string): { ok: true } | SessionFailure {
+  const ses = sessionOf(token);
+  if (!ses) return { ok: false, status: 401, error: "Your session has ended. Sign in again." };
+  if (ses.rec.mfa !== "code" || !ses.account.mfa) return { ok: true };
+  const step = matchCode(ses.account.mfa.secret, code, Date.now(), ses.account.mfa.lastStep);
+  if (step === null) {
+    const failures = (ses.account.failedMfa ?? 0) + 1;
+    if (failures >= AUTH_POLICY.pinMaxFailures) {
+      mutate((st) => {
+        st.accounts[ses.account.userId].failedMfa = 0;
+        delete st.sessions[ses.key];
+      });
+      audit(ses.account.userId, "Two-step code failed", `${failures} wrong codes, session ended`, ip);
+      return { ok: false, status: 429, error: "Too many wrong codes. Sign in again.", signedOut: true };
+    }
+    mutate((st) => (st.accounts[ses.account.userId].failedMfa = failures));
+    audit(ses.account.userId, "Two-step code failed", "", ip);
+    return { ok: false, status: 401, error: "That code is not right.", attemptsLeft: AUTH_POLICY.pinMaxFailures - failures };
+  }
+  mutate((st) => {
+    const a = st.accounts[ses.account.userId];
+    a.failedMfa = 0;
+    if (a.mfa) a.mfa.lastStep = step;
+    if (st.sessions[ses.key]) st.sessions[ses.key].mfa = null;
+  });
+  audit(ses.account.userId, "Signed in", "Password and two-step code", ip);
+  return { ok: true };
+}
+
+/** Turns two-step sign-in off for yourself, with a current code. Refused while your group requires it. */
+export function turnOffMfa(token: string | undefined, code: string, ip: string): { ok: true } | Failure {
+  const ses = sessionOf(token);
+  if (!ses || ses.rec.mfa) return { ok: false, status: 401, error: "Sign in to continue." };
+  if (!ses.account.mfa) return { ok: true };
+  if (orgSecurity(orgOfUser(userById[ses.account.userId])).requireMfa) return { ok: false, status: 403, error: "Your hotel group requires two-step sign-in." };
+  if (matchCode(ses.account.mfa.secret, code, Date.now(), ses.account.mfa.lastStep) === null) return { ok: false, status: 401, error: "That code is not right." };
+  mutate((st) => delete st.accounts[ses.account.userId].mfa);
+  audit(ses.account.userId, "Two-step sign-in turned off", "", ip);
+  return { ok: true };
+}
+
+/** An admin clears someone's two-step sign-in (a lost phone). Their sessions end; they set it up again at the next sign-in. */
+export function resetMfa(targetUserId: string, byUserId: string, ip: string): { ok: true } | Failure {
+  const s = load();
+  if (!s.accounts[targetUserId]) return { ok: false, status: 403, error: "That person has no account." };
+  mutate((st) => {
+    delete st.accounts[targetUserId].mfa;
+    delete st.accounts[targetUserId].mfaSetup;
+    for (const [k, v] of Object.entries(st.sessions)) if (v.userId === targetUserId) delete st.sessions[k];
+  });
+  audit(targetUserId, "Two-step sign-in reset", `By ${userById[byUserId]?.name ?? byUserId}`, ip);
+  if (byUserId !== targetUserId) audit(byUserId, "Reset someone's two-step sign-in", userById[targetUserId]?.name ?? targetUserId, ip);
+  return { ok: true };
 }
 
 /** For tests: start again from the seed accounts. */

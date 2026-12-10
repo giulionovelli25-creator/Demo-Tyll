@@ -17,6 +17,9 @@ import type { BoughtUsedCheck, CashUp, Role, StockTake, WaiterCoaching } from ".
 import type { EmptyScan } from "../domain/empties";
 import { emptyRecords, type AlertMark, type Records } from "../domain/records";
 import { workspaceFile, workspaceId } from "./workspace";
+import { TenantError, currentOrg, orgPath, orgRel } from "./tenant";
+import { DEFAULT_ORG } from "../domain/orgs";
+import { OUTLETS, PROPERTIES } from "../data/catalog";
 
 /** Decisions and corrections saved on the server (overnight feature 8): the full set, with each person's closed notices
  * and each person's resolved and snoozed alerts. */
@@ -37,6 +40,9 @@ export const emptyRecordsShape = (): RecordsShape => {
 
 export interface Shape {
   version: 1;
+  /** The hotel group these records belong to. Checked on every read: a file is never served to another group. Absent in
+   * files saved before groups existed, which all belong to the demo's own group. */
+  orgId?: string;
   seq: number;
   requests: PurchaseRequest[];
   plans: PrepPlan[];
@@ -117,11 +123,32 @@ function moveToToday(data: Shape): Shape {
   return { ...(JSON.parse(text) as Shape), businessDate: DEMO_TODAY };
 }
 
-const empty = (): Shape => ({ version: 1, seq: 7, requests: seedRequests(), plans: [], ...seedOps(), guest: seedGuest(), ...seedStage6(), notify: emptyNotify(), autoOrder: defaultAuto(), procurement: seedProcurement(), stockTakes: [], cashUps: [], boughtUsedChecks: [], waiterCoaching: [], emptyScans: [], records: emptyRecordsShape(), businessDate: DEMO_TODAY, dataVersion: DATA_VERSION });
+const seeded = (): Shape => ({ version: 1, seq: 7, requests: seedRequests(), plans: [], ...seedOps(), guest: seedGuest(), ...seedStage6(), notify: emptyNotify(), autoOrder: defaultAuto(), procurement: seedProcurement(), stockTakes: [], cashUps: [], boughtUsedChecks: [], waiterCoaching: [], emptyScans: [], records: emptyRecordsShape(), businessDate: DEMO_TODAY, dataVersion: DATA_VERSION });
+
+/**
+ * The same structure with nothing in it, for a group other than the demo's own: no request, event, invoice or setting
+ * of the demo hotel is copied into another group's records. Keys named after the demo hotel and its outlets are dropped.
+ */
+function blankOf<T>(x: T): T {
+  const demoIds = new Set([...PROPERTIES.filter((p) => !p.orgId).map((p) => p.id), ...OUTLETS.filter((o) => !PROPERTIES.find((p) => p.id === o.propertyId)?.orgId).map((o) => o.id)]);
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return [];
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !demoIds.has(k)).map(([k, w]) => [k, walk(w)]));
+    return v;
+  };
+  return walk(x) as T;
+}
+
+/** A new store for the request's group: the seeded demo records for the demo's own group, empty records for any other. */
+const empty = (): Shape => {
+  const org = currentOrg();
+  return org === DEFAULT_ORG ? { ...seeded(), orgId: org } : { ...blankOf(seeded()), seq: 0, orgId: org, businessDate: DEMO_TODAY, dataVersion: DATA_VERSION };
+};
 
 const sharedFile = () => process.env.TYLL_PURCHASING_STORE ?? dataFile("purchasing.json");
-/** The shared store, or in the public demo the visitor's own workspace copy (see `workspace.ts`). */
-const file = () => workspaceFile("purchasing.json", sharedFile);
+/** The group's shared store, or in the public demo the visitor's own workspace copy (see `workspace.ts`). Each group has
+ * its own file (`tenant.ts`), so one group's records are never read for another. */
+const file = () => workspaceFile(orgRel("purchasing.json"), () => orgPath(sharedFile()));
 /** Recently read stores, one per file, so visitors in different workspaces do not keep re-reading each other's. */
 const caches = new Map<string, { mtime: number; data: Shape }>();
 let cache: { path: string; mtime: number; data: Shape } | null = null;
@@ -145,6 +172,8 @@ export function loadStore(): Shape {
   else cache = { path: f, mtime, data: JSON.parse(fs.readFileSync(f, "utf8")) as Shape };
   caches.set(f, { mtime: cache.mtime, data: cache.data });
   if (caches.size > 60) caches.delete(caches.keys().next().value!);
+  // The separation check: a file of another group is never served, whatever path led here.
+  if ((cache.data.orgId ?? DEFAULT_ORG) !== currentOrg()) throw new TenantError("These records belong to another hotel group.");
   if (cache.data.dataVersion !== DATA_VERSION) writeStore(empty());
   else if (cache.data.businessDate !== DEMO_TODAY) writeStore(moveToToday(cache.data));
   // A store from before Stage 4 gets its events and staffing records added once.
@@ -167,6 +196,7 @@ export function loadStore(): Shape {
 
 function writeStore(data: Shape) {
   const f = file();
+  data.orgId = currentOrg();
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const tmp = `${f}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data, null, 1), { mode: 0o600 });

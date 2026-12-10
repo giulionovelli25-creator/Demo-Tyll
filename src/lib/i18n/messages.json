@@ -894,6 +894,11 @@
 "Prezzo concordato",
 "السعر المتفق عليه"
 ],
+"Agreed price changed": [
+"Vereinbarter Preis geändert",
+"Prezzo concordato modificato",
+"تغير السعر المتفق عليه"
+],
 "Agreed prices, before VAT.": [
 "Vereinbarte Preise, ohne MwSt.",
 "Prezzi concordati, IVA esclusa.",
@@ -1293,6 +1298,11 @@
 "Übernehmen Sie jede Änderung in die Bestellung oder lassen Sie sie unverändert. Bis dahin ändert sich nichts.",
 "Applica ogni modifica all'ordine o mantienilo così. Finché non lo fai non cambia nulla.",
 "طبّق كل تغيير على الطلب أو أبقه كما هو. لا يتغير شيء حتى تفعل."
+],
+"Approval": [
+"Freigabe",
+"Approvazione",
+"موافقة"
 ],
 "Approval limits saved. Each order follows them from its next approval step.": [
 "Freigabegrenzen gespeichert. Jede Bestellung folgt ihnen ab ihrem nächsten Freigabeschritt.",
@@ -1738,6 +1748,11 @@
 "Im {0}: Der Einkauf prüft jede Bestellung; die Buchhaltung gibt Bestellungen jeder Größe frei; der F&B-Direktor gibt Bestellungen über {1} frei; der General Manager auch Bestellungen über {2}. Limits ohne MwSt. Niemand gibt eine eigene Bestellung frei.",
 "Al {0}: l'ufficio acquisti verifica ogni ordine; la contabilità approva ordini di ogni importo; il direttore F&B approva gli ordini sopra {1}; il direttore generale anche quelli sopra {2}. Limiti IVA esclusa. Nessuno approva un proprio ordine.",
 "في {0}: تراجع المشتريات كل طلب؛ وتوافق المحاسبة على الطلبات بأي حجم؛ ويوافق مدير الأغذية والمشروبات على الطلبات فوق {1}؛ ويوافق المدير العام أيضًا على الطلبات فوق {2}. الحدود قبل الضريبة. لا يوافق أحد على طلبه."
+],
+"Audit log": [
+"Prüfprotokoll",
+"Registro di controllo",
+"سجل التدقيق"
 ],
 "Audit trail": [
 "Prüfprotokoll",
@@ -3524,6 +3539,11 @@
 "Verificato con il tavolo: tutto ciò che è sul conto è stato servito.",
 "تم التحقق مع الطاولة: قُدّم كل ما في الفاتورة."
 ],
+"Checking": [
+"Wird geprüft",
+"Verifica in corso",
+"جارٍ التحقق"
+],
 "Checking the counts.": [
 "Zählungen werden geprüft.",
 "Controllo dei conteggi.",
@@ -3838,6 +3858,16 @@
 "Cocktails",
 "Cocktail",
 "الكوكتيلات"
+],
+"Code": [
+"Code",
+"Codice",
+"الرمز"
+],
+"Code from your authenticator app": [
+"Code aus Ihrer Authenticator-App",
+"Codice dalla tua app di autenticazione",
+"الرمز من تطبيق المصادقة"
 ],
 "Coffee": [
 "Kaffee",
@@ -4329,6 +4359,16 @@
 "Costo, stima",
 "التكلفة، تقديرية"
 ],
+"Could not reach Tyll. Try again.": [
+"Tyll ist nicht erreichbar. Bitte erneut versuchen.",
+"Impossibile raggiungere Tyll. Riprova.",
+"تعذر الوصول إلى Tyll. حاول مرة أخرى."
+],
+"Could not save.": [
+"Speichern nicht möglich.",
+"Impossibile salvare.",
+"تعذر الحفظ."
+],
 "Count a few items between full counts": [
 "Einige Artikel zwischen vollen Inventuren zählen",
 "Conta alcuni articoli tra un inventario completo e l'altro",
@@ -4663,6 +4703,11 @@
 "Dunkler Modus",
 "Modalità scura",
 "الوضع الداكن"
+],
+"Data region": [
+"Datenregion",
+"Regione dei dati",
+"منطقة البيانات"
 ],
 "Data sources": [
 "Datenquellen",
@@ -5038,6 +5083,11 @@
 "Desserts, {0}. Kommt zu Neue Gerichte, mit Standardkosten bis der Küchenchef das Rezept bestätigt.",
 "Dessert, {0}. Va in Nuovi piatti, a costo standard finché lo chef non conferma la ricetta.",
 "حلويات، {0}. يُضاف إلى الأطباق الجديدة بتكلفة قياسية حتى يؤكد الطاهي وصفته."
+],
+"Detail": [
+"Detail",
+"Dettaglio",
+"التفاصيل"
 ],
 "Details": [
 "Details",
@@ -5604,6 +5654,16 @@
 "Il cassetto di ogni punto vendita a fine turno contro i conti pagati in contanti. I pagamenti con carta li riconcilia il fornitore dei pagamenti.",
 "درج كل منفذ في نهاية الوردية مقابل الفواتير المدفوعة نقداً. مدفوعات البطاقات يطابقها مزود الدفع."
 ],
+"Each person can turn it on in Settings.": [
+"Jede Person kann sie in den Einstellungen einschalten.",
+"Ogni persona può attivarlo nelle Impostazioni.",
+"يمكن لكل شخص تشغيله من الإعدادات."
+],
+"Each person sets it up at their next sign-in.": [
+"Jede Person richtet sie bei der nächsten Anmeldung ein.",
+"Ogni persona lo configura al prossimo accesso.",
+"يقوم كل شخص بإعداده عند تسجيل دخوله التالي."
+],
 "Each puts one story back to its start. Nothing else changes.": [
 "Jede setzt eine Geschichte auf den Anfang zurück. Sonst ändert sich nichts.",
 "Ognuna riporta una storia all'inizio. Nient'altro cambia.",
@@ -5789,6 +5849,16 @@
 "Bottiglie vuote di vino e distillati",
 "زجاجات النبيذ والمشروبات الروحية الفارغة"
 ],
+"Encryption at rest": [
+"Verschlüsselung im Ruhezustand",
+"Crittografia a riposo",
+"التشفير أثناء التخزين"
+],
+"Encryption in transit": [
+"Verschlüsselung bei der Übertragung",
+"Crittografia in transito",
+"التشفير أثناء النقل"
+],
 "End of shift checks, voids and comps, bar counts": [
 "Schichtabschluss, Stornos und Einladungen, Barzählungen",
 "Controlli di fine turno, storni e omaggi, conteggi del bar",
@@ -5848,6 +5918,11 @@
 "Geben Sie Ihren monatlichen Einkauf ein, um die Schätzung zu sehen.",
 "Inserisci i tuoi acquisti mensili per vedere la stima.",
 "أدخل مشترياتك الشهرية لترى التقدير."
+],
+"Enter your sign-in code": [
+"Anmeldecode eingeben",
+"Inserisci il codice di accesso",
+"أدخل رمز تسجيل الدخول"
 ],
 "Entered": [
 "Eingegeben",
@@ -9784,6 +9859,11 @@
 "Caricamento dei dati di scorte",
 "جارٍ تحميل سجلات المخزون"
 ],
+"Loading.": [
+"Wird geladen.",
+"Caricamento.",
+"جارٍ التحميل."
+],
 "Lobby bar": [
 "Lobbybar",
 "Lobby bar",
@@ -11864,10 +11944,20 @@
 "Non ordinato:",
 "غير مطلوب:"
 ],
+"Not provided by this demo": [
+"In dieser Demo nicht vorhanden",
+"Non fornita da questa demo",
+"لا يوفرها هذا العرض"
+],
 "Not recorded": [
 "Nicht erfasst",
 "Non registrato",
 "غير مسجّل"
+],
+"Not required": [
+"Nicht verlangt",
+"Non richiesto",
+"غير مطلوب"
 ],
 "Not sent": [
 "Nicht gesendet",
@@ -11877,6 +11967,11 @@
 "Not set": [
 "Nicht festgelegt",
 "Non impostato",
+"غير محدد"
+],
+"Not stated": [
+"Nicht angegeben",
+"Non indicato",
 "غير محدد"
 ],
 "Not yet": [
@@ -12038,6 +12133,11 @@
 "Nichts geht an einen Lieferanten, bevor die Bestellung freigegeben ist, und in dieser Demo wird nichts an einen echten Lieferanten gesendet.",
 "Nulla arriva a un fornitore prima che l'ordine sia approvato, e in questa demo nulla viene inviato a un fornitore reale.",
 "لا يصل شيء إلى المورد قبل الموافقة على الطلب، وفي هذا العرض لا يُرسل شيء إلى مورد حقيقي."
+],
+"Nothing recorded yet.": [
+"Noch nichts erfasst.",
+"Ancora nulla di registrato.",
+"لم يُسجل شيء بعد."
 ],
 "Nothing recovered yet": [
 "Noch nichts zurückgeholt",
@@ -12234,6 +12334,16 @@
 "Di questi, ospiti il cui tavolo ha avuto un conto.",
 "ومنهم، الضيوف الذين كانت لطاولتهم فاتورة."
 ],
+"Off": [
+"Aus",
+"Disattivo",
+"متوقف"
+],
+"Off on this link": [
+"Aus bei diesem Link",
+"Disattiva su questo link",
+"متوقف على هذا الرابط"
+],
 "Offline entries stay on this device, out of stock and reports, until the connection returns. They are then saved on the Tyll server once, so every device and manager sees the same entry. Two devices correcting the same entry are both recorded; the latest correction applies.": [
 "Offline-Einträge bleiben auf diesem Gerät, außerhalb von Bestand und Berichten, bis die Verbindung zurück ist. Dann werden sie einmal auf dem Tyll-Server gespeichert, sodass alle denselben Eintrag sehen. Korrigieren zwei Geräte denselben Eintrag, werden beide erfasst; es gilt die letzte Korrektur.",
 "Le voci offline restano su questo dispositivo, fuori da scorte e report, fino al ritorno della connessione. Vengono poi salvate una volta sul server Tyll, così tutti vedono la stessa voce. Se due dispositivi correggono la stessa voce vengono registrate entrambe; vale l'ultima.",
@@ -12339,6 +12449,11 @@
 "In arrivo da te",
 "في الطريق إليك"
 ],
+"On this phone? Open it in your authenticator app": [
+"Auf diesem Handy? In der Authenticator-App öffnen",
+"Sei su questo telefono? Aprila nell'app di autenticazione",
+"على هذا الهاتف؟ افتحه في تطبيق المصادقة"
+],
 "On time": [
 "Pünktlich",
 "In orario",
@@ -12393,6 +12508,11 @@
 "Auf dem Weg zu einem Verlust von",
 "In rotta per perdere",
 "في الطريق لخسارة"
+],
+"On, HTTPS": [
+"An, HTTPS",
+"Attiva, HTTPS",
+"مُفعّل، HTTPS"
 ],
 "On: once an order has every approval it needs, it goes to the supplier on its own, by the supplier's channel (email or WhatsApp with the PDF, or the supplier's ordering system). Suppliers who take orders by phone wait for purchasing to call. Simulated in this demo: no supplier is contacted.": [
 "Ein: Sobald eine Bestellung alle Freigaben hat, geht sie von selbst über den Kanal des Lieferanten hinaus (E-Mail oder WhatsApp mit dem PDF oder das Bestellsystem des Lieferanten). Lieferanten, die telefonisch bestellen lassen, warten auf den Anruf des Einkaufs. In dieser Demo simuliert: Kein Lieferant wird kontaktiert.",
@@ -12733,6 +12853,11 @@
 "Öffnen Sie einen Fall, um ihn von der Kasse bis zum Ergebnis zu verfolgen.",
 "Apra un caso per seguirlo dalla cassa all'esito.",
 "افتح حالة لتتابعها من الصندوق حتى النتيجة."
+],
+"Open an authenticator app on your phone, such as Microsoft Authenticator, Google Authenticator or 1Password, and add an account with this key.": [
+"Öffnen Sie eine Authenticator-App auf Ihrem Handy, etwa Microsoft Authenticator, Google Authenticator oder 1Password, und fügen Sie ein Konto mit diesem Schlüssel hinzu.",
+"Apri un'app di autenticazione sul telefono, come Microsoft Authenticator, Google Authenticator o 1Password, e aggiungi un account con questa chiave.",
+"افتح تطبيق مصادقة على هاتفك، مثل Microsoft Authenticator أو Google Authenticator أو 1Password، وأضف حسابًا بهذا المفتاح."
 ],
 "Open an order to see its full record.": [
 "Öffnen Sie eine Bestellung, um ihren vollständigen Verlauf zu sehen.",
@@ -13749,6 +13874,11 @@
 "Peixaria Atlântico ha risposto su WhatsApp: solo {0} di salmone, a {1} al chilo. Tyll ha letto due modifiche proposte. Applicale all'ordine o mantienilo così.",
 "ردّت Peixaria Atlântico عبر واتساب: {0} فقط من السلمون بسعر {1} للكيلو. قرأ Tyll تغييرين مقترحين من الرد. طبّق كلًا منهما على الطلب أو أبقِ الطلب كما هو."
 ],
+"People and two-step sign-in": [
+"Personen und zweistufige Anmeldung",
+"Persone e accesso in due passaggi",
+"الأشخاص وتسجيل الدخول بخطوتين"
+],
 "Per plate (L)": [
 "Pro Teller (L)",
 "A piatto (L)",
@@ -13773,6 +13903,11 @@
 "Zeitraum",
 "Periodo",
 "الفترة"
+],
+"Person": [
+"Person",
+"Persona",
+"الشخص"
 ],
 "Photo attached": [
 "Foto angehängt",
@@ -14659,6 +14794,11 @@
 "Letto da:",
 "مقروء من:"
 ],
+"Read only. Roles are fixed in this demo, so there are no role changes to record.": [
+"Nur lesen. Die Rollen sind in dieser Demo fest, daher gibt es keine Rollenänderungen zu erfassen.",
+"Sola lettura. In questa demo i ruoli sono fissi, quindi non ci sono cambi di ruolo da registrare.",
+"للقراءة فقط. الأدوار ثابتة في هذا العرض، لذا لا توجد تغييرات أدوار لتسجيلها."
+],
 "Reason": [
 "Grund",
 "Motivo",
@@ -15024,6 +15164,11 @@
 "Registri ed esportazioni che non hanno una pagina propria.",
 "سجلات وتصديرات ليست لها صفحة خاصة."
 ],
+"Records are files readable only by the server. Encrypted only if the host encrypts its disk.": [
+"Die Daten sind Dateien, die nur der Server lesen kann. Verschlüsselt nur, wenn der Hoster seine Festplatte verschlüsselt.",
+"I dati sono file leggibili solo dal server. Cifrati solo se l'hosting cifra il proprio disco.",
+"السجلات ملفات لا يقرؤها إلا الخادم. تكون مشفرة فقط إذا شفّر المستضيف قرصه."
+],
 "Recount recorded": [
 "Nachzählung erfasst",
 "Riconteggio registrato",
@@ -15359,6 +15504,26 @@
 "Richieste in attesa di revisione finanziaria.",
 "طلبات بانتظار المراجعة المالية."
 ],
+"Require two-step sign-in": [
+"Zweistufige Anmeldung verlangen",
+"Richiedi l'accesso in due passaggi",
+"طلب تسجيل الدخول بخطوتين"
+],
+"Require two-step sign-in for everyone in {0}": [
+"Zweistufige Anmeldung für alle in {0} verlangen",
+"Richiedi l'accesso in due passaggi per tutti in {0}",
+"طلب تسجيل الدخول بخطوتين من الجميع في {0}"
+],
+"Required by your hotel group": [
+"Von Ihrer Hotelgruppe verlangt",
+"Richiesto dal tuo gruppo alberghiero",
+"مطلوب من مجموعتك الفندقية"
+],
+"Required for everyone": [
+"Für alle verlangt",
+"Richiesto per tutti",
+"مطلوب للجميع"
+],
 "Requisition": [
 "Anforderung",
 "Richiesta",
@@ -15398,6 +15563,11 @@
 "Reservierungen, Laufkundschaft, Auslastung und Events",
 "Prenotazioni, ospiti senza prenotazione, occupazione ed eventi",
 "الحجوزات والضيوف دون حجز والإشغال والفعاليات"
+],
+"Reset after a lost phone": [
+"Nach verlorenem Handy zurücksetzen",
+"Reimposta dopo la perdita del telefono",
+"إعادة الضبط بعد فقدان الهاتف"
 ],
 "Reset clears the changes kept in this browser. Only the owner or general manager can reset the shared demo records. To reset one story only, use Reset in the guided demo.": [
 "Zurücksetzen löscht die Änderungen in diesem Browser. Nur Eigentümer oder General Manager können die gemeinsamen Demodaten zurücksetzen. Für eine einzelne Geschichte nutzen Sie Zurücksetzen im geführten Rundgang.",
@@ -16033,6 +16203,11 @@
 "Zimmer und Gästeerlebnis, Tyll Demo",
 "Camere ed esperienza ospiti, demo Tyll",
 "الغرف وتجربة الضيوف، عرض Tyll"
+],
+"Rooms and guest services are not set up for your hotel in this demo.": [
+"Zimmer und Gästeservice sind in dieser Demo für Ihr Hotel nicht eingerichtet.",
+"Camere e servizi agli ospiti non sono configurati per il tuo hotel in questa demo.",
+"الغرف وخدمات الضيوف غير مهيأة لفندقك في هذا العرض."
 ],
 "Rooms and their numbers": [
 "Zimmer und ihre Nummern",
@@ -16779,6 +16954,16 @@
 "Tavolo accomodato senza conto, una stima alla spesa per ospite",
 "طاولة جلس عليها ضيوف دون فاتورة، تقدير بمتوسط إنفاق الضيف"
 ],
+"Security": [
+"Sicherheit",
+"Sicurezza",
+"الأمان"
+],
+"Security could not be loaded.": [
+"Sicherheit konnte nicht geladen werden.",
+"Impossibile caricare la sicurezza.",
+"تعذر تحميل الأمان."
+],
 "See Drinks control.": [
 "Siehe Getränkekontrolle.",
 "Vedi Controllo bevande.",
@@ -17264,6 +17449,16 @@
 "Impostalo una volta, nell'ordine in cui cammini. Tutti qui lo useranno.",
 "حدده مرة واحدة بترتيب سيرك، وسيستخدمه كل من يجرد هنا."
 ],
+"Set up": [
+"Einrichten",
+"Configura",
+"إعداد"
+],
+"Set up two-step sign-in": [
+"Zweistufige Anmeldung einrichten",
+"Configura l'accesso in due passaggi",
+"إعداد تسجيل الدخول بخطوتين"
+],
 "Settings": [
 "Einstellungen",
 "Impostazioni",
@@ -17659,10 +17854,30 @@
 "Piattini",
 "أطباق جانبية"
 ],
+"Sign in": [
+"Anmelden",
+"Accedi",
+"تسجيل الدخول"
+],
 "Sign out": [
 "Abmelden",
 "Esci",
 "تسجيل الخروج"
+],
+"Sign-in": [
+"Anmeldung",
+"Accesso",
+"تسجيل الدخول"
+],
+"Sign-in, where {0}'s records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown.": [
+"Anmeldung, wo die Daten von {0} liegen und wie sie geschützt sind, und wer was getan hat. Es werden nur Personen und Daten Ihrer eigenen Hotelgruppe gezeigt.",
+"Accesso, dove sono conservati i dati di {0} e come sono protetti, e chi ha fatto cosa. Sono mostrati solo persone e dati del tuo gruppo alberghiero.",
+"تسجيل الدخول، ومكان حفظ سجلات {0} وكيفية حمايتها، ومن فعل ماذا. تظهر فقط أشخاص وسجلات مجموعتك الفندقية."
+],
+"Sign-ins": [
+"Anmeldungen",
+"Accessi",
+"عمليات الدخول"
 ],
 "Signature mojito": [
 "Signature Mojito",
@@ -17768,6 +17983,11 @@
 "Seit gestern. Siehe Bestand, Lieferanten.",
 "Da ieri. Vedi Scorte, Fornitori.",
 "منذ أمس. راجع المخزون، الموردون."
+],
+"Since {0}": [
+"Seit {0}",
+"Dal {0}",
+"منذ {0}"
 ],
 "Since {0}, by kind of loss. {1} lost and {2} saved a year at this rate, estimates. Simulated data.": [
 "Seit {0}, nach Verlustart. {1} verloren und {2} gespart pro Jahr bei diesem Tempo, Schätzungen. Simulierte Daten.",
@@ -18959,6 +19179,11 @@
 "Il costo del venduto effettivo, scorte iniziali più acquisti meno scorte finali, viene dagli inventari completi approvati a ogni fine mese.",
 "تأتي تكلفة المبيعات الفعلية، مخزون أول المدة زائد المشتريات ناقص مخزون آخر المدة، من الجرود الكاملة المعتمدة في نهاية كل شهر."
 ],
+"The adapter samples are not set up for your hotel in this demo.": [
+"Die Adapter-Beispiele sind in dieser Demo für Ihr Hotel nicht eingerichtet.",
+"Gli esempi degli adattatori non sono configurati per il tuo hotel in questa demo.",
+"نماذج المحولات غير مهيأة لفندقك في هذا العرض."
+],
 "The amount is what colleagues on the same shift sold in drinks per guest, at the average drink price: an estimate. A table with no drink is most often a guest who did not want one. If drinks were served at these tables, ask the bar whether they were rung.": [
 "Der Betrag ist, was die Kollegen in derselben Schicht an Getränken pro Gast verkauften, zum durchschnittlichen Getränkepreis: eine Schätzung. Ein Tisch ohne Getränk ist meist ein Gast, der keines wollte. Wurden an diesen Tischen Getränke serviert, fragen Sie die Bar, ob sie gebucht wurden.",
 "L'importo è quanto i colleghi dello stesso turno hanno venduto in bevande per ospite, al prezzo medio delle bevande: una stima. Un tavolo senza bevande è quasi sempre un ospite che non ne voleva. Se a questi tavoli sono state servite bevande, chiedi al bar se sono state battute.",
@@ -19339,6 +19564,11 @@
 "L'hotel chiede al suo partner Oracle un account sandbox o API per la sua sede Simphony.",
 "يطلب الفندق من شريك Oracle حساب بيئة اختبار أو حساب API لموقعه في Simphony."
 ],
+"The hotel guests check is not set up for your hotel in this demo.": [
+"Der Abgleich der Hotelgäste ist in dieser Demo für Ihr Hotel nicht eingerichtet.",
+"Il controllo degli ospiti non è configurato per il tuo hotel in questa demo.",
+"فحص نزلاء الفندق غير مهيأ لفندقك في هذا العرض."
+],
 "The hotel today": [
 "Das Hotel heute",
 "L'hotel oggi",
@@ -19548,6 +19778,11 @@
 "Die gedruckte Karte: nur was sich geändert hat, zum Übernehmen.",
 "Il menù stampato: solo ciò che è cambiato, da applicare.",
 "القائمة المطبوعة: ما تغير فقط، للتطبيق."
+],
+"The public demo opens without passwords, so two-step sign-in applies in the sign-in version of the demo.": [
+"Die öffentliche Demo öffnet ohne Passwort, daher gilt die zweistufige Anmeldung in der Demo-Version mit Anmeldung.",
+"La demo pubblica si apre senza password, quindi l'accesso in due passaggi vale nella versione della demo con accesso.",
+"يُفتح العرض العام بدون كلمات مرور، لذا ينطبق تسجيل الدخول بخطوتين على نسخة العرض التي تتطلب تسجيل الدخول."
 ],
 "The quantities are the prediction’s, with the reasoning on Ordering.": [
 "Die Mengen stammen aus der Vorhersage, mit der Begründung unter Bestellen.",
@@ -20009,6 +20244,11 @@
 "Questa demo non legge le foto. Tyll ha abbinato la tua foto al buono di esempio e mostra cosa legge da quello. La tua foto non viene conservata.",
 "لا يقرأ هذا العرض الصور. طابق Tyll صورتك مع الورقة النموذجية ويعرض ما يقرؤه منها. لا تُحفظ صورتك."
 ],
+"This demo server has not been given a region": [
+"Diesem Demo-Server wurde keine Region zugewiesen",
+"A questo server demo non è stata assegnata una regione",
+"لم تُحدد منطقة لخادم العرض هذا"
+],
 "This is a demonstration. These are the main pieces of work between it and a production system.": [
 "Dies ist eine Demonstration. Das sind die wichtigsten Schritte bis zum Produktivsystem.",
 "Questa è una dimostrazione. Ecco i lavori principali per arrivare a un sistema di produzione.",
@@ -20033,6 +20273,11 @@
 "Diese Position:",
 "Questa riga:",
 "هذا البند:"
+],
+"This local link uses plain HTTP. A hosted install runs behind HTTPS only.": [
+"Dieser lokale Link nutzt einfaches HTTP. Eine gehostete Installation läuft nur über HTTPS.",
+"Questo link locale usa HTTP semplice. Un'installazione ospitata funziona solo con HTTPS.",
+"يستخدم هذا الرابط المحلي HTTP العادي. يعمل التثبيت المستضاف عبر HTTPS فقط."
 ],
 "This looks like a delivery note": [
 "Das sieht wie ein Lieferschein aus",
@@ -20093,6 +20338,11 @@
 "Der entfernte Artikel dieser Bestellung fällt in einen Bestandszeitraum bei {0}, in dem der Verbrauch höher ist, als die Verkäufe erklären:",
 "L'articolo tolto da questo ordine rientra in un periodo di magazzino a {0} in cui il consumo è superiore a quanto spiegano le vendite:",
 "يقع الصنف المُزال من هذا الطلب ضمن فترة مخزون في {0} يزيد فيها الاستخدام عما تفسره المبيعات:"
+],
+"This page reached the server encrypted": [
+"Diese Seite hat den Server verschlüsselt erreicht",
+"Questa pagina ha raggiunto il server cifrata",
+"وصلت هذه الصفحة إلى الخادم مشفرة"
 ],
 "This part of stock covers the month.": [
 "Dieser Bestandsbereich reicht für den Monat.",
@@ -20183,6 +20433,11 @@
 "Kasse: {0} verkauft; die Flaschen sollten {1} ergeben.",
 "Cassa: {0} venduti; le bottiglie dovrebbero dare {1}.",
 "نقطة البيع: بيع {0}؛ ويجب أن تعطي الزجاجات {1}."
+],
+"Time": [
+"Zeit",
+"Ora",
+"الوقت"
 ],
 "Times are when the change reached the demo server.": [
 "Die Zeiten zeigen, wann die Änderung den Demo-Server erreicht hat.",
@@ -20649,6 +20904,16 @@
 "Disattiva email",
 "أوقف البريد"
 ],
+"Turn off": [
+"Ausschalten",
+"Disattiva",
+"إيقاف"
+],
+"Turn on": [
+"Einschalten",
+"Attiva",
+"تشغيل"
+],
 "Two days": [
 "Zwei Tage",
 "Due giorni",
@@ -20658,6 +20923,21 @@
 "Es wurden zwei bestellt und nacheinander eingegeben.",
 "Ne sono stati ordinati due e inseriti uno dopo l'altro.",
 "طُلب اثنان وأُدخلا واحدًا تلو الآخر."
+],
+"Two-step sign-in": [
+"Zweistufige Anmeldung",
+"Accesso in due passaggi",
+"تسجيل الدخول بخطوتين"
+],
+"Two-step sign-in is required for everyone. The owner or general manager can change this.": [
+"Die zweistufige Anmeldung ist für alle verlangt. Der Eigentümer oder Generaldirektor kann das ändern.",
+"L'accesso in due passaggi è richiesto per tutti. Il proprietario o il direttore generale può cambiarlo.",
+"تسجيل الدخول بخطوتين مطلوب من الجميع. يمكن للمالك أو المدير العام تغيير ذلك."
+],
+"Two-step sign-in is up to each person. The owner or general manager can require it.": [
+"Die zweistufige Anmeldung entscheidet jede Person selbst. Der Eigentümer oder Generaldirektor kann sie verlangen.",
+"L'accesso in due passaggi è a scelta di ciascuno. Il proprietario o il direttore generale può richiederlo.",
+"تسجيل الدخول بخطوتين اختياري لكل شخص. يمكن للمالك أو المدير العام فرضه."
 ],
 "Tyll": [
 "Tyll",
@@ -20758,6 +21038,11 @@
 "Tyll schließt nicht auf den Grund. Die Prüfung zeigt die Belege und was zu kontrollieren ist.",
 "Tyll non ne deduce il motivo. La verifica mostra le prove e cosa controllare.",
 "لا يستنتج Tyll السبب. ويعرض التحقيق الأدلة وما يجب التحقق منه."
+],
+"Tyll does not encrypt its files itself. They are encrypted at rest only if the host encrypts its disk.": [
+"Tyll verschlüsselt seine Dateien nicht selbst. Sie sind im Ruhezustand nur verschlüsselt, wenn der Hoster seine Festplatte verschlüsselt.",
+"Tyll non cifra i propri file. Sono cifrati a riposo solo se l'hosting cifra il proprio disco.",
+"لا يشفر Tyll ملفاته بنفسه. تكون مشفرة أثناء التخزين فقط إذا شفّر المستضيف قرصه."
 ],
 "Tyll expects": [
 "Tyll erwartet",
@@ -20918,6 +21203,11 @@
 "Art",
 "Tipo",
 "النوع"
+],
+"Type the 6-digit code the app shows.": [
+"Geben Sie den 6-stelligen Code aus der App ein.",
+"Inserisci il codice di 6 cifre mostrato dall'app.",
+"اكتب الرمز المكون من 6 أرقام الذي يعرضه التطبيق."
 ],
 "Type the quantity": [
 "Menge eingeben",
@@ -22334,6 +22624,11 @@
 "Da dove vengono i numeri.",
 "من أين تأتي الأرقام."
 ],
+"Where the host keeps the records": [
+"Wo der Hoster die Daten speichert",
+"Dove l'hosting conserva i dati",
+"مكان حفظ المستضيف للسجلات"
+],
 "Where the money went, by department and category.": [
 "Wohin das Geld ging, nach Abteilung und Kategorie.",
 "Dove sono andati i soldi, per reparto e categoria.",
@@ -22833,6 +23128,11 @@
 "Ihre Zahlen erscheinen hier, sobald Sie oben ein Outlet wählen.",
 "I tuoi dati appaiono qui dopo aver scelto un punto vendita in alto.",
 "تظهر أرقامك هنا بعد اختيار منفذ من الشريط العلوي."
+],
+"Your hotel group asks everyone to sign in with a code from their phone as well as their password.": [
+"Ihre Hotelgruppe verlangt von allen, sich mit Passwort und einem Code vom Handy anzumelden.",
+"Il tuo gruppo alberghiero chiede a tutti di accedere con la password e un codice dal telefono.",
+"تطلب مجموعتك الفندقية من الجميع تسجيل الدخول بكلمة المرور ورمز من الهاتف."
 ],
 "Your hotel, a year. Estimate.": [
 "Ihr Hotel, pro Jahr. Schätzung.",
@@ -24158,6 +24458,16 @@
 "{0} bei {1} fällt gegenüber dem Dienstplan auf. Diagramm und Tabelle im Inneren.",
 "{0} a {1} spicca rispetto ai turni. Grafico e tabella all'interno.",
 "{0} في {1} يبرز مقارنة بجدول الورديات. الرسم والجدول في الداخل."
+],
+"{0} attempt left.": [
+"Noch {0} Versuch.",
+"{0} tentativo rimasto.",
+"تبقى {0} محاولة."
+],
+"{0} attempts left.": [
+"Noch {0} Versuche.",
+"{0} tentativi rimasti.",
+"تبقى {0} محاولات."
 ],
 "{0} available": [
 "{0} verfügbar",
@@ -26279,6 +26589,16 @@
 "{0} di {1} ordini",
 "{0} من {1} طلب"
 ],
+"{0} of {1} people use it": [
+"{0} von {1} Personen nutzen sie",
+"{0} persone su {1} lo usano",
+"يستخدمه {0} من أصل {1} شخصًا"
+],
+"{0} of {1} people use it.": [
+"{0} von {1} Personen nutzen sie.",
+"{0} persone su {1} lo usano.",
+"يستخدمه {0} من أصل {1} شخصًا."
+],
 "{0} of {1} price set at the till": [
 "{0} von {1} an der Kasse gesetzten Preis",
 "{0} su {1} prezzo inserito in cassa",
@@ -27744,6 +28064,11 @@
 "Il nuovo menù invernale di {0} in attesa di essere applicato",
 "قائمة الشتاء الجديدة لـ {0} بانتظار التطبيق"
 ],
+"{0}'s records are kept in their own files, apart from every other hotel group, and each file is checked on every read. Passwords, PINs and session keys are stored only as salted hashes.": [
+"Die Daten von {0} liegen in eigenen Dateien, getrennt von jeder anderen Hotelgruppe, und jede Datei wird bei jedem Lesen geprüft. Passwörter, PINs und Sitzungsschlüssel werden nur als gesalzene Hashes gespeichert.",
+"I dati di {0} sono conservati in file propri, separati da ogni altro gruppo alberghiero, e ogni file viene controllato a ogni lettura. Password, PIN e chiavi di sessione sono salvati solo come hash con salt.",
+"تُحفظ سجلات {0} في ملفاتها الخاصة، بمعزل عن كل مجموعة فندقية أخرى، ويُفحص كل ملف عند كل قراءة. تُخزن كلمات المرور وأرقام PIN ومفاتيح الجلسات كقيم تجزئة مملحة فقط."
+],
 "{0}'s slip waiting to be photographed and issued": [
 "Zettel von {0} wartet auf Foto und Ausgabe",
 "Il buono di {0} in attesa di foto e consegna",
@@ -28458,6 +28783,11 @@
 "{0}. Etwa {1} pro Monat bei aktuellem Absatz. Entscheiden Sie, was zu tun ist.",
 "{0}. Circa {1} al mese con le vendite attuali. Scegli cosa fare.",
 "{0}. نحو {1} شهريًا بالمبيعات الحالية. اختر ما تفعله."
+],
+"{0}. As stated by the host.": [
+"{0}. Laut Angabe des Hosters.",
+"{0}. Come dichiarato dall'hosting.",
+"{0}. حسب ما يذكره المستضيف."
 ],
 "{0}. Each hotel sets its own.": [
 "{0}. Jedes Hotel legt seine eigene fest.",

@@ -42,6 +42,7 @@ import { TakeTourButton, TourOffer, Walkthrough } from "./walkthrough";
 import { SharedStockSync } from "@/lib/shared-stock";
 import { RecordsSync } from "@/lib/records-sync";
 import { PinScreen } from "./pin";
+import { MfaScreen } from "./mfa";
 import { Tour } from "./tour";
 import { PILOT_URL } from "@/lib/pilot";
 
@@ -246,6 +247,7 @@ const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => fals
 
 interface SessionInfo {
   userId: string;
+  mfa?: "code" | "enrol" | null;
   pinRequired: boolean;
   pinUnlocked: boolean;
   pinExpiresAt: number | null;
@@ -282,6 +284,11 @@ function Authed({ children }: { children: ReactNode }) {
       return;
     }
     signIn(info.userId);
+    // Two-step sign-in comes straight after the password, before the PIN and before any data.
+    if (info.mfa) {
+      useSession.getState().set({ status: "mfa", userId: info.userId, mfa: info.mfa, pinExpiresAt: null });
+      return;
+    }
     if (info.pinRequired && !info.pinUnlocked) {
       lockLocally();
       useSession.getState().set({ userId: info.userId, demoPin: info.demoPin });
@@ -331,6 +338,7 @@ function Authed({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [session.pinExpiresAt, refresh]);
 
+  if (session.status === "mfa" && session.userId) return <MfaScreen userId={session.userId} mode={session.mfa === "enrol" ? "enrol" : "code"} onDone={refresh} />;
   if (session.status === "locked" && session.userId) return <PinScreen userId={session.userId} demoPin={session.demoPin} onUnlocked={refresh} />;
   if (session.status !== "ready" || !user) return <BrandLoader />;
   return <><SharedStockSync user={user} /><RecordsSync user={user} /><Signed user={user}>{children}</Signed></>;

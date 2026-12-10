@@ -11,6 +11,8 @@
 //    the salmon label gives the use-by date for Expiring soon.
 //  - empties: Bar Azulejo's crate from the late shift before last Friday was photographed and confirmed; last Friday's
 //    late shift crate waits (the over pouring worked example: house red poured and not billed), one bottle half hidden.
+import { currentOrg } from "./tenant";
+import { DEFAULT_ORG } from "../domain/orgs";
 import type { Requisition } from "../domain/requisitions";
 import type { Role } from "../types";
 import { DEMO_TODAY, addDays, rel } from "../util";
@@ -94,6 +96,8 @@ const PLANT: Record<PhotoStory, (x: Shape) => void> = { requisition: plantRequis
 
 /** Plants every photo story once per business day, unless it is there already (it then moves forward with the dates). */
 export async function ensurePhotoStories() {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (currentOrg() !== DEFAULT_ORG) return;
   const s = loadStore();
   // "Reset this story" on the WhatsApp story plants yesterday's note again without its photos: put them back.
   const hero = (s.deliveryNotes ?? []).find((n) => n.id === "DN-LIS-0901");

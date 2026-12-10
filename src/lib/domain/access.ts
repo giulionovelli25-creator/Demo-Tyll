@@ -2,6 +2,7 @@
 // so hiding a button is never the only thing standing between a user and data.
 import { OUTLETS, PROPERTIES, outletById } from "../data/catalog";
 import type { Currency, Role, Scope, User } from "../types";
+import { orgOfUser, propertiesOfOrg } from "./orgs";
 
 export type ModuleId = "overview" | "money" | "stock" | "forecast" | "events" | "flow" | "rooms" | "investigations" | "reports" | "settings" | "tasks" | "finance" | "staff" | "alerts" | "more" | "waste" | "drinks";
 
@@ -96,7 +97,9 @@ export type Permission =
   /** Issue stock from the main store against a requisition, in full or in part. Stock moves only then. */
   | "stock.issue"
   /** Update the menu from a photo of the printed menu: prices, new dishes and dishes taken off. */
-  | "menu.update";
+  | "menu.update"
+  /** Settings > Security: require two-step sign-in for the whole hotel group, and reset someone's after a lost phone. */
+  | "security.manage";
 
 const MODULES: Record<Role, ModuleId[]> = {
   owner: ["overview", "money", "drinks", "stock", "waste", "forecast", "alerts", "events", "flow", "rooms", "investigations", "reports", "finance", "more", "settings"],
@@ -121,8 +124,8 @@ const MODULES: Record<Role, ModuleId[]> = {
 };
 
 const PERMISSIONS: Record<Role, Permission[]> = {
-  owner: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "finance.view", "sales.view", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update"],
-  gm: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update"],
+  owner: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "finance.view", "sales.view", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage"],
+  gm: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "rooms.manage", "reports.export", "settings.reset", "settings.audit", "purchase.create", "purchase.approveFnb", "purchase.approveManager", "prep.plan", "events.plan", "staff.request", "staff.lend", "rooms.view", "hk.manage", "fo.desk", "concierge", "bell.dispatch", "gc.respond", "finance.view", "sales.view", "sales.approve", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "stock.issue", "menu.update", "security.manage"],
   controller: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.editPrices", "reports.export", "settings.reset", "settings.audit", "purchase.approveFinance", "finance.view", "finance.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view"],
   fnb_director: ["investigation.assign", "investigation.note", "investigation.close", "investigation.reopen", "stock.logWaste", "stock.count", "stock.editPrices", "forecast.approve", "flow.updateOrder", "reports.export", "settings.reset", "purchase.create", "purchase.approveFnb", "prep.plan", "events.plan", "staff.request", "staff.lend", "gc.respond", "stock.review", "roomcharge.view", "stock.boughtUsed", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "adapters.view", "deliveries.view", "deliveries.handle", "stock.requisition", "menu.update"],
   restaurant_manager: ["investigation.assign", "investigation.note", "investigation.close", "stock.logWaste", "stock.count", "forecast.approve", "flow.updateOrder", "reports.export", "settings.reset", "purchase.create", "prep.plan", "prep.complete", "staff.request", "staff.lend", "gc.respond", "stock.review", "roomcharge.view", "waiters.view", "waiters.coach", "stock.logEmpty", "till.view", "covers.view", "guests.view", "deliveries.view", "deliveries.handle", "stock.requisition", "menu.update"],
@@ -173,8 +176,13 @@ export function moduleOfPath(path: string): ModuleId {
   return first in MODULE_PATH ? first : "overview";
 }
 
+/**
+ * The hotels a person may see: only ever hotels of their own group. "All" means all hotels of that group, and a hotel
+ * of another group named in a person's list is dropped, so a mistake in a user record cannot open another group's data.
+ */
 export function allowedProperties(user: User): string[] {
-  return user.propertyIds === "all" ? PROPERTIES.map((p) => p.id) : user.propertyIds;
+  const own = propertiesOfOrg(orgOfUser(user)).map((p) => p.id);
+  return user.propertyIds === "all" ? own : user.propertyIds.filter((id) => own.includes(id));
 }
 
 export function allowedOutlets(user: User): string[] {

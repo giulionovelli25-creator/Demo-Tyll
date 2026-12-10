@@ -2,6 +2,7 @@
 // lateness would leave a service short, who is told and when, and what people did about it. The rules are in
 // lib/domain/late-delivery.ts; the history in lib/data/delivery-history.ts. Arrivals and decisions are saved in the
 // store with the person and role. Nothing is sent to a supplier, and emails stay prepared, not sent.
+import { ownsProperty } from "./tenant";
 import { USERS, ingredientById, itemById, supplierById, userById } from "../data/catalog";
 import { WAGYU_STORY } from "../data/constants";
 import { deliveryHistory, windowFor } from "../data/delivery-history";
@@ -55,6 +56,8 @@ const STORY_WASTE_NOTE = "Fridge 2 lost temperature this afternoon. The Wagyu mi
  * (ids carry the day without dashes, so moving the dates does not pass them off as today's) and come back after a reset.
  */
 export function ensureDeliveryStory(propertyId = "lis") {
+  // Seeded demo stories and notices belong to their own group's records only (tenant.ts).
+  if (!ownsProperty(propertyId)) return;
   const d = getDataset().deliveries.find((x) => x.propertyId === propertyId && x.supplierId === WAGYU_STORY.supplierId && x.date === DEMO_TODAY && x.status === "delivered");
   const line = d?.lines.find((l) => l.ingredientId === WAGYU_STORY.ingredientId);
   const s = loadStore();
@@ -293,6 +296,7 @@ export function headline(r: RiskRow): string {
  * restaurant managers of the outlets that would be short. Runs when the demo is opened, like the expiry notice.
  */
 export function ensureLateNotices(propertyId: string, rows: readonly RiskRow[]) {
+  if (!ownsProperty(propertyId)) return;
   const due = rows.filter((r) => r.status === "alert" && r.phase);
   if (!due.length) return;
   const s = loadStore();
