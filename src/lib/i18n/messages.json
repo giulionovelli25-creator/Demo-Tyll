@@ -1049,6 +1049,11 @@
 "Tutti gli hotel",
 "جميع الفنادق"
 ],
+"All hotels, in EUR at the group's exchange rates. Simulated data.": [
+"Alle Hotels, in EUR zu den Wechselkursen der Gruppe. Simulierte Daten.",
+"Tutti gli hotel, in EUR ai tassi di cambio del gruppo. Dati simulati.",
+"جميع الفنادق، باليورو وفق أسعار الصرف المعتمدة لدى المجموعة. بيانات محاكاة."
+],
 "All hotels, in {0} at the group's exchange rates. Simulated data.": [
 "Alle Hotels, in {0} zu den Wechselkursen der Gruppe. Simulierte Daten.",
 "Tutti gli hotel, in {0} ai tassi di cambio del gruppo. Dati simulati.",
@@ -3543,6 +3548,11 @@
 "Ausschank in {0} prüfen",
 "Controlla il servizio a {0}",
 "تحقق من السكب في {0}"
+],
+"Check pouring at {0}, Friday evening shift": [
+"Ausschank prüfen im {0}, Freitag Abendschicht",
+"Controlla le mescite al {0}, turno serale di venerdì",
+"راجع الصبّ في {0}، وردية مساء الجمعة"
 ],
 "Check pouring at {0}, Friday late shift": [
 "Ausschank prüfen bei {0}, Freitag Spätschicht",
@@ -7564,20 +7574,50 @@
 "Andato a male",
 "فسد"
 ],
+"Good afternoon, Katarina": [
+"Guten Tag, Katarina",
+"Buon pomeriggio, Katarina",
+"مساء الخير يا كاتارينا"
+],
 "Good afternoon, Marco": [
 "Guten Tag, Marco",
 "Buon pomeriggio, Marco",
 "مساء الخير يا ماركو"
+],
+"Good afternoon, Salim": [
+"Guten Tag, Salim",
+"Buon pomeriggio, Salim",
+"مساء الخير يا سالم"
+],
+"Good evening, Katarina": [
+"Guten Abend, Katarina",
+"Buonasera, Katarina",
+"مساء الخير يا كاتارينا"
 ],
 "Good evening, Marco": [
 "Guten Abend, Marco",
 "Buonasera, Marco",
 "مساء الخير يا ماركو"
 ],
+"Good evening, Salim": [
+"Guten Abend, Salim",
+"Buonasera, Salim",
+"مساء الخير يا سالم"
+],
+"Good morning, Katarina": [
+"Guten Morgen, Katarina",
+"Buongiorno, Katarina",
+"صباح الخير يا كاتارينا"
+],
 "Good morning, Marco": [
 "Guten Morgen, Marco",
 "Buongiorno, Marco",
 "صباح الخير يا ماركو"
+],
+"Good morning, Salim": [
+"Guten Morgen, Salim",
+"Buongiorno, Salim",
+"صباح الخير يا سالم"
 ],
 "Goods in records each arrival with one tap on a phone. If the van is here, record it now.": [
 "Der Wareneingang erfasst jede Ankunft mit einem Tipp auf dem Telefon. Ist der Lieferwagen da, jetzt erfassen.",
@@ -8918,6 +8958,11 @@
 "Hält {0} Tage; das reicht für {1} Tage.",
 "Si conserva {0} giorni; questo copre {1} giorni di consumo.",
 "يبقى صالحًا {0} أيام؛ وهذا يكفي {1} أيام من الاستخدام."
+],
+"Keg of {0} L": [
+"Fass zu {0} L",
+"Fusto da {0} L",
+"برميل {0} لتر"
 ],
 "Kept for {0} hours after it was last used.": [
 "Wird {0} Stunden nach der letzten Nutzung aufbewahrt.",
@@ -11949,6 +11994,16 @@
 "Nessuna previsione ancora",
 "لا توقع بعد"
 ],
+"No purchasing budget is set for this hotel in the demo, so none is checked here.": [
+"Für dieses Hotel ist in der Demo kein Einkaufsbudget festgelegt, daher wird hier keines geprüft.",
+"In questa demo non è impostato un budget acquisti per questo hotel, quindi qui non se ne controlla nessuno.",
+"لا توجد ميزانية مشتريات محددة لهذا الفندق في العرض التجريبي، لذا لا يُتحقق من أي ميزانية هنا."
+],
+"No purchasing budget is set for this hotel in the demo.": [
+"Für dieses Hotel ist in der Demo kein Einkaufsbudget festgelegt.",
+"In questa demo non è impostato un budget acquisti per questo hotel.",
+"لا توجد ميزانية مشتريات محددة لهذا الفندق في العرض التجريبي."
+],
 "No reason, no approval": [
 "Kein Grund, keine Freigabe",
 "Nessun motivo, nessuna approvazione",
@@ -12199,6 +12254,11 @@
 "Non addebitato:",
 "غير محتسب:"
 ],
+"Not chosen yet: nothing is recorded.": [
+"Noch nicht gewählt: Es wird nichts aufgezeichnet.",
+"Non ancora scelto: non viene registrato nulla.",
+"لم يتم الاختيار بعد: لا يُسجَّل أي شيء."
+],
 "Not connected": [
 "Nicht verbunden",
 "Non collegato",
@@ -12308,6 +12368,11 @@
 "Nicht auf der Gästeliste der letzten Nacht",
 "Non presente nella lista ospiti della notte scorsa",
 "غير مدرجة في قائمة النزلاء ليلة أمس"
+],
+"Not on the approved supplier list for {0}. Check the supplier before approving.": [
+"Nicht auf der Liste freigegebener Lieferanten des {0}. Prüfen Sie den Lieferanten vor der Freigabe.",
+"Non è nell'elenco dei fornitori approvati di {0}. Verifica il fornitore prima di approvare.",
+"ليس ضمن قائمة الموردين المعتمدين في {0}. تحقّق من المورد قبل الاعتماد."
 ],
 "Not on the delivery note": [
 "Nicht auf dem Lieferschein",
@@ -12668,6 +12733,11 @@
 "Sie sehen die Demo jetzt als Einkauf.",
 "Ora vedi la demo come Acquisti.",
 "تعرض النسخة الآن بصفة المشتريات."
+],
+"Now viewing the demo as Regional manager.": [
+"Sie sehen die Demo jetzt als Regionalmanager.",
+"Ora vedi la demo come regional manager.",
+"أنت الآن تشاهد العرض بصفة المدير الإقليمي."
 ],
 "Now viewing the demo as Restaurant manager.": [
 "Sie sehen die Demo jetzt als Restaurantleitung.",
@@ -13243,6 +13313,11 @@
 "Bestandsverbrauch pro Tag, dann Prognose, größer öffnen, mit mehr Linien zum Vergleich",
 "Apri Scorte usate al giorno, poi previste più grande, con più linee da confrontare",
 "افتح المخزون المستخدم يوميا ثم المتوقع بحجم أكبر مع خطوط أكثر للمقارنة"
+],
+"Open To query per delivery day larger, with more lines to compare": [
+"Zu klären pro Liefertag größer öffnen, mit mehr Linien zum Vergleich",
+"Apri Da verificare per giorno di consegna in grande, con più linee da confrontare",
+"افتح المبالغ المطلوب الاستفسار عنها لكل يوم توريد بحجم أكبر مع خطوط أكثر للمقارنة"
 ],
 "Open Value not billed per day, last {0} days larger, with more lines to compare": [
 "Nicht abgerechneten Wert pro Tag, letzte {0} Tage, größer öffnen, mit mehr Linien zum Vergleich",
@@ -14318,6 +14393,11 @@
 "Personen und zweistufige Anmeldung",
 "Persone e accesso in due passaggi",
 "الأشخاص وتسجيل الدخول بخطوتين"
+],
+"Per kg": [
+"Pro kg",
+"Al kg",
+"لكل كغ"
 ],
 "Per plate (L)": [
 "Pro Teller (L)",
@@ -19269,6 +19349,11 @@
 "dom",
 "الأحد"
 ],
+"Sun, Tue, Thu": [
+"So, Di, Do",
+"Dom, Mar, Gio",
+"الأحد، الثلاثاء، الخميس"
+],
 "Sun:": [
 "So:",
 "dom:",
@@ -21793,6 +21878,11 @@
 "Tyll gleicht die Rechnungsnummer im Folio ab",
 "Tyll confronta il numero del conto nel folio",
 "يطابق Tyll رقم الفاتورة في حساب النزيل"
+],
+"Tyll platform demo": [
+"Tyll Plattform-Demo",
+"Demo della piattaforma Tyll",
+"العرض التجريبي لمنصة Tyll"
 ],
 "Tyll predicts from {0}.": [
 "Tyll sagt ab {0} voraus.",
@@ -27554,6 +27644,11 @@
 "{0} all'ora",
 "{0} للساعة"
 ],
+"{0} per kg": [
+"{0} pro kg",
+"{0} al kg",
+"{0} لكل كغ"
+],
 "{0} per litre. Not a confirmed loss.": [
 "{0} pro Liter. Kein bestätigter Verlust.",
 "{0} al litro. Non è una perdita confermata.",
@@ -28839,6 +28934,16 @@
 "Buono di {0}, non ancora consegnato",
 "ورقة {0}، لم تُصرف بعد"
 ],
+"{0}, Berlin": [
+"{0}, Berlin",
+"{0}, Berlino",
+"{0}، برلين"
+],
+"{0}, Dubai": [
+"{0}, Dubai",
+"{0}, Dubai",
+"{0}، دبي"
+],
 "{0}, Executive Chef": [
 "{0}, Küchenchef",
 "{0}, executive chef",
@@ -28919,6 +29024,11 @@
 "{0}, lunedì, turno di notte:",
 "{0}، الإثنين، الوردية المتأخرة:"
 ],
+"{0}, Muscat": [
+"{0}, Maskat",
+"{0}, Mascate",
+"{0}، مسقط"
+],
 "{0}, Owner": [
 "{0}, Inhaberin",
 "{0}, proprietaria",
@@ -28933,6 +29043,11 @@
 "{0}, Einkaufsleiterin",
 "{0}, responsabile acquisti",
 "{0}، مديرة المشتريات"
+],
+"{0}, Regional Manager, {1}": [
+"{0}, Regionalmanager, {1}",
+"{0}, Regional Manager, {1}",
+"{0}، المدير الإقليمي، {1}"
 ],
 "{0}, Saturday day shift:": [
 "{0}, Samstag, Tagschicht:",
@@ -29588,6 +29703,11 @@
 "{0}. Simulierte Daten.",
 "{0}. Dati simulati.",
 "{0}. بيانات محاكاة."
+],
+"{0}. Terms are per hotel: choose another hotel at the top. Simulated data.": [
+"{0}. Konditionen gelten je Hotel: Wählen Sie oben ein anderes Hotel. Simulierte Daten.",
+"{0}. Le condizioni sono per hotel: scegli un altro hotel in alto. Dati simulati.",
+"{0}. الشروط لكل فندق على حدة: اختر فندقًا آخر في الأعلى. بيانات محاكاة."
 ],
 "{0}. Updated {1}, simulated data.": [
 "{0}. Aktualisiert {1}, simulierte Daten.",
