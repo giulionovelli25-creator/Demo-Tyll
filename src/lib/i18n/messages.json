@@ -879,6 +879,11 @@
 "Dopo il check-out",
 "بعد المغادرة"
 ],
+"After the password, each person enters a code from an authenticator app. Each manager can turn it on in Settings, and the owner or general manager can require it for everyone. The demo opens without sign-in, so here it is shown, never asked for.": [
+"Nach dem Passwort gibt jede Person einen Code aus einer Authenticator-App ein. Jede Führungskraft kann sie in den Einstellungen einschalten, und der Eigentümer oder Generaldirektor kann sie für alle verlangen. Die Demo öffnet ohne Anmeldung, daher wird sie hier gezeigt, aber nie verlangt.",
+"Dopo la password, ogni persona inserisce un codice da un'app di autenticazione. Ogni responsabile può attivarlo nelle Impostazioni, e il proprietario o il direttore generale può richiederlo per tutti. La demo si apre senza accesso, quindi qui è mostrato, mai richiesto.",
+"بعد كلمة المرور، يدخل كل شخص رمزًا من تطبيق مصادقة. يمكن لكل مدير تشغيله من الإعدادات، ويمكن للمالك أو المدير العام فرضه على الجميع. يُفتح العرض دون تسجيل دخول، لذا يُعرض هنا ولا يُطلب أبدًا."
+],
 "Against the till": [
 "Gegen die Kasse",
 "Rispetto alla cassa",

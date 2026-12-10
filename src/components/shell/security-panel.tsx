@@ -83,7 +83,7 @@ export function SecurityPanel() {
 
       <div className="border-t border-hair px-6 py-4">
         {data.publicDemo ? (
-          <Note>{"The public demo opens without passwords, so two-step sign-in applies in the sign-in version of the demo."}</Note>
+          <Note>{"After the password, each person enters a code from an authenticator app. Each manager can turn it on in Settings, and the owner or general manager can require it for everyone. The demo opens without sign-in, so here it is shown, never asked for."}</Note>
         ) : data.canManage ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="text-sm text-ink">{`Require two-step sign-in for everyone in ${data.group}`}</span>

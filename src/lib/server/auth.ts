@@ -256,8 +256,9 @@ export function login(email: string, password: string, ip: string): { ok: true; 
       : { ok: false, status: 401, error: "Email or password is not correct.", attemptsLeft: AUTH_POLICY.loginMaxFailures - failures };
   }
   const token = randomBytes(32).toString("base64url");
-  // Two-step sign-in: a code if the person has turned it on, or setting it up first if their group requires it.
-  const mfa = account.mfa ? "code" : orgSecurity(orgOfUser(userById[account.userId])).requireMfa ? "enrol" : null;
+  // Two-step sign-in: a code if the person has turned it on, or setting it up first if their group requires it. Never in
+  // the public demo, which opens straight into the app: there it is a feature shown in Settings > Security, not a step.
+  const mfa = publicDemo() ? null : account.mfa ? "code" : orgSecurity(orgOfUser(userById[account.userId])).requireMfa ? "enrol" : null;
   mutate((st) => {
     st.accounts[account.userId].failedLogins = 0;
     st.accounts[account.userId].lockedUntil = null;
@@ -315,7 +316,8 @@ export function resolveSession(token: string | undefined, opts: { touch?: boolea
   const fresh = load().sessions[key] ?? rec;
   return {
     user,
-    mfa: fresh.mfa ?? null,
+    // The public demo never asks for a code, whatever an older session or setting says.
+    mfa: publicDemo() ? null : fresh.mfa ?? null,
     pinRequired: required,
     pinUnlocked: unlocked,
     pinExpiresAt: required && unlocked && fresh.pinActiveAt ? fresh.pinActiveAt + AUTH_POLICY.pinIdleMs : null,

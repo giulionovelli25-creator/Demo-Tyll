@@ -339,6 +339,27 @@ describe("two-step sign-in", () => {
     expect(auth.readAudit(50, "lumiere").some((x) => x.action === "Two-step sign-in required for everyone")).toBe(false);
   });
 
+  it("is never a step in the public demo, which opens straight into the app", async () => {
+    // Even with two-step sign-in on for a person and required for the group, as a sign-in install could have left it.
+    auth.setRequireMfa("lumiere", true, "u-gm", "test");
+    process.env.TYLL_PUBLIC_DEMO = "on";
+    try {
+      const demo = auth.startDemoSession("u-fnb", "test");
+      expect(demo.ok).toBe(true);
+      const token = (demo as { token: string }).token;
+      expect(auth.resolveSession(token, { touch: false, pinActivity: false })?.mfa).toBeNull();
+      const { guard } = await import("../server/guard");
+      const g = guard(req("/api/security", token), { pin: false });
+      expect(g.ok).toBe(true);
+      // Turning it on or requiring it is refused in the public demo, so it stays a feature to look at.
+      const mfaRoute = await import("../../app/api/auth/mfa/route");
+      expect((await mfaRoute.POST(req("/api/auth/mfa", token, { method: "POST", body: { action: "setup" } }))).status).toBe(403);
+    } finally {
+      process.env.TYLL_PUBLIC_DEMO = "off";
+      auth.setRequireMfa("lumiere", false, "u-gm", "test");
+    }
+  });
+
   it("can be reset by an admin after a lost phone, ending the person's sessions", () => {
     auth.resetAuthStore();
     const a = accountOf("u-fnb");

@@ -1,3 +1,4 @@
+import { CURRENCIES } from "./domain/money";
 import type { Currency, DateRange } from "./types";
 
 // ---- Demo clock -------------------------------------------------------------
@@ -155,7 +156,7 @@ export const isWeekend = (iso: string, city: string) => {
 // Each hotel reports in its own currency: EUR, AED or SAR. Amounts in different currencies are never added together,
 // so fxRate only ever converts a currency to itself.
 export const fxRate = (from: Currency, to: Currency) => (from === to ? 1 : 1);
-const SIGN: Record<Currency, string> = { EUR: "€", AED: "AED\u00a0", SAR: "SAR\u00a0" };
+const SIGN = (c: Currency) => CURRENCIES[c]?.sign ?? `${c}\u00a0`;
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -164,11 +165,10 @@ export function fmtMoney(n: number, currency: Currency, opts: { compact?: boolea
   // so a screen never mixes €12.4k with €12,400. Chart axes use fmtShort, which has no currency sign.
   void opts.compact;
   const abs = Math.abs(n);
-  const body = abs.toLocaleString("en-US", {
-      minimumFractionDigits: opts.decimals ? 2 : 0,
-      maximumFractionDigits: opts.decimals ? 2 : 0,
-    });
-  return `${n < 0 ? "−" : ""}${SIGN[currency] ?? currency}${body}`;
+  // Unit prices carry every decimal of the currency: two for the euro, three for the Omani rial.
+  const places = opts.decimals ? (CURRENCIES[currency]?.decimals ?? 2) : 0;
+  const body = abs.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places });
+  return `${n < 0 ? "−" : ""}${SIGN(currency)}${body}`;
 }
 
 /** Short axis label without a currency code, such as 150k or 1.2M. */

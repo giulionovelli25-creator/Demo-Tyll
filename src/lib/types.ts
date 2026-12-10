@@ -1,7 +1,8 @@
 // Shared data model for every Tyll module. All screens read these shapes.
 
 /** Each hotel reports in one currency. Amounts in different currencies are never added together. */
-export type Currency = "EUR" | "AED" | "SAR";
+/** Currencies a hotel or supplier can use. OMR, KWD and BHD have three decimals (`CURRENCIES` in `lib/domain/money.ts`). */
+export type Currency = "EUR" | "AED" | "SAR" | "OMR" | "KWD" | "BHD" | "USD" | "GBP";
 export type Dept = "food" | "beverage";
 export type Station = "kitchen" | "bar";
 
