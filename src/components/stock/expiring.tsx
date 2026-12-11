@@ -91,9 +91,9 @@ function UseToday({ rows, money, propertyId }: { rows: ExpiryRow[]; money: (n: n
   const expired = rows.filter((r) => r.daysLeft < 0);
   const soon = rows.filter((r) => r.daysLeft >= 0);
   return (
-    <section aria-labelledby="use-today" className="rounded-panel border-2 border-ink bg-paper p-5 shadow-panel sm:p-6">
+    <section aria-labelledby="use-today" className="rounded-panel border border-line bg-paper p-5 shadow-panel sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="use-today" className="text-[22px] font-semibold leading-tight text-ink">Use today</h2>
+        <h2 id="use-today" className="text-[22px] font-semibold leading-tight text-ink">Use first</h2>
         <p className="text-sm text-graphite">{rows.length ? `${soon.length} to use by tomorrow${expired.length ? `, ${expired.length} expired` : ""}` : "Nothing urgent"}</p>
       </div>
       {rows.length === 0 ? (

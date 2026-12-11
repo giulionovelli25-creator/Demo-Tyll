@@ -400,9 +400,9 @@ export function StripTrend({ title, points, format, summary, note, series = [], 
   return (
     <figure className="min-w-0">
       <figcaption className="flex items-center justify-between gap-2 text-[13px] text-steel">
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 leading-snug">{title}</span>
         {hasPrediction && <span className="flex shrink-0 items-center gap-1 text-xs" aria-hidden><span className="w-3 border-t-2 border-dashed border-accent-ink" />Predicted</span>}
-        <button type="button" onClick={() => setOpen(true)} className="-me-1 inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft" aria-label={`Open ${title} larger, with more lines to compare`}><Maximize2 size={13} aria-hidden />Open</button>
+        <button type="button" onClick={() => setOpen(true)} className="-me-1 inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-soft" aria-label={`Open ${title} larger, with more lines to compare`}><Maximize2 size={13} aria-hidden />Expand</button>
       </figcaption>
       <p className="sr-only">{summary}</p>
       <div className="mt-1" style={{ height }} aria-hidden>
@@ -417,7 +417,8 @@ export function StripTrend({ title, points, format, summary, note, series = [], 
         </ResponsiveContainer>
       </div>
       {/* The small line has no scale, so the footer says what it means in words: a typical day. */}
-      <div className="mt-0.5 flex justify-between whitespace-nowrap text-xs text-steel" aria-hidden><span>{first}</span><span>{last}</span></div>
+      {/* The line is drawn left to right in every language, so its first and last dates are too. */}
+      <div dir="ltr" className="mt-0.5 flex justify-between whitespace-nowrap text-xs text-steel" aria-hidden><span>{first}</span><span>{last}</span></div>
       <p className="mt-1 text-xs text-steel">{footer !== undefined ? footer : average !== null ? <>Average <span className="num font-medium text-graphite">{format(average)}</span> a day{verdict && <>, <span className={verdict.good === null ? "text-graphite" : verdict.good ? "text-pos" : "text-warn"}>{verdict.direction === "flat" ? "flat" : verdict.direction === "up" ? "trending up" : "trending down"}</span></>}</> : note}</p>
       {open && <TrendExplorer open={open} onClose={() => setOpen(false)} title={title} explain={explain ?? summary} series={[main, ...series]} predicted={hasPrediction ? points : undefined} />}
     </figure>

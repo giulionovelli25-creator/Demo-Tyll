@@ -4,7 +4,7 @@ import { SIDEBAR_PAGES as SIDEBAR } from "./nav";
 // Pages listed in a section of the sidebar, and the tabs on them, are main pages: the sidebar is their way out.
 const MAIN = ["/", "/group", "/waste", "/stock", "/forecast", "/deliveries", "/money", "/drinks", "/alerts", "/reports", "/settings", "/settings/adapters", "/more"];
 // These open a part of the main page, not a page of their own.
-const ON_MAIN_PAGE: Record<string, string[]> = { "/money": ["flags", "mistakes", "pour", "outlets"], "/stock": ["requisitions"] };
+const ON_MAIN_PAGE: Record<string, string[]> = { "/money": ["flags", "mistakes", "pour", "outlets"], "/stock": ["requisitions"], "/settings": ["hotel", "access", "security", "data", "demo", "purchasing"] };
 // Pages with their own full screen or frame already have their own way out.
 const OWN_EXIT = ["/count", "/staff", "/tasks", "/login", "/welcome"];
 const SECTION_HOME: Record<string, string> = { "/menu": "/", "/performance": "/", "/investigations": "/money?tab=flags", "/finance": "/money" };

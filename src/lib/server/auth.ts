@@ -211,6 +211,12 @@ export function audit(userId: string | null, action: string, detail: string, ip:
   mutate((s) => {
     const ws = workspaceId() ?? undefined;
     const org = orgOfUserId(userId) ?? undefined;
+    // Opening pages loads the records each time; the log keeps one "Data loaded" per person per 15 minutes, so the
+    // changes people make are not buried under page loads.
+    if (action === "Data loaded") {
+      const last = s.audit.find((a) => a.userId === userId && a.action === action && (a.ws ?? undefined) === ws);
+      if (last && Date.now() - Date.parse(last.at) < 15 * 60_000) return;
+    }
     s.audit.unshift({ at: new Date().toISOString(), userId, action, detail, ip, ...(ws ? { ws } : {}), ...(org ? { org } : {}) });
     s.audit = s.audit.slice(0, 2000);
   });

@@ -169,7 +169,7 @@ export function CaseList({ embedded = false }: { embedded?: boolean } = {}) {
                 <thead>
                   <tr>
                     {mayAssign && <Th><input type="checkbox" aria-label="Select all open cases shown" className="accent-[var(--color-accent)]" checked={allPicked} onChange={() => setPicked(allPicked ? picked.filter((id) => !pageRows.some((i) => i.id === id)) : [...new Set([...picked, ...pageRows.map((i) => i.id)])])} /></Th>}
-                    <Th>Issue</Th>
+                    <Th>What happened</Th>
                     <Th sortKey="outlet" sort={sort} onSort={toggle}>Outlet</Th>
                     <Th sortKey="when" sort={sort} onSort={toggle}>When</Th>
                     <Th sortKey="assignee" sort={sort} onSort={toggle}>Following up</Th>

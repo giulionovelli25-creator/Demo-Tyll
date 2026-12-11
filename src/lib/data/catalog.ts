@@ -282,7 +282,8 @@ function buildStaff(): Staff[] {
       const n = oi * ROLE_BY_SLOT.length + si;
       out.push({
         id: `${o.code}-S${si + 1}`,
-        name: `${FIRST[(n * 7 + 3) % FIRST.length]} ${LAST[(n * 11 + oi) % LAST.length]}`,
+        // The manager slot used to land on the same surname in every outlet; it is moved along by the outlet.
+        name: `${FIRST[(n * 7 + 3) % FIRST.length]} ${LAST[(n * 11 + oi + (role === "manager" ? oi * 3 : 0)) % LAST.length]}`,
         outletId: o.id,
         role,
       });

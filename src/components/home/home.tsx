@@ -52,7 +52,7 @@ function Card({ module, title, number, tone, line, cta, href, loading, action }:
           <div className="relative z-10 shrink-0 sm:mt-2.5 [&>button]:w-full [&>button]:sm:h-9">{action}</div>
         </>
       ) : (
-        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-[13px] after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-2.5 sm:h-9 sm:w-full sm:px-4 sm:text-sm")}>{cta}</Link>
+        <Link href={href} className={cn(linkButton("secondary"), "shrink-0 px-3 text-center text-[13px] leading-tight after:absolute after:inset-0 after:rounded-panel after:content-[''] sm:mt-2.5 sm:h-auto sm:min-h-9 sm:w-full sm:whitespace-normal sm:px-4 sm:py-1.5 sm:text-sm")}>{cta}</Link>
       )}
     </section>
   );
@@ -236,7 +236,7 @@ function MorningBrief({ date, hotel, reader, waste, breakage, drinks, revenue, c
           <div><p className="text-xs text-steel">Saved</p><p className="num mt-1 text-[22px] font-medium leading-none text-pos">{money(saved30)}</p></div>
         </div>
         <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-hair" aria-hidden><div className="h-full rounded-full bg-pos" style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }} /></div>
-        <p className="mt-2 text-[13px] text-graphite">{money(lost30)} lost and {money(saved30)} saved, {fmtPct(share)} of the loss.</p>
+        <p className="mt-2 text-[13px] text-graphite">{money(lost30)} lost and {money(saved30)} saved, {fmtPct(share, 0)} of the loss.</p>
       </BriefSection>
 
       <Note>Sent by email at 7 AM to the managers who choose it in Settings. Figures are simulated in this demo.</Note>
@@ -439,7 +439,7 @@ export function Home() {
         />
         ) : (
         <Card
-          module="stock" title="Supplier invoices" number={`${money(checks.toQuery, { compact: true })} to query`} tone={checks.toQuery > 0 ? "warn" : "pos"}
+          module="forecast" title="Supplier invoices" number={`${money(checks.toQuery, { compact: true })} to query`} tone={checks.toQuery > 0 ? "warn" : "pos"}
           line={checks.toQueryCount ? `Overcharged on ${checks.toQueryCount} ${checks.toQueryCount === 1 ? "delivery" : "deliveries"}` : "Every invoice matches what arrived."}
           cta="Check deliveries" href="/deliveries"
         />

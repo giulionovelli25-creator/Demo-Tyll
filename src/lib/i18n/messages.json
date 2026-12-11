@@ -2424,6 +2424,11 @@
 "Conto riaperto {0} min dopo il pagamento e chiuso con {1} in meno",
 "أُعيد فتح الفاتورة بعد الدفع بـ {0} دقيقة وأُغلقت بمبلغ أقل بـ {1}"
 ],
+"Bill {0} at {1}": [
+"Rechnung {0} um {1}",
+"Conto {0} alle {1}",
+"الفاتورة {0} في {1}"
+],
 "Bill {0}, for {1} guest at Table {2}, is matched to booking {3}.": [
 "Rechnung {0}, für {1} Gast an Tisch {2}, ist der Reservierung {3} zugeordnet.",
 "Il conto {0}, per {1} ospite al tavolo {2}, è abbinato alla prenotazione {3}.",
@@ -3064,6 +3069,11 @@
 "Data operativa {0}{1}{2}.",
 "تاريخ العمل {0}{1}{2}."
 ],
+"Business day": [
+"Geschäftstag",
+"Giornata operativa",
+"يوم العمل"
+],
 "Butter": [
 "Butter",
 "Burro",
@@ -3598,6 +3608,11 @@
 "Markierte Felder prüfen (noch {0})",
 "Controlla i campi evidenziati (ne restano {0})",
 "تحقق من الحقول المظللة (متبقٍ {0})"
+],
+"Check line": [
+"Rechnungszeile",
+"Riga del conto",
+"سطر الفاتورة"
 ],
 "Check minibars in departure rooms before the guest reaches the front desk.": [
 "Minibars in Abreisezimmern prüfen, bevor der Gast den Empfang erreicht.",
@@ -4299,6 +4314,11 @@
 "Concierge",
 "الكونسيرج"
 ],
+"Condiment": [
+"Zusatz",
+"Variante",
+"إضافة"
+],
 "Condiments on a line, such as Double or No cheese, applied to the recipe": [
 "Zusätze auf einer Zeile, etwa Doppelt oder Ohne Käse, auf das Rezept angewendet",
 "Aggiunte su una riga, come Doppio o Senza formaggio, applicate alla ricetta",
@@ -4428,6 +4448,11 @@
 "Verbindungen",
 "Connessioni",
 "الاتصالات"
+],
+"Connections, Tyll demo": [
+"Verbindungen, Tyll-Demo",
+"Connessioni, demo Tyll",
+"الاتصالات، عرض Tyll التجريبي"
 ],
 "Connections, access and change log": [
 "Verbindungen, Zugriff und Änderungsprotokoll",
@@ -4783,6 +4808,11 @@
 "Zählt {0} leere Flaschen als geöffnete Flaschen für {1}, {2} Spätschicht. Überausschank markiert die Schicht „Auf Basis fotografierter Leergüter“: {3} nicht abgerechnet nach heutiger Zählung.",
 "Conta {0} bottiglie vuote come bottiglie aperte per {1}, {2} turno di notte. Il sovradosaggio segna il turno «Basato sulle bottiglie vuote fotografate»: {3} non fatturati al conteggio di oggi.",
 "يحتسب {0} زجاجات فارغة كزجاجات مفتوحة لـ {1}، {2} المناوبة المتأخرة. يضع الإفراط في السكب على المناوبة «بناءً على الزجاجات الفارغة المصوّرة»: {3} غير مفوتر بعدّ اليوم."
+],
+"Covers": [
+"Gedecke",
+"Coperti",
+"عدد الضيوف"
 ],
 "Covers booked so far for the period.": [
 "Bisher gebuchte Gäste für den Zeitraum.",
@@ -5534,6 +5564,11 @@
 "Direttore vendite",
 "مدير إدارة المبيعات"
 ],
+"Discount": [
+"Rabatt",
+"Sconto",
+"خصم"
+],
 "Discount and its reason; a line taken off in full is complimentary": [
 "Rabatt und Grund; eine voll abgezogene Position ist kostenlos",
 "Sconto e motivo; una riga scontata per intero è offerta",
@@ -5548,6 +5583,11 @@
 "Rabattzeilen, nach Name, gegen die Rechnung, die sie mindern",
 "Righe di sconto, per nome, sul conto che riducono",
 "أسطر الخصم، بالاسم، مقابل الفاتورة التي تخفضها"
+],
+"Discount on the check": [
+"Rabatt auf der Rechnung",
+"Sconto sul conto",
+"خصم على الفاتورة"
 ],
 "Discounted bills": [
 "Rabattierte Rechnungen",
@@ -5578,6 +5618,11 @@
 "Gericht zurückgegeben, irrtümlich berechnet",
 "Piatto rimandato indietro, addebitato per errore",
 "طبق أُعيد، حُسب خطأً"
+],
+"Dish, costed from its recipe": [
+"Gericht, nach Rezept kalkuliert",
+"Piatto, costo dalla ricetta",
+"طبق محسوب التكلفة من وصفته"
 ],
 "Dishes no longer on the menu": [
 "Gerichte nicht mehr auf der Karte",
@@ -5634,6 +5679,11 @@
 "In calo da {0} nei {1} giorni precedenti",
 "انخفاض من {0} في الأيام الـ {1} السابقة"
 ],
+"Down from {0} the period before": [
+"Gesunken von {0} im Zeitraum davor",
+"In calo da {0} nel periodo precedente",
+"انخفاض من {0} في الفترة السابقة"
+],
 "Down {0}": [
 "Minus {0}",
 "Meno {0}",
@@ -5673,6 +5723,11 @@
 "Bestellentwurf {0}",
 "Bozza d'ordine {0}",
 "مسودة الطلب {0}"
+],
+"Draft purchase order created from To order": [
+"Bestellentwurf aus „Zu bestellen“ erstellt",
+"Bozza d'ordine creata da Da ordinare",
+"مسودة أمر شراء أُنشئت من \"للطلب\""
 ],
 "Drafts, approvals and deliveries": [
 "Entwürfe, Freigaben und Lieferungen",
@@ -6163,6 +6218,11 @@
 "Smaragd",
 "Smeraldo",
 "زمردي"
+],
+"Employee": [
+"Mitarbeiter",
+"Dipendente",
+"الموظف"
 ],
 "Empties today": [
 "Leere Flaschen heute",
@@ -6714,6 +6774,11 @@
 "Tutto ciò che richiede una decisione, prima l'importo maggiore, ognuno con il pulsante per agire.",
 "كل ما يحتاج إلى قرار، الأكبر مبلغًا أولًا، ولكل منها الزر الذي ينفّذه."
 ],
+"Everything that needs a decision: one from each area first, then by amount, each with the button that acts on it.": [
+"Alles, was eine Entscheidung braucht: zuerst eines aus jedem Bereich, dann nach Betrag, jeweils mit der passenden Schaltfläche.",
+"Tutto ciò che richiede una decisione: prima uno per area, poi per importo, ognuno con il pulsante che agisce.",
+"كل ما يحتاج إلى قرار: واحد من كل قسم أولًا، ثم حسب المبلغ، ولكل منها الزر الذي ينفّذه."
+],
 "Evidence": [
 "Nachweise",
 "Prove",
@@ -6728,6 +6793,11 @@
 "Genaue Änderungen, der Reihe nach",
 "Modifiche esatte, in ordine",
 "التغييرات الدقيقة بالترتيب"
+],
+"Example": [
+"Beispiel",
+"Esempio",
+"مثال"
 ],
 "Example for {0}, week to {1}.": [
 "Beispiel für {0}, Woche bis {1}.",
@@ -6753,6 +6823,11 @@
 "Zählung verlassen",
 "Esci dal conteggio",
 "الخروج من الجرد"
+],
+"Expand": [
+"Vergrößern",
+"Espandi",
+"تكبير"
 ],
 "Expected": [
 "Erwartet",
@@ -6899,6 +6974,11 @@
 "Direttore F&B",
 "مدير الأغذية والمشروبات"
 ],
+"F&B director, over": [
+"F&B-Direktor, über",
+"Direttore F&B, oltre",
+"مدير الأغذية والمشروبات، أكثر من"
+],
 "Failed": [
 "Fehlgeschlagen",
 "Non riuscito",
@@ -6908,6 +6988,11 @@
 "Sinkende Marge",
 "Margine in calo",
 "هامش متراجع"
+],
+"Family group": [
+"Familiengruppe",
+"Gruppo famiglia",
+"مجموعة العائلة"
 ],
 "Fewer breakfasts than this room had": [
 "Weniger Frühstücke, als dieses Zimmer hatte",
@@ -7228,6 +7313,11 @@
 "Essensrechnungen für {0} oder mehr Gäste ohne berechnetes Getränk, {1} bis {2}. Eine Gelegenheit, ein Getränk anzubieten, kein Verlust: meist wollten die Gäste keines.",
 "Conti di cibo per {0} o più ospiti senza bevande, dal {1} al {2}. Un'occasione per offrire da bere, non una perdita: per lo più gli ospiti non ne volevano.",
 "فواتير طعام لـ{0} ضيوف أو أكثر دون مشروب، من {1} إلى {2}. فرصة لعرض مشروب، وليست خسارة: معظمهم ضيوف لم يرغبوا في مشروب."
+],
+"Food or beverage": [
+"Speise oder Getränk",
+"Cibo o bevanda",
+"طعام أو مشروب"
 ],
 "Food waste is up {0} on the previous period": [
 "Speisenabfall {0} über dem Vorzeitraum",
@@ -7649,6 +7739,11 @@
 "Approvato dal direttore generale",
 "وافق المدير العام"
 ],
+"General manager, over": [
+"Generaldirektor, über",
+"Direttore generale, oltre",
+"المدير العام، أكثر من"
+],
 "Germany": [
 "Deutschland",
 "Germania",
@@ -7744,50 +7839,350 @@
 "Andato a male",
 "فسد"
 ],
+"Good afternoon": [
+"Guten Tag",
+"Buon pomeriggio",
+"مساء الخير"
+],
+"Good afternoon, Ahmed": [
+"Guten Tag, Ahmed",
+"Buon pomeriggio, Ahmed",
+"مساء الخير، Ahmed"
+],
+"Good afternoon, Daniel": [
+"Guten Tag, Daniel",
+"Buon pomeriggio, Daniel",
+"مساء الخير، Daniel"
+],
+"Good afternoon, Grace": [
+"Guten Tag, Grace",
+"Buon pomeriggio, Grace",
+"مساء الخير، Grace"
+],
+"Good afternoon, James": [
+"Guten Tag, James",
+"Buon pomeriggio, James",
+"مساء الخير، James"
+],
+"Good afternoon, Karim": [
+"Guten Tag, Karim",
+"Buon pomeriggio, Karim",
+"مساء الخير، Karim"
+],
 "Good afternoon, Katarina": [
 "Guten Tag, Katarina",
 "Buon pomeriggio, Katarina",
 "مساء الخير يا كاتارينا"
+],
+"Good afternoon, Layla": [
+"Guten Tag, Layla",
+"Buon pomeriggio, Layla",
+"مساء الخير، Layla"
+],
+"Good afternoon, Leila": [
+"Guten Tag, Leila",
+"Buon pomeriggio, Leila",
+"مساء الخير، Leila"
+],
+"Good afternoon, Lina": [
+"Guten Tag, Lina",
+"Buon pomeriggio, Lina",
+"مساء الخير، Lina"
 ],
 "Good afternoon, Marco": [
 "Guten Tag, Marco",
 "Buon pomeriggio, Marco",
 "مساء الخير يا ماركو"
 ],
+"Good afternoon, Maria": [
+"Guten Tag, Maria",
+"Buon pomeriggio, Maria",
+"مساء الخير، Maria"
+],
+"Good afternoon, Nadia": [
+"Guten Tag, Nadia",
+"Buon pomeriggio, Nadia",
+"مساء الخير، Nadia"
+],
+"Good afternoon, Noor": [
+"Guten Tag, Noor",
+"Buon pomeriggio, Noor",
+"مساء الخير، Noor"
+],
+"Good afternoon, Omar": [
+"Guten Tag, Omar",
+"Buon pomeriggio, Omar",
+"مساء الخير، Omar"
+],
+"Good afternoon, Priya": [
+"Guten Tag, Priya",
+"Buon pomeriggio, Priya",
+"مساء الخير، Priya"
+],
+"Good afternoon, Rafael": [
+"Guten Tag, Rafael",
+"Buon pomeriggio, Rafael",
+"مساء الخير، Rafael"
+],
+"Good afternoon, Ravi": [
+"Guten Tag, Ravi",
+"Buon pomeriggio, Ravi",
+"مساء الخير، Ravi"
+],
 "Good afternoon, Salim": [
 "Guten Tag, Salim",
 "Buon pomeriggio, Salim",
 "مساء الخير يا سالم"
+],
+"Good afternoon, Sara": [
+"Guten Tag, Sara",
+"Buon pomeriggio, Sara",
+"مساء الخير، Sara"
+],
+"Good afternoon, Tomas": [
+"Guten Tag, Tomas",
+"Buon pomeriggio, Tomas",
+"مساء الخير، Tomas"
+],
+"Good afternoon, Yasmin": [
+"Guten Tag, Yasmin",
+"Buon pomeriggio, Yasmin",
+"مساء الخير، Yasmin"
+],
+"Good afternoon, Yusuf": [
+"Guten Tag, Yusuf",
+"Buon pomeriggio, Yusuf",
+"مساء الخير، Yusuf"
+],
+"Good evening": [
+"Guten Abend",
+"Buonasera",
+"مساء الخير"
+],
+"Good evening, Ahmed": [
+"Guten Abend, Ahmed",
+"Buonasera, Ahmed",
+"مساء الخير، Ahmed"
+],
+"Good evening, Daniel": [
+"Guten Abend, Daniel",
+"Buonasera, Daniel",
+"مساء الخير، Daniel"
+],
+"Good evening, Grace": [
+"Guten Abend, Grace",
+"Buonasera, Grace",
+"مساء الخير، Grace"
+],
+"Good evening, James": [
+"Guten Abend, James",
+"Buonasera, James",
+"مساء الخير، James"
+],
+"Good evening, Karim": [
+"Guten Abend, Karim",
+"Buonasera, Karim",
+"مساء الخير، Karim"
 ],
 "Good evening, Katarina": [
 "Guten Abend, Katarina",
 "Buonasera, Katarina",
 "مساء الخير يا كاتارينا"
 ],
+"Good evening, Layla": [
+"Guten Abend, Layla",
+"Buonasera, Layla",
+"مساء الخير، Layla"
+],
+"Good evening, Leila": [
+"Guten Abend, Leila",
+"Buonasera, Leila",
+"مساء الخير، Leila"
+],
+"Good evening, Lina": [
+"Guten Abend, Lina",
+"Buonasera, Lina",
+"مساء الخير، Lina"
+],
 "Good evening, Marco": [
 "Guten Abend, Marco",
 "Buonasera, Marco",
 "مساء الخير يا ماركو"
+],
+"Good evening, Maria": [
+"Guten Abend, Maria",
+"Buonasera, Maria",
+"مساء الخير، Maria"
+],
+"Good evening, Nadia": [
+"Guten Abend, Nadia",
+"Buonasera, Nadia",
+"مساء الخير، Nadia"
+],
+"Good evening, Noor": [
+"Guten Abend, Noor",
+"Buonasera, Noor",
+"مساء الخير، Noor"
+],
+"Good evening, Omar": [
+"Guten Abend, Omar",
+"Buonasera, Omar",
+"مساء الخير، Omar"
+],
+"Good evening, Priya": [
+"Guten Abend, Priya",
+"Buonasera, Priya",
+"مساء الخير، Priya"
+],
+"Good evening, Rafael": [
+"Guten Abend, Rafael",
+"Buonasera, Rafael",
+"مساء الخير، Rafael"
+],
+"Good evening, Ravi": [
+"Guten Abend, Ravi",
+"Buonasera, Ravi",
+"مساء الخير، Ravi"
 ],
 "Good evening, Salim": [
 "Guten Abend, Salim",
 "Buonasera, Salim",
 "مساء الخير يا سالم"
 ],
+"Good evening, Sara": [
+"Guten Abend, Sara",
+"Buonasera, Sara",
+"مساء الخير، Sara"
+],
+"Good evening, Tomas": [
+"Guten Abend, Tomas",
+"Buonasera, Tomas",
+"مساء الخير، Tomas"
+],
+"Good evening, Yasmin": [
+"Guten Abend, Yasmin",
+"Buonasera, Yasmin",
+"مساء الخير، Yasmin"
+],
+"Good evening, Yusuf": [
+"Guten Abend, Yusuf",
+"Buonasera, Yusuf",
+"مساء الخير، Yusuf"
+],
+"Good morning": [
+"Guten Morgen",
+"Buongiorno",
+"صباح الخير"
+],
+"Good morning, Ahmed": [
+"Guten Morgen, Ahmed",
+"Buongiorno, Ahmed",
+"صباح الخير، Ahmed"
+],
+"Good morning, Daniel": [
+"Guten Morgen, Daniel",
+"Buongiorno, Daniel",
+"صباح الخير، Daniel"
+],
+"Good morning, Grace": [
+"Guten Morgen, Grace",
+"Buongiorno, Grace",
+"صباح الخير، Grace"
+],
+"Good morning, James": [
+"Guten Morgen, James",
+"Buongiorno, James",
+"صباح الخير، James"
+],
+"Good morning, Karim": [
+"Guten Morgen, Karim",
+"Buongiorno, Karim",
+"صباح الخير، Karim"
+],
 "Good morning, Katarina": [
 "Guten Morgen, Katarina",
 "Buongiorno, Katarina",
 "صباح الخير يا كاتارينا"
+],
+"Good morning, Layla": [
+"Guten Morgen, Layla",
+"Buongiorno, Layla",
+"صباح الخير، Layla"
+],
+"Good morning, Leila": [
+"Guten Morgen, Leila",
+"Buongiorno, Leila",
+"صباح الخير، Leila"
+],
+"Good morning, Lina": [
+"Guten Morgen, Lina",
+"Buongiorno, Lina",
+"صباح الخير، Lina"
 ],
 "Good morning, Marco": [
 "Guten Morgen, Marco",
 "Buongiorno, Marco",
 "صباح الخير يا ماركو"
 ],
+"Good morning, Maria": [
+"Guten Morgen, Maria",
+"Buongiorno, Maria",
+"صباح الخير، Maria"
+],
+"Good morning, Nadia": [
+"Guten Morgen, Nadia",
+"Buongiorno, Nadia",
+"صباح الخير، Nadia"
+],
+"Good morning, Noor": [
+"Guten Morgen, Noor",
+"Buongiorno, Noor",
+"صباح الخير، Noor"
+],
+"Good morning, Omar": [
+"Guten Morgen, Omar",
+"Buongiorno, Omar",
+"صباح الخير، Omar"
+],
+"Good morning, Priya": [
+"Guten Morgen, Priya",
+"Buongiorno, Priya",
+"صباح الخير، Priya"
+],
+"Good morning, Rafael": [
+"Guten Morgen, Rafael",
+"Buongiorno, Rafael",
+"صباح الخير، Rafael"
+],
+"Good morning, Ravi": [
+"Guten Morgen, Ravi",
+"Buongiorno, Ravi",
+"صباح الخير، Ravi"
+],
 "Good morning, Salim": [
 "Guten Morgen, Salim",
 "Buongiorno, Salim",
 "صباح الخير يا سالم"
+],
+"Good morning, Sara": [
+"Guten Morgen, Sara",
+"Buongiorno, Sara",
+"صباح الخير، Sara"
+],
+"Good morning, Tomas": [
+"Guten Morgen, Tomas",
+"Buongiorno, Tomas",
+"صباح الخير، Tomas"
+],
+"Good morning, Yasmin": [
+"Guten Morgen, Yasmin",
+"Buongiorno, Yasmin",
+"صباح الخير، Yasmin"
+],
+"Good morning, Yusuf": [
+"Guten Morgen, Yusuf",
+"Buongiorno, Yusuf",
+"صباح الخير، Yusuf"
 ],
 "Goods in records each arrival with one tap on a phone. If the van is here, record it now.": [
 "Der Wareneingang erfasst jede Ankunft mit einem Tipp auf dem Telefon. Ist der Lieferwagen da, jetzt erfassen.",
@@ -8018,6 +8413,11 @@
 "Gäste ohne Buchung. Dieselben Wochentage brachten in den letzten vier Wochen im Schnitt insgesamt {0} Gäste.",
 "Ospiti senza prenotazione. Gli stessi giorni hanno portato in media {0} ospiti in totale nelle ultime quattro settimane.",
 "ضيوف دون حجز. جلبت أيام الأسبوع نفسها {0} ضيفًا إجمالًا في المتوسط خلال آخر أربعة أسابيع."
+],
+"Guests, {0} days": [
+"Gäste, {0} Tage",
+"Ospiti, {0} giorni",
+"الضيوف، {0} يومًا"
 ],
 "Guided demo": [
 "Geführte Demo",
@@ -9184,6 +9584,11 @@
 "Conservato per {0} ore dopo l'ultimo uso.",
 "يُحفظ لمدة {0} ساعة بعد آخر استخدام."
 ],
+"Kept on record, not counted as sold": [
+"Aufbewahrt, nicht als verkauft gezählt",
+"Conservato, non contato come venduto",
+"محفوظ في السجل، ولا يُحتسب مبيعًا"
+],
 "Kept order as it is": [
 "Bestellung unverändert belassen",
 "Ordine mantenuto così",
@@ -9618,6 +10023,11 @@
 "Letzte {0} Tage",
 "Ultimi {0} giorni",
 "آخر {0} يومًا"
+],
+"Last {0} days against the {1} before. Profit is an estimate. Simulated data.": [
+"Letzte {0} Tage im Vergleich zu den {1} davor. Der Gewinn ist eine Schätzung. Simulierte Daten.",
+"Ultimi {0} giorni rispetto ai {1} precedenti. Il profitto è una stima. Dati simulati.",
+"آخر {0} يومًا مقارنة بالـ{1} السابقة. الربح تقدير. بيانات محاكاة."
 ],
 "Last {0} days, down {1}": [
 "Letzte {0} Tage, minus {1}",
@@ -10329,6 +10739,11 @@
 "Lime",
 "ليمون أخضر"
 ],
+"Line removed, with its reason": [
+"Zeile entfernt, mit Grund",
+"Riga rimossa, con il motivo",
+"سطر محذوف مع سببه"
+],
 "Line total": [
 "Zeilensumme",
 "Totale riga",
@@ -10548,6 +10963,11 @@
 "Als Abfall erfassen",
 "Registra come scarto",
 "سجّله كهدر"
+],
+"Log breakage": [
+"Bruch erfassen",
+"Registra rotture",
+"تسجيل الكسر"
 ],
 "Log empty bottles": [
 "Leere Flaschen erfassen",
@@ -10874,6 +11294,11 @@
 "Piatti principali, {0}. Va in Nuovi piatti, a costo standard finché lo chef non conferma la ricetta.",
 "أطباق رئيسية، {0}. يُضاف إلى الأطباق الجديدة بتكلفة قياسية حتى يؤكد الطاهي وصفته."
 ],
+"Major group": [
+"Hauptgruppe",
+"Gruppo principale",
+"المجموعة الرئيسية"
+],
 "Make it tonight’s special": [
 "Als heutiges Tagesgericht",
 "Fallo diventare il piatto del giorno di stasera",
@@ -11164,10 +11589,20 @@
 "Menù e ricette",
 "القائمة والوصفات"
 ],
+"Menu category": [
+"Menükategorie",
+"Categoria del menu",
+"فئة القائمة"
+],
 "Menu from Simphony": [
 "Menü aus Simphony",
 "Menu da Simphony",
 "القائمة من Simphony"
+],
+"Menu item": [
+"Menüartikel",
+"Voce di menu",
+"صنف القائمة"
 ],
 "Menu item and units, through the item list agreed at onboarding": [
 "Menüartikel und Menge, über die beim Onboarding vereinbarte Artikelliste",
@@ -11193,6 +11628,11 @@
 "Kartenfoto",
 "Foto del menù",
 "صورة القائمة"
+],
+"Menu price": [
+"Menüpreis",
+"Prezzo di menu",
+"سعر القائمة"
 ],
 "Menu price {0}": [
 "Kartenpreis {0}",
@@ -11814,6 +12254,11 @@
 "Ricavi netti (punti vendita F&B)",
 "صافي الإيرادات (منافذ الأغذية والمشروبات)"
 ],
+"Net revenue per day. Last {0} days {1}.": [
+"Nettoumsatz pro Tag. Letzte {0} Tage {1}.",
+"Ricavi netti al giorno. Ultimi {0} giorni {1}.",
+"صافي الإيرادات يوميًا. آخر {0} يومًا {1}."
+],
 "Net sales": [
 "Nettoumsatz",
 "Vendite nette",
@@ -12109,6 +12554,11 @@
 "Senza formaggio",
 "بدون جبن"
 ],
+"No cheese: the recipe on line {0} changes": [
+"Ohne Käse: das Rezept in Zeile {0} ändert sich",
+"Senza formaggio: la ricetta alla riga {0} cambia",
+"بدون جبن: تتغير الوصفة في السطر {0}"
+],
 "No confirmation recorded.": [
 "Keine Bestätigung erfasst.",
 "Nessuna conferma registrata.",
@@ -12318,6 +12768,11 @@
 "Keine Umlagerungen erfasst.",
 "Nessun trasferimento registrato.",
 "لم تُسجل أي تحويلات واردة أو صادرة."
+],
+"No updates.": [
+"Keine Neuigkeiten.",
+"Nessun aggiornamento.",
+"لا توجد تحديثات."
 ],
 "No waste or breakage was recorded for this item at this outlet in the period.": [
 "Für diesen Artikel in diesem Outlet wurde im Zeitraum kein Abfall oder Bruch erfasst.",
@@ -12734,6 +13189,11 @@
 "Note per il fornitore",
 "ملاحظات للمورّد"
 ],
+"Nothing assigned to you right now.": [
+"Ihnen ist gerade nichts zugewiesen.",
+"Al momento non hai nulla assegnato.",
+"لا شيء مُسند إليك حاليًا."
+],
 "Nothing below the threshold": [
 "Nichts unter dem Schwellenwert",
 "Nulla sotto la soglia",
@@ -13143,6 +13603,11 @@
 "Bestand {0} L, Minimum {1}, Maximum {2}.",
 "In giacenza {0} L, minimo {1}, massimo {2}.",
 "المتوفر {0} لتر، الحد الأدنى {1}، الأقصى {2}."
+],
+"On hand {0} units, minimum {1}, maximum {2}, {3} on order.": [
+"Vorrätig {0} Einheiten, Minimum {1}, Maximum {2}, {3} bestellt.",
+"Disponibili {0} unità, minimo {1}, massimo {2}, {3} in ordine.",
+"المتوفر {0} وحدة، الحد الأدنى {1}، الحد الأقصى {2}، {3} قيد الطلب."
 ],
 "On hand {0} units, minimum {1}, maximum {2}.": [
 "Bestand {0} Einheiten, Minimum {1}, Maximum {2}.",
@@ -13829,6 +14294,11 @@
 "Contributo operativo (stima)",
 "المساهمة التشغيلية (تقديرية)"
 ],
+"Operating contribution, {0} days": [
+"Betriebsbeitrag, {0} Tage",
+"Contributo operativo, {0} giorni",
+"المساهمة التشغيلية، {0} يومًا"
+],
 "Operational employee": [
 "Operative Mitarbeitende",
 "Addetto operativo",
@@ -13948,6 +14418,11 @@
 "Bestellung unverändert.",
 "Ordine mantenuto così.",
 "أُبقي الطلب كما هو."
+],
+"Order logged for the supplier with its PDF": [
+"Bestellung mit PDF für den Lieferanten erfasst",
+"Ordine registrato per il fornitore con il suo PDF",
+"سُجّل الطلب للمورد مع ملف PDF"
 ],
 "Order now": [
 "Jetzt bestellen",
@@ -14329,6 +14804,11 @@
 "Confronto punti vendita",
 "مقارنة المنافذ"
 ],
+"Outlet performance": [
+"Leistung der Outlets",
+"Prestazioni dei punti vendita",
+"أداء نقاط البيع"
+],
 "Outlet sales against the guests in house": [
 "Outlet-Umsatz gegen die Gäste im Haus",
 "Vendite dei punti vendita rispetto agli ospiti in casa",
@@ -14385,12 +14865,12 @@
 "السكب الزائد"
 ],
 "Over pouring and missing drinks": [
-"Überschenken und fehlende Getränke",
+"Überausschank und fehlende Getränke",
 "Versamenti eccessivi e bevande mancanti",
 "الإفراط في السكب والمشروبات المفقودة"
 ],
 "Over pouring at {0}": [
-"Überschenken in {0}",
+"Überausschank in {0}",
 "Versamento eccessivo a {0}",
 "الإفراط في السكب في {0}"
 ],
@@ -14503,6 +14983,11 @@
 "Mit Karte bezahlt um {0}:",
 "Pagato con carta alle {0}:",
 "دُفع بالبطاقة الساعة {0}:"
+],
+"Paid by card or cash, {0}": [
+"Bezahlt mit Karte oder bar, {0}",
+"Pagato con carta o contanti, {0}",
+"مدفوع بالبطاقة أو نقدًا، {0}"
 ],
 "Paid by cash": [
 "Bar bezahlt",
@@ -14679,6 +15164,11 @@
 "Termini di pagamento",
 "شروط الدفع"
 ],
+"Payment: card, cash or room": [
+"Zahlung: Karte, bar oder Zimmer",
+"Pagamento: carta, contanti o camera",
+"الدفع: بطاقة أو نقدًا أو على الغرفة"
+],
 "Peixaria Atlântico replied on WhatsApp: only {0} of salmon, at {1} a kilo. Tyll read two proposed changes from the reply. Apply each one to the order, or keep the order as it is.": [
 "Peixaria Atlântico hat per WhatsApp geantwortet: nur {0} Lachs, zu {1} pro Kilo. Tyll hat zwei vorgeschlagene Änderungen gelesen. Übernehmen Sie jede in die Bestellung oder lassen Sie sie unverändert.",
 "Peixaria Atlântico ha risposto su WhatsApp: solo {0} di salmone, a {1} al chilo. Tyll ha letto due modifiche proposte. Applicale all'ordine o mantienilo così.",
@@ -14693,6 +15183,16 @@
 "Personen und zweistufige Anmeldung",
 "Persone e accesso in due passaggi",
 "الأشخاص وتسجيل الدخول بخطوتين"
+],
+"Per check": [
+"Pro Rechnung",
+"Per conto",
+"لكل فاتورة"
+],
+"Per check, per line": [
+"Pro Rechnung, pro Zeile",
+"Per conto, per riga",
+"لكل فاتورة، لكل سطر"
 ],
 "Per kg": [
 "Pro kg",
@@ -15234,6 +15734,11 @@
 "Pianificazione della preparazione, schede sprechi, ordini",
 "تخطيط التحضير وسجلات الهدر والطلبات"
 ],
+"Prep tasks": [
+"Vorbereitungsaufgaben",
+"Attività di preparazione",
+"مهام التحضير"
+],
 "Preparation ticket printed": [
 "Zubereitungsbon gedruckt",
 "Comanda stampata",
@@ -15659,6 +16164,11 @@
 "Quantità di {0}",
 "كمية {0}"
 ],
+"Quick actions": [
+"Schnellaktionen",
+"Azioni rapide",
+"إجراءات سريعة"
+],
 "Quick spot check": [
 "Kurze Stichprobe",
 "Controllo rapido",
@@ -15694,6 +16204,11 @@
 "Tariffa:",
 "السعر:"
 ],
+"Read at the {0} sync": [
+"Beim Abgleich um {0} gelesen",
+"Letto alla sincronizzazione delle {0}",
+"يُقرأ عند المزامنة في {0}"
+],
 "Read clearly": [
 "Klar gelesen",
 "Letto chiaramente",
@@ -15708,6 +16223,11 @@
 "Gelesen aus:",
 "Letto da:",
 "مقروء من:"
+],
+"Read in the hotel's time zone, Europe/Lisbon": [
+"In der Zeitzone des Hotels gelesen, Europe/Lisbon",
+"Letto nel fuso orario dell'hotel, Europe/Lisbon",
+"يُقرأ بتوقيت الفندق، Europe/Lisbon"
 ],
 "Read only. Roles are fixed in this demo, so there are no role changes to record.": [
 "Nur lesen. Die Rollen sind in dieser Demo fest, daher gibt es keine Rollenänderungen zu erfassen.",
@@ -15828,6 +16348,11 @@
 "Rezept und Kosten",
 "Ricetta e costo",
 "الوصفة والتكلفة"
+],
+"Recipe change on the line": [
+"Rezeptänderung in der Zeile",
+"Modifica della ricetta sulla riga",
+"تغيير الوصفة في السطر"
 ],
 "Recipe confirmed": [
 "Rezept bestätigt",
@@ -16619,6 +17144,11 @@
 "Ricavi e profitto netto al giorno negli ultimi {0} giorni, in euro.",
 "الإيرادات وصافي الربح يوميًا لآخر {0} أيام، باليورو."
 ],
+"Revenue and estimated operating contribution, last {0} days": [
+"Umsatz und geschätzter Betriebsbeitrag, letzte {0} Tage",
+"Ricavi e contributo operativo stimato, ultimi {0} giorni",
+"الإيرادات والمساهمة التشغيلية المقدرة، آخر {0} يومًا"
+],
 "Revenue and estimated profit, last {0} days": [
 "Umsatz und geschätzter Gewinn, letzte {0} Tage",
 "Ricavi e profitto stimato, ultimi {0} giorni",
@@ -16628,6 +17158,11 @@
 "Umsatz und Abgleich",
 "Ricavi e riconciliazione",
 "الإيرادات والمطابقة"
+],
+"Revenue centre": [
+"Umsatzzentrum",
+"Centro di ricavo",
+"مركز الإيرادات"
 ],
 "Revenue centres to outlets, menu item numbers to dishes, staff numbers and the room charge tender, set up together and checked on this page.": [
 "Umsatzzentren zu Outlets, Artikelnummern zu Gerichten, Personalnummern und das Zahlungsmittel für Zimmerbelastung, gemeinsam eingerichtet und auf dieser Seite geprüft.",
@@ -16643,6 +17178,11 @@
 "Umsatz wird einmal gezählt. Restaurant- und Zimmerservicebelastungen sind schon im Outlet-Umsatz enthalten; die Buchung auf ein Zimmer verschiebt sie auf die Gästerechnung, und die Bezahlung beim Check-out gleicht sie aus. Keiner der Schritte erhöht den Umsatz.",
 "I ricavi si contano una volta. Gli addebiti di ristorante e servizio in camera sono già nelle vendite del punto vendita; addebitarli in camera li sposta sul conto dell'ospite, e saldare il conto al check-out lo chiude. Nessuno dei due passaggi aggiunge ricavi.",
 "تُحتسب الإيرادات مرة واحدة. رسوم المطعم وخدمة الغرف داخلة أصلًا في مبيعات المنفذ؛ ترحيلها إلى غرفة ينقلها إلى فاتورة النزيل، وتسديد الفاتورة عند المغادرة يقفلها. لا تضيف أي خطوة منهما إيرادًا."
+],
+"Revenue per day, last {0} days": [
+"Umsatz pro Tag, letzte {0} Tage",
+"Ricavi al giorno, ultimi {0} giorni",
+"الإيرادات يوميًا، آخر {0} يومًا"
 ],
 "Revenue recovered": [
 "Umsatz zurückgewonnen",
@@ -16673,6 +17213,11 @@
 "Umsatz, direkte Kosten und geschätzter Beitrag.",
 "Ricavi, costi diretti e contributo stimato.",
 "الإيرادات والتكاليف المباشرة والمساهمة التقديرية."
+],
+"Revenue, {0} days": [
+"Umsatz, {0} Tage",
+"Ricavi, {0} giorni",
+"الإيرادات، {0} يومًا"
 ],
 "Review": [
 "Prüfen",
@@ -17454,6 +17999,11 @@
 "Come nei {0} giorni precedenti",
 "مثل الـ{0} يومًا السابقة"
 ],
+"Same as {0} the period before": [
+"Gleich wie {0} im Zeitraum davor",
+"Uguale a {0} nel periodo precedente",
+"مثل {0} في الفترة السابقة"
+],
 "Same check, same amount, a different room": [
 "Gleiche Rechnung, gleicher Betrag, anderes Zimmer",
 "Stesso conto, stesso importo, camera diversa",
@@ -18080,12 +18630,12 @@
 "عرض الطلبات"
 ],
 "See over pouring": [
-"Überschenken ansehen",
+"Überausschank ansehen",
 "Vedi versamento eccessivo",
 "اعرض الإفراط في السكب"
 ],
 "See over pouring and missing drinks": [
-"Überschenken und fehlende Getränke ansehen",
+"Überausschank und fehlende Getränke ansehen",
 "Vedi versamenti eccessivi e bevande mancanti",
 "اعرض الإفراط في السكب والمشروبات المفقودة"
 ],
@@ -18524,6 +19074,11 @@
 "Quota sulle vendite nette",
 "الحصة من صافي المبيعات"
 ],
+"Share of the check and its name": [
+"Anteil an der Rechnung und sein Name",
+"Quota del conto e il suo nome",
+"حصة من الفاتورة واسمها"
+],
 "Shared by hours worked under the agreed rule.": [
 "Nach Arbeitsstunden gemäß vereinbarter Regel verteilt.",
 "Divise per ore lavorate secondo la regola concordata.",
@@ -18919,6 +19474,11 @@
 "Connesso come",
 "مسجل الدخول باسم"
 ],
+"Simphony data mapping": [
+"Simphony-Datenzuordnung",
+"Mappatura dei dati Simphony",
+"ربط بيانات Simphony"
+],
 "Simulate losing the connection": [
 "Verbindungsverlust simulieren",
 "Simula la perdita di connessione",
@@ -19244,6 +19804,11 @@
 "Consumo del personale",
 "استهلاك الموظفين"
 ],
+"Staff member": [
+"Mitarbeiter",
+"Membro del personale",
+"أحد الموظفين"
+],
 "Staff scan each empty wine or spirit bottle before it goes in the bin, or photograph the crate at close. Where an outlet does, its bottles here are those empties plus the open bottle counted at close. Elsewhere bottles opened are simulated.": [
 "Das Personal scannt jede leere Wein- oder Spirituosenflasche vor dem Entsorgen oder fotografiert die Kiste bei Schichtende. Wo ein Outlet das tut, sind seine Flaschen hier diese Leergüter plus die bei Schichtende gezählte offene Flasche. Anderswo sind geöffnete Flaschen simuliert.",
 "Il personale scansiona ogni bottiglia vuota di vino o liquore prima di buttarla, o fotografa la cassa a fine turno. Dove un punto vendita lo fa, le sue bottiglie qui sono quei vuoti più la bottiglia aperta contata a fine turno. Altrove le bottiglie aperte sono simulate.",
@@ -19443,6 +20008,11 @@
 "Bestand konnte nicht geladen werden.",
 "Non è stato possibile caricare le scorte.",
 "تعذر تحميل المخزون."
+],
+"Stock count": [
+"Bestandszählung",
+"Conteggio scorte",
+"جرد المخزون"
 ],
 "Stock count review": [
 "Prüfung der Inventur",
@@ -19819,6 +20389,11 @@
 "Fatture fornitore, spese e differenze.",
 "فواتير الموردين والمصروفات والفروق."
 ],
+"Supplier price confirmed": [
+"Lieferantenpreis bestätigt",
+"Prezzo del fornitore confermato",
+"تم تأكيد سعر المورد"
+],
 "Supplier reliability": [
 "Lieferantenzuverlässigkeit",
 "Affidabilità dei fornitori",
@@ -20138,6 +20713,11 @@
 "Teammitglied",
 "Membro del team",
 "عضو الفريق"
+],
+"Tender": [
+"Zahlungsart",
+"Metodo di pagamento",
+"وسيلة الدفع"
 ],
 "Terms at this hotel.": [
 "Konditionen in diesem Hotel.",
@@ -22514,6 +23094,11 @@
 "Unità vendute",
 "الوحدات المبيعة"
 ],
+"Units sold and sales": [
+"Verkaufte Einheiten und Umsatz",
+"Unità vendute e vendite",
+"الوحدات المباعة والمبيعات"
+],
 "Unrecorded complimentary drinks": [
 "Nicht erfasste Gratisgetränke",
 "Bevande omaggio non registrate",
@@ -22584,6 +23169,11 @@
 "In aumento da {0} nei {1} giorni precedenti",
 "ارتفاع من {0} في الأيام الـ {1} السابقة"
 ],
+"Up from {0} the period before": [
+"Gestiegen von {0} im Zeitraum davor",
+"In aumento da {0} nel periodo precedente",
+"ارتفاع من {0} في الفترة السابقة"
+],
 "Up {0}": [
 "Plus {0}",
 "Più {0}",
@@ -22608,6 +23198,11 @@
 "Speisekarte per Foto aktualisieren",
 "Aggiornare il menù da una foto",
 "تحديث القائمة من صورة"
+],
+"Updates": [
+"Neuigkeiten",
+"Aggiornamenti",
+"التحديثات"
 ],
 "Updates as you change portions.": [
 "Aktualisiert sich mit den Portionen.",
@@ -23079,13 +23674,18 @@
 "Vodka",
 "فودكا"
 ],
+"Void": [
+"Storno",
+"Storno",
+"إلغاء"
+],
 "Voids": [
 "Stornos",
 "Storni",
 "الإلغاءات"
 ],
 "Voids, refunds and over pouring": [
-"Stornos, Erstattungen und Überschenken",
+"Stornos, Erstattungen und Überausschank",
 "Annullamenti, rimborsi e versamenti eccessivi",
 "الإلغاءات والمبالغ المستردة والإفراط في السكب"
 ],
@@ -23548,6 +24148,11 @@
 "Was kostet jedes Gericht in der Herstellung?",
 "Quanto costa preparare ogni piatto?",
 "كم تكلفة إعداد كل طبق؟"
+],
+"What each Simphony field becomes in Tyll, as the demo connection applies it to the recorded responses.": [
+"Was aus jedem Simphony-Feld in Tyll wird, so wie die Demo-Verbindung es auf die aufgezeichneten Antworten anwendet.",
+"Cosa diventa ogni campo Simphony in Tyll, come la connessione demo lo applica alle risposte registrate.",
+"ما يصبح عليه كل حقل من Simphony في Tyll، كما يطبّقه اتصال العرض على الاستجابات المسجلة."
 ],
 "What each dish costs to make": [
 "Was jedes Gericht in der Herstellung kostet",
@@ -24479,6 +25084,11 @@
 "Il tuo ruolo non registra bottiglie vuote.",
 "دورك لا يسجل الزجاجات الفارغة."
 ],
+"Your tasks": [
+"Ihre Aufgaben",
+"Le tue attività",
+"مهامك"
+],
 "Your workspace is back to the starting demo data.": [
 "Ihr Arbeitsbereich ist wieder auf den Ausgangsdaten der Demo.",
 "Il tuo spazio è tornato ai dati iniziali della demo.",
@@ -24773,6 +25383,11 @@
 "markierte Artikel, eine Schätzung",
 "articoli segnalati, una stima",
 "الأصناف المُعلَّمة، تقدير"
+],
+"flat": [
+"gleich",
+"stabile",
+"ثابت"
 ],
 "food bills for 2 or more guests with no drink billed. A chance to offer a drink, not a loss, and never by waiter name.": [
 "Essensrechnungen für 2 oder mehr Gäste ohne berechnetes Getränk. Eine Gelegenheit, ein Getränk anzubieten, kein Verlust, und nie mit dem Namen der Servicekraft.",
@@ -25098,6 +25713,11 @@
 "zu viel berechnet",
 "fatturato in eccesso",
 "فوترة زائدة"
+],
+"overdue": [
+"überfällig",
+"in ritardo",
+"متأخر"
 ],
 "paid {0} by card at {1}, reopened at {2}, closed again at {3} at {4}, no reason, no approval.": [
 "{0} mit Karte bezahlt um {1}, um {2} wieder geöffnet, mit {3} um {4} erneut abgeschlossen, kein Grund, keine Freigabe.",
@@ -26353,6 +26973,11 @@
 "{0} Kochsahne",
 "{0} panna da cucina",
 "{0} كريمة طبخ"
+],
+"{0} covers, served by {1}": [
+"{0} Gedecke, bedient von {1}",
+"{0} coperti, serviti da {1}",
+"{0} ضيوف، قدّمها {1}"
 ],
 "{0} credited by suppliers": [
 "{0} von Lieferanten gutgeschrieben",
@@ -28124,6 +28749,11 @@
 "{0} in un turno tipico, {1} persone diverse in {2} settimane.",
 "{0} في وردية معتادة، {1} أشخاص مختلفين خلال {2} أسابيع."
 ],
+"{0} on the Simphony menu, {1} mapped to a Tyll dish, {2} new and not costed yet": [
+"{0} auf der Simphony-Karte, {1} einem Tyll-Gericht zugeordnet, {2} neu und noch nicht kalkuliert",
+"{0} nel menu Simphony, {1} collegati a un piatto Tyll, {2} nuovi e non ancora calcolati",
+"{0} في قائمة Simphony، {1} مرتبطة بطبق في Tyll، {2} جديدة لم تُحسب تكلفتها بعد"
+],
 "{0} on the scale, {1} on the note": [
 "{0} auf der Waage, {1} auf dem Lieferschein",
 "{0} sulla bilancia, {1} sulla bolla",
@@ -29354,6 +29984,16 @@
 "{0} × Cassa da {1} ({2} unità)",
 "{0} × صندوق من {1} ({2} وحدات)"
 ],
+"{0} × Case of {1} × {2} L ({3} L)": [
+"{0} × Kiste mit {1} × {2} L ({3} L)",
+"{0} × Cassa da {1} × {2} L ({3} L)",
+"{0} × صندوق من {1} × {2} لتر ({3} لتر)"
+],
+"{0} × Drum of {1} L ({2} L)": [
+"{0} × Fass mit {1} L ({2} L)",
+"{0} × Fusto da {1} L ({2} L)",
+"{0} × برميل {1} لتر ({2} لتر)"
+],
 "{0} × Pack of {1} ({2})": [
 "{0} × Packung {1} ({2})",
 "{0} × Confezione da {1} ({2})",
@@ -29363,6 +30003,11 @@
 "{0} × Pro kg ({1})",
 "{0} × Al kg ({1})",
 "{0} × لكل كغ ({1})"
+],
+"{0} × Tin of {1} L ({2} L)": [
+"{0} × Dose mit {1} L ({2} L)",
+"{0} × Latta da {1} L ({2} L)",
+"{0} × علبة {1} لتر ({2} لتر)"
 ],
 "{0} × {1} (breakage) at {2}": [
 "{0} × {1} (Bruch) in {2}",
@@ -29523,6 +30168,11 @@
 "{0} × {1} wurden in einer Eingabe boniert, auf einer Rechnung für {2} Gäste.",
 "{0} × {1} sono stati battuti in un solo inserimento, su un conto per {2} ospiti.",
 "سُجّل {0} × {1} في إدخال واحد، في فاتورة لعدد {2} ضيوف."
+],
+"{0} × {1}, {2}, costed from its recipe": [
+"{0} × {1}, {2}, nach Rezept kalkuliert",
+"{0} × {1}, {2}, costo dalla ricetta",
+"{0} × {1}، {2}، محسوبة التكلفة من وصفتها"
 ],
 "{0}'s Friday late shift crate waiting to be counted": [
 "Kiste der Freitag-Spätschicht von {0} wartet auf Zählung",

@@ -33,7 +33,7 @@ export interface NavSection {
 
 export const PINNED: NavItem[] = [
   { id: "overview", label: "Overview", href: "/", icon: LayoutDashboard, does: "The hotel today: money lost and saved, what needs you, and each area in one card." },
-  { id: "alerts", label: "Alerts", href: "/alerts", icon: Bell, does: "Everything that needs a decision, largest amount first, each with the button that acts on it." },
+  { id: "alerts", label: "Alerts", href: "/alerts", icon: Bell, does: "Everything that needs a decision: one from each area first, then by amount, each with the button that acts on it." },
   // The one item a hotel group adds, for the regional manager only: no hotel role sees it.
   { id: "group", label: "Hotels", href: "/group", icon: Building2, needs: ["group.view"], does: "Each hotel side by side: how far its rollout is, who uses Tyll by team, and what it is worth." },
 ];

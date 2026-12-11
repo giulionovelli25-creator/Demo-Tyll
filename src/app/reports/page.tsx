@@ -122,7 +122,7 @@ export default function ReportsPage() {
         <SummaryBar
           items={[
             { label: "Net sales, this period", value: money(t.net, { compact: true }), compare: versus(t.net, c.before.net, "up", "the period before"), href: "/money" },
-            { label: "Gross margin", value: fmtPct(t.gpMargin), compare: { text: `${fmtPct(c.before.gpMargin)} the period before`, good: t.gpMargin >= c.before.gpMargin }, href: "/menu" },
+            { label: "Gross margin", value: fmtPct(t.gpMargin), compare: { text: `${t.gpMargin > c.before.gpMargin ? "Up from" : t.gpMargin < c.before.gpMargin ? "Down from" : "Same as"} ${fmtPct(c.before.gpMargin)} the period before`, good: t.gpMargin >= c.before.gpMargin }, href: "/menu" },
             { label: "Orders", value: fmtNum(t.orders), compare: versus(t.orders, c.before.orders, "up", "the period before"), href: "/money?tab=orders" },
             { label: "Waste and breakage", value: money(t.waste + t.breakage, { compact: true }), compare: versus(t.waste + t.breakage, c.before.waste + c.before.breakage, "down", "the period before"), href: "/waste" },
           ]}

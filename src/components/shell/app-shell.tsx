@@ -208,7 +208,7 @@ function LogWasteButton({ user, compact }: { user: User; compact?: boolean }) {
   const openLog = useBreakageSheet((b) => b.set);
   if (!mayLogBreakage(user)) return null;
   return (
-    <button type="button" onClick={() => openLog(true)} className={cn("flex w-full items-center justify-center rounded-full bg-accent font-medium text-on-accent shadow-panel transition-colors duration-150 ease-tyll hover:bg-accent-hover", compact ? "h-10 flex-col gap-0.5 text-xs" : "h-10 gap-2 text-sm")}>
+    <button type="button" onClick={() => openLog(true)} className={cn("flex w-full items-center justify-center rounded-full bg-accent font-medium text-on-accent shadow-panel transition-colors duration-150 ease-tyll hover:bg-accent-hover", compact ? "h-10 flex-col gap-0.5 text-xs" : "h-10 min-w-0 gap-1.5 whitespace-nowrap px-2.5 text-[13px]")}>
       <Trash2 size={compact ? 16 : 17} aria-hidden />{compact ? <span className="sr-only">Log waste</span> : "Log waste"}
     </button>
   );
@@ -514,7 +514,7 @@ function Sidebar({ user }: { user: User }) {
         <div className="space-y-2 xl:hidden"><LogWasteButton user={user} compact /><ScanButton user={user} compact /></div>
         <div className="hidden gap-2 xl:flex">
           {mayLogBreakage(user) && <div className="min-w-0 flex-1"><LogWasteButton user={user} /></div>}
-          <div className={mayLogBreakage(user) ? "w-[92px] shrink-0" : "w-full"}><ScanButton user={user} /></div>
+          <div className={mayLogBreakage(user) ? "shrink-0 [&_button]:gap-1.5 [&_button]:whitespace-nowrap [&_button]:px-2.5 [&_button]:text-[13px]" : "w-full"}><ScanButton user={user} /></div>
         </div>
       </div>
       <nav data-tour="nav" aria-label="Main" className="scroll-thin flex-1 overflow-y-auto px-2 pb-4 pt-1 xl:px-3">

@@ -4,26 +4,33 @@
 // who set it, when and why, and can be taken back so the invoice price applies again.
 import { useState } from "react";
 import { Badge, Button, Note, Panel, cn, report } from "@/components/ui";
-import { ingredientById } from "@/lib/data/catalog";
-import { can } from "@/lib/domain/access";
-import { useApi, useCtx, useUser, personName } from "@/lib/hooks";
+import { ingredientById, propertyById } from "@/lib/data/catalog";
+import { can, homeHotel } from "@/lib/domain/access";
+import { useApi, useCtx, useUser, useView, personName } from "@/lib/hooks";
 import { usePlanDrafts } from "@/lib/plan-hooks";
 import type { IngredientPrice } from "@/lib/server/ingredient-prices";
 import { useDemo } from "@/lib/store";
 import { fmtDate, fmtMoney } from "@/lib/util";
 
-const eur = (n: number) => fmtMoney(n, "EUR", { decimals: true });
 type Out = { prices: IngredientPrice[]; basis: string; windowDays: number; mayEdit: boolean };
 
 export function useIngredientPrices() {
   const version = usePlanDrafts((s) => s.version);
-  return useApi<Out>(`/api/ingredient-prices?propertyId=lis&v=${version}`).data ?? undefined;
+  // The hotel in view, or the person's own hotel when all hotels are chosen: never a hotel of another group.
+  const user = useUser();
+  const { propertyId } = useView();
+  const hotel = propertyId ?? (user ? homeHotel(user) : null);
+  return useApi<Out>(hotel ? `/api/ingredient-prices?propertyId=${hotel}&v=${version}` : null).data ?? undefined;
 }
 
 export function IngredientPrices() {
   const data = useIngredientPrices();
   const ctx = useCtx();
   const user = useUser()!;
+  const { propertyId } = useView();
+  // Prices in the hotel's own currency, unit prices with their decimals.
+  const currency = propertyById[propertyId ?? homeHotel(user)].currency;
+  const eur = (n: number) => fmtMoney(n, currency, { decimals: true });
   const log = useDemo((s) => s.priceLog);
   const mayEdit = can(user, "stock.editPrices");
   const [editing, setEditing] = useState<string | null>(null);

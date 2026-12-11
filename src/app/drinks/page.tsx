@@ -47,7 +47,7 @@ export default function DrinksPage() {
   const go = (id: string) => { setOpened(id); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" })); };
   return (
     <div className="space-y-6">
-      <PageHeader title="Over pouring" lead="Wine and spirits poured but not billed. Simulated data." />
+      <PageHeader title="Over pouring" lead="Simulated data." />
       <SummaryBar
         items={[
           { label: "Not billed this week", value: local(weekValue), tone: "money", compare: versus(weekValue, lastWeekValue, "down"), onClick: () => go("sec-wine") },
