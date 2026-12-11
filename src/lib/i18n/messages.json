@@ -1304,6 +1304,11 @@
 "Analisi",
 "التحليل"
 ],
+"And about {0} hours of work given back to the team this week. Estimate.": [
+"Und etwa {0} Stunden Arbeit, die das Team diese Woche zurückbekommen hat. Schätzung.",
+"E circa {0} ore di lavoro restituite al team questa settimana. Stima.",
+"وحوالي {0} ساعة عمل أُعيدت إلى الفريق هذا الأسبوع. تقدير."
+],
 "And no breakfast bill paid at the table near the time": [
 "Und keine Frühstücksrechnung zu dieser Zeit am Tisch bezahlt",
 "E nessun conto della colazione pagato al tavolo in quell'orario",
@@ -4514,6 +4519,11 @@
 "Variazione costo",
 "تغير التكلفة"
 ],
+"Cost control": [
+"Kostenkontrolle",
+"Controllo costi",
+"مراقبة التكاليف"
+],
 "Cost controller": [
 "Kostencontroller",
 "Controller dei costi",
@@ -4638,6 +4648,11 @@
 "Mitzählen",
 "Contalo",
 "احتسبه"
+],
+"Count lines scanned, with the difference worked out, instead of a sheet typed up later.": [
+"Zählzeilen gescannt, mit berechneter Differenz, statt eines Zettels, der später abgetippt wird.",
+"Righe di conteggio scansionate, con la differenza già calcolata, invece di un foglio da ricopiare dopo.",
+"أسطر جرد ممسوحة ضوئيًا مع حساب الفرق، بدلًا من ورقة تُكتب لاحقًا."
 ],
 "Count paused. Your progress is saved.": [
 "Zählung pausiert. Ihr Fortschritt ist gespeichert.",
@@ -5163,6 +5178,11 @@
 "Wahrscheinlich verspätete Lieferungen stehen unter Bestellen bei Lieferungen mit Risiko.",
 "Le consegne probabilmente in ritardo sono in Ordini, sotto Consegne a rischio.",
 "التوصيلات المرجح تأخرها تظهر في صفحة الطلب تحت توصيلات معرضة للتأخير."
+],
+"Deliveries matched to the order and the invoice line by line, without a calculator.": [
+"Lieferungen Zeile für Zeile mit Bestellung und Rechnung abgeglichen, ohne Taschenrechner.",
+"Consegne confrontate con ordine e fattura riga per riga, senza calcolatrice.",
+"مطابقة التوريدات مع الطلب والفاتورة سطرًا بسطر، دون آلة حاسبة."
 ],
 "Deliveries with a difference per day": [
 "Lieferungen mit Abweichung pro Tag",
@@ -8144,6 +8164,11 @@
 "Ore per {0}",
 "ساعات {0}"
 ],
+"Hours given back this week": [
+"Diese Woche zurückgegebene Stunden",
+"Ore restituite questa settimana",
+"الساعات المُعادة هذا الأسبوع"
+],
 "Hours saved": [
 "Gesparte Stunden",
 "Ore risparmiate",
@@ -9178,6 +9203,11 @@
 "Küche (Speisen)",
 "Cucina (cibo)",
 "المطبخ (أطعمة)"
+],
+"Kitchen and bar teams": [
+"Küchen- und Barteams",
+"Team di cucina e bar",
+"فرق المطبخ والبار"
 ],
 "Kitchen and bar tickets": [
 "Küchen- und Barbons",
@@ -11538,6 +11568,11 @@
 "Morgenbericht, {0}",
 "Briefing del mattino, {0}",
 "الملخص الصباحي، {0}"
+],
+"Morning briefs ready at 7 AM instead of pulling figures together.": [
+"Morgenberichte um 7 Uhr fertig, statt Zahlen zusammenzusuchen.",
+"Riepiloghi del mattino pronti alle 7 invece di raccogliere i numeri a mano.",
+"ملخصات الصباح جاهزة في السابعة بدلًا من جمع الأرقام يدويًا."
 ],
 "Most broken": [
 "Am häufigsten zerbrochen",
@@ -14103,6 +14138,11 @@
 "Bestellungen über {0} oder mit einem Artikel über dem {1}-Fachen des Verbrauchs der letzten {2} Wochen, einem Frischartikel für mehr Tage als seine Haltbarkeit, oder in einem Monat mit geringer Prognosesicherheit. Diese gehen wie jede andere Bestellung an den Einkauf.",
 "Ordini oltre {0}, o con un articolo oltre {1} volte il consumo delle ultime {2} settimane, un fresco che copre più giorni di quanti ne dura, o un mese con previsione poco affidabile. Questi vanno all'ufficio acquisti come ogni altro ordine.",
 "الطلبات فوق {0}، أو التي فيها صنف يزيد على {1} أضعاف استهلاك آخر {2} أسابيع، أو صنف طازج يغطي أيامًا أكثر من صلاحيته، أو شهر بثقة توقع منخفضة. تذهب هذه إلى المشتريات مثل أي طلب آخر."
+],
+"Orders sized from stock, sales and expiry instead of counting shelves and working it out.": [
+"Bestellungen nach Bestand, Verkäufen und Ablaufdaten bemessen, statt Regale zu zählen und selbst zu rechnen.",
+"Ordini calcolati da scorte, vendite e scadenze invece di contare gli scaffali e fare i conti.",
+"طلبات محسوبة من المخزون والمبيعات وتواريخ الانتهاء بدلًا من عدّ الرفوف والحساب يدويًا."
 ],
 "Orders sized to the forecast instead of to par: {0} of {1} purchases in {2} days.": [
 "Bestellungen nach Prognose statt nach Sollbestand: {0} von {1} Einkauf in {2} Tagen.",
@@ -19554,6 +19594,11 @@
 "Uscita da magazzino registrata per più di quanto arrivato",
 "صرف من المخزن مسجل بأكثر مما وصل"
 ],
+"Stores and outlets": [
+"Lager und Outlets",
+"Magazzino e punti vendita",
+"المخازن ونقاط البيع"
+],
 "Story reset: the WhatsApp reply is waiting, the delivery note is ready to check and the margin alerts are open.": [
 "Geschichte zurückgesetzt: Die WhatsApp-Antwort wartet, der Lieferschein ist bereit zur Prüfung und die Margenwarnungen sind offen.",
 "Storia reimpostata: la risposta WhatsApp è in attesa, la bolla è pronta da controllare e gli avvisi margine sono aperti.",
@@ -20338,6 +20383,11 @@
 "Der vollständige Verlauf jeder Bestellung: Anlage, Artikel, gesendete Bons, Änderungen, Endrechnung und Zahlung.",
 "La storia completa di ogni ordine: creazione, articoli, comande, modifiche, conto finale e pagamento.",
 "السجل الكامل لكل طلب: الإنشاء والأصناف والتذاكر المرسلة والتغييرات والفاتورة النهائية والدفع."
+],
+"The counts are this week's records. The minutes each task takes by hand are assumptions from typical hotel routines, so the hours are an estimate. Nobody is timed.": [
+"Die Anzahlen sind die Aufzeichnungen dieser Woche. Die Minuten pro Aufgabe von Hand sind Annahmen aus typischen Hotelabläufen, daher sind die Stunden eine Schätzung. Niemand wird gemessen.",
+"I conteggi sono i registri di questa settimana. I minuti che ogni attività richiede a mano sono ipotesi basate sulle routine tipiche di un hotel, quindi le ore sono una stima. Nessuno viene cronometrato.",
+"الأعداد هي سجلات هذا الأسبوع. الدقائق التي تستغرقها كل مهمة يدويًا افتراضات من الروتين المعتاد في الفنادق، لذا فالساعات تقدير. لا يُقاس وقت أي شخص."
 ],
 "The crate at close, counted by label against the till.": [
 "Die Kiste bei Schicht­ende, nach Etikett gezählt und mit der Kasse abgeglichen.",
@@ -21389,6 +21439,11 @@
 "Questa settimana",
 "هذا الأسبوع"
 ],
+"This week your team logged {0} waste entries and {1} count lines on the phone: about {2} hours of paper sheets nobody had to type up. Estimate.": [
+"Diese Woche hat Ihr Team {0} Abfalleinträge und {1} Zählzeilen am Handy erfasst: etwa {2} Stunden Papierzettel, die niemand abtippen musste. Schätzung.",
+"Questa settimana il tuo team ha registrato {0} sprechi e {1} righe di conteggio sul telefono: circa {2} ore di fogli che nessuno ha dovuto ricopiare. Stima.",
+"هذا الأسبوع سجّل فريقك {0} إدخالات هدر و{1} سطر جرد على الهاتف: حوالي {2} ساعة من الأوراق التي لم يضطر أحد لكتابتها. تقدير."
+],
 "Those entries charge for {0} and the table had {1} guest.": [
 "Diese Eingaben berechnen {0} und am Tisch saß {1} Gast.",
 "Quegli inserimenti ne addebitano {0} e al tavolo c'era {1} ospite.",
@@ -21463,6 +21518,11 @@
 "Zeit",
 "Ora",
 "الوقت"
+],
+"Time given back, last 7 days": [
+"Zurückgegebene Zeit, letzte 7 Tage",
+"Tempo restituito, ultimi 7 giorni",
+"الوقت المُعاد، آخر 7 أيام"
 ],
 "Time zone": [
 "Zeitzone",
@@ -23134,6 +23194,11 @@
 "Scarti e rotture al costo, al giorno. Questa settimana {0}.",
 "الهدر والكسر بالتكلفة يوميًا. هذا الأسبوع {0}."
 ],
+"Waste and breakage logged in two taps instead of a paper sheet typed up at close.": [
+"Abfall und Bruch mit zwei Tipps erfasst statt auf Papier, das bei Schichtende abgetippt wird.",
+"Sprechi e rotture registrati in due tocchi invece di un foglio da ricopiare a fine turno.",
+"تسجيل الهدر والكسر بلمستين بدلًا من ورقة تُكتب عند الإغلاق."
+],
 "Waste and breakage per day, last {0} days": [
 "Abfall und Bruch pro Tag, letzte {0} Tage",
 "Scarti e rotture al giorno, ultimi {0} giorni",
@@ -24113,6 +24178,16 @@
 "Innerhalb von {0} Tagen, {1}",
 "Entro {0} giorni, {1}",
 "خلال {0} أيام، {1}"
+],
+"Work the team did not have to do since {0}, counted from each hotel's records. Simulated data.": [
+"Arbeit, die das Team seit {0} nicht erledigen musste, gezählt aus den Aufzeichnungen jedes Hotels. Simulierte Daten.",
+"Lavoro che il team non ha dovuto fare dal {0}, contato dai registri di ogni hotel. Dati simulati.",
+"عمل لم يضطر الفريق للقيام به منذ {0}، محسوب من سجلات كل فندق. بيانات محاكاة."
+],
+"Work the team did not have to do since {0}, counted from this hotel's records. Simulated data.": [
+"Arbeit, die das Team seit {0} nicht erledigen musste, gezählt aus den Aufzeichnungen dieses Hotels. Simulierte Daten.",
+"Lavoro che il team non ha dovuto fare dal {0}, contato dai registri di questo hotel. Dati simulati.",
+"عمل لم يضطر الفريق للقيام به منذ {0}، محسوب من سجلات هذا الفندق. بيانات محاكاة."
 ],
 "Worked example: a Coke removed after it was sent to the bar": [
 "Ausgearbeitetes Beispiel: eine Cola, entfernt nachdem sie an die Bar ging",
@@ -28643,6 +28718,11 @@
 "{0} diese Woche",
 "{0} questa settimana",
 "{0} هذا الأسبوع"
+],
+"{0} this week, about {1} minutes each": [
+"{0} diese Woche, je etwa {1} Minuten",
+"{0} questa settimana, circa {1} minuti ciascuno",
+"{0} هذا الأسبوع، حوالي {1} دقيقة لكل منها"
 ],
 "{0} to": [
 "{0} auf",

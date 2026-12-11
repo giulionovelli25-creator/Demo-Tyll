@@ -127,3 +127,33 @@ export function tyllValue(saved30: number, purchases30: number, { hotels = 1, ho
 
 /** The assumed hourly cost (`HOURLY_RATE`, euros) in another currency, at the rates finance set. An estimate. */
 export const hourlyIn = (currency: Currency) => (currency === "EUR" ? HOURLY_RATE : Math.round(HOURLY_RATE * fxRate("EUR", currency) * 1000) / 1000);
+
+/**
+ * Time Tyll gave back to the team in the last 7 days, counted from this hotel's own records.
+ * The counts are real records of the demo; the minutes each one saves are assumptions, listed on screen. An estimate.
+ */
+export const TIME_BACK: { key: "order" | "check" | "waste" | "count" | "brief"; team: string; what: string; minutes: number }[] = [
+  { key: "order", team: "Purchasing", what: "Orders sized from stock, sales and expiry instead of counting shelves and working it out", minutes: 20 },
+  { key: "check", team: "Cost control", what: "Deliveries matched to the order and the invoice line by line, without a calculator", minutes: 12 },
+  { key: "count", team: "Stores and outlets", what: "Count lines scanned, with the difference worked out, instead of a sheet typed up later", minutes: 1.5 },
+  { key: "waste", team: "Kitchen and bar teams", what: "Waste and breakage logged in two taps instead of a paper sheet typed up at close", minutes: 2 },
+  { key: "brief", team: "Managers", what: "Morning briefs ready at 7 AM instead of pulling figures together", minutes: 20 },
+];
+
+export interface TimeBackRow { key: (typeof TIME_BACK)[number]["key"]; team: string; what: string; minutes: number; count: number; hours: number }
+
+export function timeGivenBack(data: { deliveries: readonly { propertyId: string; date: string; status: string }[]; wasteLogs: readonly WasteLog[]; counts: readonly { propertyId: string; date: string }[] }, propertyIds: readonly string[], today = DEMO_TODAY): { rows: TimeBackRow[]; hours: number; from: string } {
+  const from = addDays(today, -6);
+  const inWeek = (d: string) => d >= from && d <= today;
+  const hotels = new Set(propertyIds);
+  const delivered = data.deliveries.filter((d) => hotels.has(d.propertyId) && d.status === "delivered" && inWeek(d.date)).length;
+  const count = {
+    order: delivered,
+    check: delivered,
+    count: data.counts.filter((c) => hotels.has(c.propertyId) && inWeek(c.date)).length,
+    waste: data.wasteLogs.filter((w) => hotels.has(outletById[w.outletId]?.propertyId ?? "") && inWeek(w.date)).length,
+    brief: 7 * hotels.size,
+  };
+  const rows = TIME_BACK.map((t) => ({ ...t, count: count[t.key], hours: Math.round((count[t.key] * t.minutes) / 6) / 10 }));
+  return { rows, hours: Math.round(sum(rows, (r) => r.hours)), from };
+}

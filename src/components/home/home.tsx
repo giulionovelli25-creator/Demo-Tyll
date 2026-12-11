@@ -6,7 +6,7 @@ import { useAutoOrder, useRequests } from "@/lib/plan-hooks";
 import { featureOn } from "@/lib/features";
 import Link from "next/link";
 import { OrderNowButton, orderable } from "@/components/stock/order-now";
-import { ChevronRight, Sunrise } from "lucide-react";
+import { ChevronRight, Clock3, Sunrise } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { MODULE_ICON, MODULE_TONE } from "@/components/theme";
 import { Drawer, EmptyState, Field, Note, OutletDot, PageHeader, Skeleton, WidgetError, cn, linkButton, textLink } from "@/components/ui";
@@ -14,7 +14,7 @@ import { useSearchParams } from "next/navigation";
 import type { Currency } from "@/lib/types";
 import { StripTrend } from "@/components/charts";
 import { ribbon } from "@/lib/wave";
-import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, valueForHotel, byDay, hourlyIn, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
+import { HOURLY_RATE, OVER_ORDERING_SHARE, ROLE_HOURS, timeGivenBack, valueForHotel, byDay, hourlyIn, tyllValue, versus, wasteInCurrency, weekSums, type LeakRow } from "@/lib/domain/trends";
 import { buildLedger, mergeLedgers, purchasesOf, useHotelLedger, type HotelLedger } from "@/lib/ledger";
 import { useDailyTotals, useDeliveryChecks, useUnexplained } from "@/lib/strip-data";
 import { useAlertFeed } from "@/lib/alert-feed";
@@ -289,7 +289,7 @@ export function Home() {
   const [brief, setBrief] = useState(false);
   // ?open=value opens Tyll's value straight away (the last stop of the full story tour).
   const opened = useSearchParams()?.get("open");
-  const [breakdown, setBreakdown] = useState<"lost" | "saved" | "value" | null>(opened === "value" ? "value" : null);
+  const [breakdown, setBreakdown] = useState<"lost" | "saved" | "value" | "time" | null>(opened === "value" ? "value" : null);
   // This month: every kind of loss Tyll measures, and what was saved on each. Each part links to its records. One hotel
   // in view is worked out from the figures above. With several, each hotel is worked out on its own, as on Hotels, and
   // added up in the view's currency, so drinks, invoices and counts of every hotel count, and hours are saved in each.
@@ -303,6 +303,8 @@ export function Home() {
   const merged = useMemo(() => (many && hotelsInView.every((id) => parts[id]?.ready) ? mergeLedgers(hotelsInView.map((id) => parts[id]), sel.currency) : null), [many, hotelsInView, parts, sel.currency]);
   const ledger = merged?.ledger ?? one;
   // Purchases of the hotels in view only, each converted from its own currency.
+  // Work the team did not have to do this week, counted from the hotel's own records. The minutes each are assumptions.
+  const timeBack = useMemo(() => timeGivenBack(ctx.data, hotelsInView), [ctx.data, hotelsInView]);
   const purchases30 = useMemo(() => merged?.purchases30 ?? purchasesOf(ctx.data.deliveries, hotelsInView, sel.currency), [merged, ctx.data.deliveries, hotelsInView, sel.currency]);
   const value = merged?.value ?? tyllValue(ledger.saved, purchases30, { hourly: hourlyIn(sel.currency) });
   const settlingGroup = many && !merged;
@@ -362,6 +364,11 @@ export function Home() {
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => setBreakdown("time")} aria-haspopup="dialog" className="group mx-3 mb-2 flex w-[calc(100%-1.5rem)] items-center gap-2 rounded-[var(--radius-control)] px-2 py-1.5 text-start text-[13px] text-graphite transition-colors duration-150 hover:bg-cloud sm:mx-4 sm:w-[calc(100%-2rem)] sm:px-3">
+            <Clock3 size={14} className="shrink-0 text-steel" aria-hidden />
+            <span className="min-w-0 flex-1">{`And about ${timeBack.hours} hours of work given back to the team this week. Estimate.`}</span>
+            <ChevronRight size={13} className="shrink-0 text-fog transition-transform duration-150 ease-tyll group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden />
+          </button>
           <div className="border-t border-hair px-5 pb-2 pt-2.5 sm:px-7">
             <StripTrend height={60} goodWhen="down" title="Money lost per day, last 30 days" points={lostDaily} format={(n) => money(n)}
               explain="Everything the hotel lost each day: waste, breakage and drinks not billed. Switch on revenue to see whether losses rise with how busy it is."
@@ -445,6 +452,21 @@ export function Home() {
           <span><span className="block font-medium text-ink">Tyll value this year</span><span className="text-xs text-graphite">Losses stopped, less over-ordering and {value.hoursWeek} hours a week saved. Estimate.</span></span>
           <span className="num shrink-0 font-medium text-ink">{money(value.total)}</span>
         </button>
+      </Drawer>
+
+      <Drawer open={breakdown === "time"} onClose={() => setBreakdown(null)} title="Time given back, last 7 days" description={`Work the team did not have to do since ${fmtDate(timeBack.from)}, counted from ${many ? "each hotel's" : "this hotel's"} records. Simulated data.`}>
+        <div className="space-y-5 text-sm">
+          <div className="rounded-[var(--radius-control)] bg-cloud px-4 py-3"><p className="text-xs text-steel">Hours given back this week</p><p className="num mt-0.5 text-[24px] font-medium text-ink">{timeBack.hours} h</p></div>
+          <ul className="divide-y divide-hair">
+            {timeBack.rows.map((r) => (
+              <li key={r.key} className="flex items-baseline justify-between gap-3 py-2.5">
+                <span><span className="block font-medium text-ink">{r.team}</span><span className="block text-xs text-graphite">{`${r.what}.`}</span><span className="num block text-xs text-steel">{`${r.count} this week, about ${r.minutes} minutes each`}</span></span>
+                <span className="num shrink-0 font-medium text-ink">{r.hours} h</span>
+              </li>
+            ))}
+          </ul>
+          <Note>The counts are this week&apos;s records. The minutes each task takes by hand are assumptions from typical hotel routines, so the hours are an estimate. Nobody is timed.</Note>
+        </div>
       </Drawer>
 
       <Drawer open={breakdown === "value"} onClose={() => setBreakdown(null)} title="Tyll value this year" description="At the rate of the last 30 days. Every part is an estimate, and the assumptions are listed. Simulated data.">

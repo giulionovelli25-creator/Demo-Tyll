@@ -14,6 +14,7 @@ import { Badge, Button, EmptyState, Field, Note, cn, toast } from "@/components/
 import { INGREDIENTS, ingredientById, itemById, outletById, propertyById } from "@/lib/data/catalog";
 import { allowedOutlets, allowedProperties, can } from "@/lib/domain/access";
 import { wasteCost } from "@/lib/domain/inventory";
+import { timeGivenBack } from "@/lib/domain/trends";
 import { hm, useBell, useLiveGet, useRoomsBoard } from "@/lib/guest-hooks";
 import { personName, useCtx, useView } from "@/lib/hooks";
 import { REASON_LABEL } from "@/lib/labels";
@@ -85,11 +86,19 @@ function StaffHome() {
   const alerts = useOpsAlerts().data?.alerts ?? [];
   const mine = useShared((s) => s.waste).filter((w) => w.byUser === user.id).sort((a, b) => b.seq - a.seq).slice(0, 3);
   const counts = useShared((s) => s.counts).filter((c) => c.byUser === user.id).slice(-2).reverse();
+  // What the phone saved the team this week: waste and count sheets nobody had to write up. Counted from the hotel's records.
+  const ctx = useCtx();
+  const team = useMemo(() => {
+    const t = timeGivenBack(ctx.data, allowedProperties(user));
+    const waste = t.rows.find((r) => r.key === "waste")!, count = t.rows.find((r) => r.key === "count")!;
+    return { waste: waste.count, count: count.count, hours: Math.round((waste.hours + count.hours) * 2) / 2 };
+  }, [ctx.data, user]);
   return (
     <div className="space-y-7">
       <div>
         <p className="text-[15px] text-steel">Good evening</p>
         <h1 className="text-[28px] leading-tight tracking-[-0.02em]">{user.name.split(" ")[0]}</h1>
+        {team.hours > 0 && <p className="mt-2 rounded-2xl bg-mist px-4 py-3 text-[13px] text-graphite">This week your team logged {team.waste} waste entries and {team.count} count lines on the phone: about {team.hours} hours of paper sheets nobody had to type up. Estimate.</p>}
       </div>
       <section data-tour="staff-tasks" aria-labelledby="t-tasks">
         <h2 id="t-tasks" className="mb-2 text-[13px] font-medium text-graphite">Your tasks</h2>
