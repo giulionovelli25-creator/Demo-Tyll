@@ -110,6 +110,8 @@ Then ask for the next step directly: a Simphony sandbox account for one hotel, a
 
 ## Questions to expect
 
+- **"What does it do for my staff, not just my costs?"** On Overview, click the line under the two figures, "hours of work given back". It counts this week's records (orders worked out, deliveries checked, count lines, waste entries, morning briefs) and shows the time each task takes by hand. Say: "The counts are real records; the minutes are our assumption, and nobody is timed." Then switch to a waiter (http://localhost:3290/staff): the first line tells the team what the phone saved them this week.
+
 - **SSO, a separate environment, a live purchasing platform, SAP or NetSuite:** planned, see PHASE2.md. Today, Connections lists the purchasing platform as planned, and the finance export is a file to download (CSV or JSON). No accounting system is connected.
 - **Where do exchange rates come from?** Finance sets them in Settings › Hotel. Each order keeps the rate it was made with.
 - **Is anything here AI or a live connection?** No. Every figure is simulated data and says so.
