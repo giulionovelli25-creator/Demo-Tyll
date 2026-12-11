@@ -4,25 +4,28 @@ import { Camera, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Badge, Delta, Note, Panel, Skeleton, TableWrap, Tabs, Td, Th, cn, rowClass, textLink } from "@/components/ui";
 import { MoreDetail } from "@/components/disclosure";
-import { can } from "@/lib/domain/access";
+import { can, homeHotel } from "@/lib/domain/access";
 import { MenuPhotoDrawer } from "./menu-photo";
 import { RecipePhotoDrawer } from "./recipe-photo";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MENU_ITEMS, ingredientById } from "@/lib/data/catalog";
-import { basePriceAt, ingredientCostAt, itemCostAt, recipeBreakdown } from "@/lib/domain/pricing";
+import { MENU_ITEMS, ingredientById, propertyById } from "@/lib/data/catalog";
+import { hotelPriceAt, ingredientCostIn, itemCostAt, recipeBreakdown } from "@/lib/domain/pricing";
 import { useCtx, useView } from "@/lib/hooks";
 import { DATA_START, DEMO_TODAY, fmtMoney, fmtPct, fmtQty } from "@/lib/util";
 import { MenuSyncLine, Modifiers, NewDishes, useMenu } from "./menu-sync";
 import { IngredientPrices, useIngredientPrices } from "./ingredient-prices";
 
-const aed = (n: number) => fmtMoney(n, "EUR", { decimals: true });
 
 const VIEWS = ["recipes", "new", "prices", "modifiers"] as const;
 type View = (typeof VIEWS)[number];
 
 export function Recipes() {
   const ctx = useCtx();
-  const { user } = useView();
+  const { user, propertyId } = useView();
+  // The hotel in view, or the person's own hotel when all hotels are chosen. Every price and cost is in its currency.
+  const hotel = propertyId ?? homeHotel(user);
+  const factor = propertyById[hotel].costFactor;
+  const aed = (n: number) => fmtMoney(n, propertyById[hotel].currency, { decimals: true });
   const params = useSearchParams();
   const mayMenu = can(user, "menu.update");
   const [menuPhoto, setMenuPhoto] = useState(params.get("scan") === "menu" && mayMenu);
@@ -35,10 +38,10 @@ export function Recipes() {
   // A margin alert from a confirmed price rise marks its dish: the margin before and after at the new price.
   const alertOf = (id: string) => menu?.marginAlerts.find((a) => a.itemId === id);
   // The till's price where the morning sync found a change; otherwise the group list price.
-  const priceOf = (id: string) => menu?.prices[id] ?? basePriceAt(id, DEMO_TODAY);
+  const priceOf = (id: string) => menu?.prices[id] ?? hotelPriceAt(id, hotel, DEMO_TODAY);
   // Ingredient prices: an override where one is set, else the weighted average of approved supplier invoices.
   const prices = useIngredientPrices();
-  const unit = (g: string) => ctx.overrides.find((o) => o.id === g)?.value ?? prices?.prices.find((p) => p.ingredientId === g)?.wac ?? ingredientCostAt(g, DEMO_TODAY, ctx.overrides);
+  const unit = (g: string) => ctx.overrides.find((o) => o.id === g)?.value ?? prices?.prices.find((p) => p.ingredientId === g)?.wac ?? ingredientCostIn(g, hotel, DEMO_TODAY, ctx.overrides);
 
   // One part at a time: the recipes, the new dishes from the till, ingredient prices and modifiers. The address keeps the
   // part (&view=), so the chef's alert opens straight on the new dishes.
@@ -77,7 +80,7 @@ export function Recipes() {
             <tbody>
               {recipes.map((item) => {
                 const cost = (item.recipe ?? []).reduce((t, l) => t + l.qty * unit(l.ingredientId), 0);
-                const start = itemCostAt(item.id, DATA_START, ctx.overrides);
+                const start = itemCostAt(item.id, DATA_START, ctx.overrides) * factor;
                 const price = priceOf(item.id);
                 const isOpen = open === item.id;
                 const lines = recipeBreakdown(item, DEMO_TODAY, ctx.overrides).map((l) => ({ ...l, unitCost: unit(l.ingredientId), cost: l.qty * unit(l.ingredientId) }));

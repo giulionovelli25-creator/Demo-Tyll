@@ -3,7 +3,7 @@
 // it can be taken back so the invoice price applies again. Recipes and stock values read the same figure.
 import { INGREDIENTS, supplierById } from "../data/catalog";
 import { allowedProperties, can } from "../domain/access";
-import { ingredientCostAt } from "../domain/pricing";
+import { ingredientCostIn } from "../domain/pricing";
 import type { Role, User } from "../types";
 import { DEMO_TODAY, addDays, round2 } from "../util";
 import { approvedInvoiceLines } from "./finance";
@@ -49,7 +49,7 @@ export function priceTable(s: Shape, propertyId: string, today = DEMO_TODAY): In
     const ov = rec?.priceOverrides.find((p) => p.id === g.id);
     const log = ov ? rec?.priceLog.find((e) => e.ingredientId === g.id && !e.cleared) : undefined;
     const override = ov && log ? { price: ov.value, by: log.by, role: log.role, at: log.at, reason: log.reason ?? "No reason given (set before reasons were asked)" } : null;
-    const effective = override?.price ?? wac ?? round2(ingredientCostAt(g.id, today));
+    const effective = override?.price ?? wac ?? round2(ingredientCostIn(g.id, propertyId, today));
     return {
       ingredientId: g.id, wac, invoices: new Set(mine.map((l) => l.ref)).size,
       last: lastLine ? { price: round2(lastLine.price), date: lastLine.date, supplier: supplierById[lastLine.supplierId]?.name ?? lastLine.supplierId, ref: lastLine.ref } : null,

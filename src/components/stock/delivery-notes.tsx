@@ -9,12 +9,13 @@ import { Camera, FileImage } from "lucide-react";
 import { Section } from "@/components/disclosure";
 import { FirstHint } from "@/components/first-hint";
 import { Badge, Button, Drawer, Field, Note, Panel, TableWrap, Td, Th, cn, rowClass, textLink, toast } from "@/components/ui";
-import { ingredientById } from "@/lib/data/catalog";
-import { personName } from "@/lib/hooks";
+import { ingredientById, propertyById } from "@/lib/data/catalog";
+import { personName, useView } from "@/lib/hooks";
 import { useMutate, usePlanDrafts } from "@/lib/plan-hooks";
 import { api } from "@/lib/api";
 import type { NoteRead, DeliveryNoteRecord, CreditsOut, CreditView } from "@/lib/server/delivery-notes";
-import { fmtDate } from "@/lib/util";
+import { fmtDate, fmtMoney } from "@/lib/util";
+import { homeHotel } from "@/lib/domain/access";
 import { LinePhotos, photosBody, photosLeft, type LinePhotoState } from "./receiving-photos";
 
 export interface NotesPayload {
@@ -25,8 +26,12 @@ export interface NotesPayload {
   credits: CreditsOut | null;
 }
 
-const eur = (n: number) => `€${n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const eur0 = (n: number) => `€${Math.round(n).toLocaleString("en-GB")}`;
+/** Money in the currency of the hotel these notes belong to (the person's own hotel, as on the server), never a fixed €. */
+function useMoney() {
+  const { user } = useView();
+  const currency = propertyById[homeHotel(user)].currency;
+  return { eur: (n: number) => fmtMoney(n, currency, { decimals: true }), eur0: (n: number) => fmtMoney(Math.round(n), currency) };
+}
 const STATUS: Record<string, { label: string; tone: "warn" | "pos" | "neutral" | "accent" }> = {
   requested: { label: "Requested", tone: "accent" },
   reminder_sent: { label: "Reminder sent", tone: "warn" },
@@ -41,6 +46,7 @@ export interface CreditTotals extends Part { chasing: number; writtenOff: number
 // ---- Credit requests -------------------------------------------------------------------------------------------------
 
 export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; totals: CreditTotals; refresh: () => void }) {
+  const { eur, eur0 } = useMoney();
   const [all, setAll] = useState(false);
   const [evidence, setEvidence] = useState<CreditView | null>(null);
   const [writing, setWriting] = useState<string | null>(null);
@@ -164,6 +170,7 @@ export function CreditRequests({ c, totals: t, refresh }: { c: CreditsOut; total
 // ---- Delivery notes --------------------------------------------------------------------------------------------------
 
 export function DeliveryNotes({ data, refresh, priced }: { data: NotesPayload; refresh: () => void; priced: boolean }) {
+  const { eur } = useMoney();
   // ?scan=note (the Scan action) opens the capture on the first delivery waiting for its note. This panel renders in the browser only.
   const [drawer, setDrawer] = useState<{ requestId: string | null } | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("scan") === "note" && data.mayConfirm ? { requestId: data.waiting[0]?.id ?? null } : null));
   const [viewing, setViewing] = useState<DeliveryNoteRecord | null>(null);
@@ -255,6 +262,7 @@ function NoteImage({ src, alt, thumb }: { src: string; alt: string; thumb?: bool
 }
 
 function ReadLines({ lines, priced, edit, onEdit, extra }: { lines: NoteRead["sample"]["lines"]; priced: boolean; edit?: boolean; onEdit?: (g: string, f: "qty" | "price", v: number) => void; extra?: (g: string, qty: number, unit: string) => React.ReactNode }) {
+  const { eur } = useMoney();
   return (
     <ul className="space-y-2" aria-label="What Tyll read">
       {lines.map((l) => {
@@ -282,6 +290,7 @@ function ReadLines({ lines, priced, edit, onEdit, extra }: { lines: NoteRead["sa
 }
 
 function CaptureDrawer({ start, data, priced, onClose, onDone }: { start: string | null; data: NotesPayload; priced: boolean; onClose: () => void; onDone: () => void }) {
+  const { eur } = useMoney();
   const [requestId, setRequestId] = useState<string | null>(start);
   const [photo, setPhoto] = useState<string | null>(null);
   const [read, setRead] = useState<NoteRead | null>(null);

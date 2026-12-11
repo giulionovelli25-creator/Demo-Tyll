@@ -5,7 +5,7 @@
 import { getDataset } from "../data/generate";
 import { ingredientById, outletById, outletsOfProperty, userById } from "../data/catalog";
 import { allowedOutlets, allowedProperties, can, homeHotel } from "../domain/access";
-import { ingredientCostAt } from "../domain/pricing";
+import { ingredientCostIn } from "../domain/pricing";
 import { STATUS_LABEL, chargedByOutlet, issuedOf, itemsText, leaks, matchItem, matchOutlet, placeName, statusOf, stillToCome, type Leak, type ReqLine, type Requisition } from "../domain/requisitions";
 import { convert, normUnit } from "../domain/units";
 import type { User } from "../types";
@@ -36,7 +36,7 @@ export function mainStock(user: User, propertyId = homeHotel(user)): Map<string,
 }
 export const unitCostOf = (propertyId = "lis") => {
   const table = priceTable(loadStore(), propertyId);
-  return (g: string) => table.find((p) => p.ingredientId === g)?.effective ?? round2(ingredientCostAt(g, DEMO_TODAY));
+  return (g: string) => table.find((p) => p.ingredientId === g)?.effective ?? round2(ingredientCostIn(g, propertyId, DEMO_TODAY));
 };
 
 // ---- Reading a slip ------------------------------------------------------------------------------------------------

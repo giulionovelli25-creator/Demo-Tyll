@@ -70,6 +70,12 @@ export function displayFormatsFor(user: User): Record<string, DisplayFormat | nu
   return Object.fromEntries(allowedProperties(user).map((p) => [p, displayFormat(localFor(p, s))]));
 }
 
+/** Each hotel's time zone as saved in Settings, Hotel, for the screens that show its records' times (order history). */
+export function timeZonesFor(user: User): Record<string, string> {
+  const s = loadStore();
+  return Object.fromEntries(allowedProperties(user).map((p) => [p, localFor(p, s).timeZone]));
+}
+
 const pct = (v: number) => fmtPct(v, v * 100 % 1 ? 1 : 0);
 
 /** Rates into a hotel's currency: for a supplier that bills in another currency, or to add the group's hotels together. */

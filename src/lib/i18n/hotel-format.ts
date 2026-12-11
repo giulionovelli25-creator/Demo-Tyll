@@ -6,7 +6,7 @@ import type { DisplayFormat } from "../domain/hotel-local";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const SIGNS = ["€", "£", "AED", "SAR", "OMR", "KWD", "BHD", "USD"];
+const SIGNS = ["€", "£", "AED", "SAR", "OMR", "KWD", "BHD", "USD", "CHF"];
 const SP = "[\\u00a0 ]";
 
 export const HOTEL_MONEY = `[−-]?(?:€|£|(?:AED|SAR|OMR|KWD|BHD|USD)${SP})[−-]?\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?[kKmM]?(?!\\d|[,.]\\d)`;

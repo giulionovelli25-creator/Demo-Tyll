@@ -40,7 +40,7 @@ interface Country {
 export const COUNTRIES: Record<string, Country> = {
   DE: { name: "Germany", currency: "EUR", vat: { food: 0.07, drinks: 0.19, inventory: 0.19 }, vatName: "USt", timeZone: "Europe/Berlin", dateFormat: "dd.mm.yyyy", numberFormat: "1.234,56" },
   AT: { name: "Austria", currency: "EUR", vat: { food: 0.1, drinks: 0.2, inventory: 0.2 }, vatName: "USt", timeZone: "Europe/Vienna", dateFormat: "dd.mm.yyyy", numberFormat: "1.234,56" },
-  CH: { name: "Switzerland", currency: "EUR", vat: { food: 0.026, drinks: 0.081, inventory: 0.081 }, vatName: "MWST", timeZone: "Europe/Zurich", dateFormat: "dd.mm.yyyy", numberFormat: "1.234,56" },
+  CH: { name: "Switzerland", currency: "CHF", vat: { food: 0.026, drinks: 0.081, inventory: 0.081 }, vatName: "MWST", timeZone: "Europe/Zurich", dateFormat: "dd.mm.yyyy", numberFormat: "1.234,56" },
   NL: { name: "Netherlands", currency: "EUR", vat: { food: 0.09, drinks: 0.21, inventory: 0.21 }, vatName: "btw", timeZone: "Europe/Amsterdam", dateFormat: "dd/mm/yyyy", numberFormat: "1.234,56" },
   BE: { name: "Belgium", currency: "EUR", vat: { food: 0.06, drinks: 0.21, inventory: 0.21 }, vatName: "btw/TVA", timeZone: "Europe/Brussels", dateFormat: "dd/mm/yyyy", numberFormat: "1.234,56" },
   FR: { name: "France", currency: "EUR", vat: { food: 0.055, drinks: 0.2, inventory: 0.2 }, vatName: "TVA", timeZone: "Europe/Paris", dateFormat: "dd/mm/yyyy", numberFormat: "1 234,56" },

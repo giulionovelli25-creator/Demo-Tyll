@@ -15,6 +15,7 @@ export const CURRENCIES: Record<Currency, { decimals: 2 | 3; sign: string; name:
   BHD: { decimals: 3, sign: "BHD ", name: "Bahraini dinar" },
   USD: { decimals: 2, sign: "USD ", name: "US dollar" },
   GBP: { decimals: 2, sign: "£", name: "Pound sterling" },
+  CHF: { decimals: 2, sign: "CHF ", name: "Swiss franc" },
 };
 
 export const isCurrency = (v: unknown): v is Currency => typeof v === "string" && v in CURRENCIES;

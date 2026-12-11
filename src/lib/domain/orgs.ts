@@ -3,12 +3,15 @@
 // `lib/server/tenant.ts`), and access rules never offer a hotel of another group. SECURITY.md explains the design.
 import { GROUP_NAME, PROPERTIES, userById } from "../data/catalog";
 import { DEMO_GROUP, DEMO_GROUP_NAME, DEMO_REGIONS } from "../data/demo-group";
-import type { Property, User } from "../types";
+import type { Currency, Property, User } from "../types";
 
 /** Group > Region (optional) > Hotel > Outlet. A hotel names its region (`Property.regionId`); an outlet names its hotel. */
 export interface Org {
   id: string;
   name: string;
+  /** The currency the group reports in: totals across hotels in different currencies are converted into it at the rates
+   * finance set. Each hotel still works in its own currency. */
+  currency?: Currency;
 }
 
 /** A set of a group's hotels, usually by country or area, overseen by a regional manager. Optional: Lumière Hotels has none. */
@@ -21,7 +24,7 @@ export interface Region {
 /** The demo's own group. Hotels and people without a group id belong to it, so existing records need no change. */
 export const DEFAULT_ORG = "lumiere";
 
-export const ORGS: Org[] = [{ id: DEFAULT_ORG, name: GROUP_NAME }, { id: DEMO_GROUP, name: DEMO_GROUP_NAME }];
+export const ORGS: Org[] = [{ id: DEFAULT_ORG, name: GROUP_NAME, currency: "EUR" }, { id: DEMO_GROUP, name: DEMO_GROUP_NAME, currency: "EUR" }];
 
 export const REGIONS: Region[] = [...DEMO_REGIONS];
 
@@ -30,6 +33,8 @@ export const isOrgId = (v: unknown): v is string => typeof v === "string" && /^[
 
 export const orgById = (id: string): Org | undefined => ORGS.find((o) => o.id === id);
 export const orgOfUser = (user: Pick<User, "orgId">): string => user.orgId ?? DEFAULT_ORG;
+/** The currency a group reports its totals in (euros unless the group sets another). */
+export const reportingCurrency = (orgId: string): Currency => orgById(orgId)?.currency ?? "EUR";
 export const orgOfProperty = (p: Pick<Property, "orgId">): string => p.orgId ?? DEFAULT_ORG;
 /** The group of a person by id, or null for an id nobody has (a failed sign-in with an unknown email). */
 export const orgOfUserId = (id: string | null | undefined): string | null => (id && userById[id] ? orgOfUser(userById[id]) : null);

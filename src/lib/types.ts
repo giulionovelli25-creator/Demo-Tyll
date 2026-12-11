@@ -2,7 +2,7 @@
 
 /** Each hotel reports in one currency. Amounts in different currencies are never added together. */
 /** Currencies a hotel or supplier can use. OMR, KWD and BHD have three decimals (`CURRENCIES` in `lib/domain/money.ts`). */
-export type Currency = "EUR" | "AED" | "SAR" | "OMR" | "KWD" | "BHD" | "USD" | "GBP";
+export type Currency = "EUR" | "AED" | "SAR" | "OMR" | "KWD" | "BHD" | "USD" | "GBP" | "CHF";
 export type Dept = "food" | "beverage";
 export type Station = "kitchen" | "bar";
 

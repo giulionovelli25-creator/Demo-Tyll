@@ -2,14 +2,14 @@
 // by the hotel's admins (hotel.settings). Every check is in `lib/server/hotel-local.ts`.
 import type { NextRequest } from "next/server";
 import { guard, json, sameOrigin } from "@/lib/server/guard";
-import { displayFormatsFor, hotelLocalView, saveHotelLocal } from "@/lib/server/hotel-local";
+import { displayFormatsFor, hotelLocalView, saveHotelLocal, timeZonesFor } from "@/lib/server/hotel-local";
 import { loadStore } from "@/lib/server/purchasing-store";
 
 export async function GET(req: NextRequest) {
   const g = guard(req);
   if (!g.ok) return g.response;
   const propertyId = req.nextUrl.searchParams.get("propertyId");
-  if (!propertyId) return json({ formats: displayFormatsFor(g.user), rates: loadStore().procurement?.rates ?? [] });
+  if (!propertyId) return json({ formats: displayFormatsFor(g.user), rates: loadStore().procurement?.rates ?? [], timeZones: timeZonesFor(g.user) });
   const r = hotelLocalView(g.user, propertyId);
   return r.ok ? json(r.view) : json({ error: r.error }, r.status);
 }

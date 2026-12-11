@@ -13,7 +13,7 @@ import { clampScope, scopeOutlets } from "@/lib/domain/access";
 import { outletById, userById } from "@/lib/data/catalog";
 import { useDemo } from "@/lib/store";
 import { api } from "@/lib/api";
-import { DEMO_TODAY, setFxRates } from "@/lib/util";
+import { DEMO_TODAY, setFxRates, setHotelTimeZones } from "@/lib/util";
 import type { FxRate } from "@/lib/domain/money";
 import { LANGS, Translator, type Lang, type Messages } from "@/lib/i18n/translate";
 import { POUR_SKUS } from "@/lib/domain/pour";
@@ -37,7 +37,8 @@ function useHotelFormat(): DisplayFormat | null {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    const load = () => api<{ formats: Record<string, DisplayFormat | null>; rates?: FxRate[] }>("/api/hotel-settings").then((r) => {
+    const load = () => api<{ formats: Record<string, DisplayFormat | null>; rates?: FxRate[]; timeZones?: Record<string, string> }>("/api/hotel-settings").then((r) => {
+      if (r.timeZones) setHotelTimeZones(r.timeZones);
       // The group's saved exchange rates, for views across its hotels (see fxRate).
       if (r.rates?.length) setFxRates(r.rates);
       if (live) setFormats({ userId, map: r.formats });

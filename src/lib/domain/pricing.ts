@@ -27,6 +27,19 @@ export function ingredientCostAt(id: string, date: string, overrides: PriceOverr
   return overrides.length ? valueAt(seeded, id, date, overrides) : seeded;
 }
 
+/** An ingredient's list cost at one hotel, in that hotel's own currency and price level (its `costFactor`), for a hotel
+ * with no invoice for it yet. The list itself is in euros; Lisbon's factor is 1, so its figures are unchanged. */
+export function ingredientCostIn(id: string, propertyId: string, date: string, overrides: PriceOverrides = NO_OVERRIDES): number {
+  return ingredientCostAt(id, date, overrides) * (propertyById[propertyId]?.costFactor ?? 1);
+}
+
+/** A dish's menu price at one hotel, in its currency: the price at its first outlet (Lisbon: Mercado, factor 1). */
+export function hotelPriceAt(itemId: string, propertyId: string, date: string): number {
+  const outlet = Object.values(outletById).find((o) => o.propertyId === propertyId);
+  const price = basePriceAt(itemId, date) * (outlet?.priceFactor ?? 1);
+  return decimalsOf(propertyById[propertyId]?.currency ?? "EUR") === 3 ? Math.round(price * 10) / 10 : round2(price);
+}
+
 /** Menu price in euros base terms, before the outlet's price factor. */
 export function basePriceAt(itemId: string, date: string): number {
   return valueAt(itemById[itemId].price, itemId, date, MENU_PRICE_CHANGES);

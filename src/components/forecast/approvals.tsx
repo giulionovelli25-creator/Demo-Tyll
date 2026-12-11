@@ -11,7 +11,7 @@ import { allowedOutlets, can } from "@/lib/domain/access";
 import { personName, useView } from "@/lib/hooks";
 import { type RequestDetail, useMutate, useRequest, useRequests } from "@/lib/plan-hooks";
 import type { PurchaseRequest, RequestStatus, User } from "@/lib/types";
-import { DEMO_TIME_ZONE, DEMO_TODAY, addDays, dayIn, fmtDate, fmtMoney, fmtQty, timeIn, unitLabel } from "@/lib/util";
+import { hotelTimeZone, DEMO_TIME_ZONE, DEMO_TODAY, addDays, dayIn, fmtDate, fmtMoney, fmtQty, timeIn, unitLabel } from "@/lib/util";
 import { arrivalText, orderStage } from "@/lib/domain/order-stage";
 import { supplierById } from "@/lib/data/catalog";
 import Link from "next/link";
@@ -515,7 +515,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
         <section className="mt-5">
           <h3 className="text-[13px] font-medium text-ink">Status history</h3>
           <ol className="mt-2 space-y-1.5 text-[13px]">
-            {r.history.map((h, i) => <li key={i} className="flex gap-3"><span className="num w-28 shrink-0 text-steel">{fmtDate(hotelDate(h.at, propertyById[r.propertyId].timeZone))} {hotelTime(h.at, propertyById[r.propertyId].timeZone)}</span><span className="text-graphite"><span className="text-ink">{h.action}</span>, {personName(h.by)}{h.comment ? `. ${h.comment}` : ""}</span></li>)}
+            {r.history.map((h, i) => <li key={i} className="flex gap-3"><span className="num w-28 shrink-0 text-steel">{fmtDate(hotelDate(h.at, hotelTimeZone(r.propertyId, propertyById[r.propertyId].timeZone)))} {hotelTime(h.at, hotelTimeZone(r.propertyId, propertyById[r.propertyId].timeZone))}</span><span className="text-graphite"><span className="text-ink">{h.action}</span>, {personName(h.by)}{h.comment ? `. ${h.comment}` : ""}</span></li>)}
           </ol>
         </section>
         {r.comment && !r.supplierId && <p className="mt-4 text-sm text-graphite"><span className="text-steel">Comment: </span>{r.comment}</p>}
@@ -652,7 +652,7 @@ function RequestView({ id, base }: { id: string; base: string }) {
           <ul className="space-y-3">
             {r.history.slice().reverse().map((h, i) => (
               <li key={i} className="text-sm">
-                <p className="flex flex-wrap justify-between gap-2"><span className="text-ink">{h.action}</span><span className="text-xs text-steel">{personName(h.by)} · {hotelTime(h.at, propertyById[r.propertyId].timeZone)}</span></p>
+                <p className="flex flex-wrap justify-between gap-2"><span className="text-ink">{h.action}</span><span className="text-xs text-steel">{personName(h.by)} · {hotelTime(h.at, hotelTimeZone(r.propertyId, propertyById[r.propertyId].timeZone))}</span></p>
                 {h.comment && <p className="text-graphite">{h.comment}</p>}
                 {h.changes?.map((c, j) => <p key={j} className="text-xs text-steel">{ingredientById[c.ingredientId].name}: {c.from !== c.to ? `${fmtQty(c.from, ingredientById[c.ingredientId].unit)} to ${fmtQty(c.to, ingredientById[c.ingredientId].unit)}. ` : ""}{c.reason}</p>)}
               </li>

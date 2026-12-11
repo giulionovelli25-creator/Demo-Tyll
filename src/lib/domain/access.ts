@@ -2,7 +2,7 @@
 // so hiding a button is never the only thing standing between a user and data.
 import { OUTLETS, PROPERTIES, outletById } from "../data/catalog";
 import type { Currency, Role, Scope, User } from "../types";
-import { orgOfUser, propertiesOfOrg, regionOfProperty } from "./orgs";
+import { orgOfUser, propertiesOfOrg, regionOfProperty, reportingCurrency } from "./orgs";
 
 export type ModuleId = "overview" | "money" | "stock" | "forecast" | "events" | "flow" | "rooms" | "investigations" | "reports" | "settings" | "tasks" | "finance" | "staff" | "alerts" | "more" | "waste" | "drinks";
 
@@ -228,11 +228,13 @@ export function scopeOutlets(user: User, scope: Scope): string[] {
   return allowedOutlets(user).filter((id) => (s.outletId === "all" ? s.propertyId === "all" || outletById[id].propertyId === s.propertyId : id === s.outletId));
 }
 
-/** Group views are reported in euros. A single-property view uses that property's own currency. */
+/** A single-property view uses that property's own currency. A view across hotels uses the one currency they share, or
+ * else the group's reporting currency (`reportingCurrency`, euros unless the group sets another). */
 export function scopeCurrency(user: User, scope: Scope): Currency {
   const props = new Set(scopeOutlets(user, scope).map((id) => outletById[id].propertyId));
-  if (props.size === 1) return PROPERTIES.find((p) => props.has(p.id))!.currency;
-  return "EUR";
+  const currencies = new Set(PROPERTIES.filter((p) => props.has(p.id)).map((p) => p.currency));
+  if (currencies.size === 1) return [...currencies][0];
+  return reportingCurrency(orgOfUser(user));
 }
 
 export class AccessError extends Error {}

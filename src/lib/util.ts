@@ -157,6 +157,11 @@ export const isWeekend = (iso: string, city: string) => {
 // hotels") converts each hotel's amounts at the rates the group's finance team set, never a live feed, and never adds
 // two currencies as they stand. The rates are registered once (`setFxRates`, from the catalogue and, in the browser,
 // from the group's saved rates). A pair with no rate gives NaN, so a missing rate shows instead of a wrong total.
+// Each hotel's time zone as saved in Settings, Hotel (registered from the hotel settings the page layer loads); until
+// then, or for a hotel with none saved, its catalogue time zone.
+let ZONES: Record<string, string> = {};
+export function setHotelTimeZones(zones: Record<string, string>) { ZONES = { ...zones }; }
+export const hotelTimeZone = (propertyId: string, fallback: string) => ZONES[propertyId] ?? fallback;
 let FX: { from: Currency; to: Currency; rate: number }[] = [];
 export function setFxRates(rates: { from: Currency; to: Currency; rate: string | number }[]) {
   FX = rates.map((r) => ({ from: r.from, to: r.to, rate: Number(r.rate) })).filter((r) => r.rate > 0);
@@ -167,6 +172,13 @@ export function fxRate(from: Currency, to: Currency): number {
   if (direct) return direct.rate;
   const inverse = FX.find((r) => r.from === to && r.to === from);
   if (inverse) return 1 / inverse.rate;
+  // No rate between the two: through a currency both have a rate with (dirhams to rials through euros), so a group needs
+  // one rate per currency into its reporting currency, not one for every pair.
+  const step = (a: Currency, b: Currency) => FX.find((r) => r.from === a && r.to === b)?.rate ?? (FX.find((r) => r.from === b && r.to === a) ? 1 / FX.find((r) => r.from === b && r.to === a)!.rate : NaN);
+  for (const via of new Set(FX.flatMap((r) => [r.from, r.to]))) {
+    const rate = step(from, via) * step(via, to);
+    if (Number.isFinite(rate)) return rate;
+  }
   return NaN;
 }
 const SIGN = (c: Currency) => CURRENCIES[c]?.sign ?? `${c}\u00a0`;
