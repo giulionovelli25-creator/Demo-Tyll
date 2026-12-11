@@ -90,7 +90,7 @@ export function HotelSettings() {
           {data.options.numberFormats.map((n) => <option key={n.value} value={n.value}>{n.label}</option>)}
         </Select>
       </div>
-      <h3 className="mt-6 text-[13px] font-medium text-ink">{`VAT on purchases, ${data.vatLabel}`}</h3>
+      <h3 className="mt-6 text-[13px] font-medium text-ink">{`VAT on purchases, ${COUNTRIES[local.country] ? `${COUNTRIES[local.country].name}, ${COUNTRIES[local.country].vatName}` : data.vatLabel}`}</h3>
       <div className="mt-2 flex flex-wrap items-start gap-3">
         {data.options.areas.map((a) => (
           <Field key={a.id} label={a.name} type="number" inputMode="decimal" min={0} max={50} step={0.5} suffix="%" className="w-32" disabled={!data.mayChange}

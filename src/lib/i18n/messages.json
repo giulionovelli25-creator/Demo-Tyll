@@ -3189,6 +3189,11 @@
 "Per valore. Bicchieri e porcellana.",
 "حسب القيمة. الزجاج والخزف."
 ],
+"CHF, Swiss franc": [
+"CHF, Schweizer Franken",
+"CHF, franco svizzero",
+"CHF، فرنك سويسري"
+],
 "CSV": [
 "CSV",
 "CSV",
@@ -14264,6 +14269,11 @@
 "Apri {0}",
 "افتح {0}"
 ],
+"Open {0}, Lisbon": [
+"{0}, Lissabon öffnen",
+"Apri {0}, Lisbona",
+"افتح {0}، لشبونة"
+],
 "Opened": [
 "Geöffnet",
 "Aperto",
@@ -16393,6 +16403,11 @@
 "Rezepte und Kosten",
 "Ricette e costi",
 "الوصفات والتكاليف"
+],
+"Recipes and costs, Tyll demo": [
+"Rezepte und Kosten, Tyll Demo",
+"Ricette e costi, demo Tyll",
+"الوصفات والتكاليف، عرض Tyll"
 ],
 "Recipes for the top {0} items": [
 "Rezepte der {0} wichtigsten Artikel",
@@ -25203,6 +25218,11 @@
 "gefährdet, eine Schätzung",
 "a rischio, una stima",
 "معرّض للخطر، تقدير"
+],
+"at {0} per L": [
+"zu {0} pro L",
+"a {0} al L",
+"بسعر {0} للتر"
 ],
 "at {0} per kg": [
 "zu {0} pro kg",
