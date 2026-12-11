@@ -36,6 +36,18 @@ function route(req: NextRequest): NextResponse {
 
   if (publicDemo()) {
     if (pathname === "/login" || (pathname === "/welcome" && view)) return NextResponse.redirect(new URL(view ? homePath(view.user) : "/", req.url));
+    // An explicit entry link (11 December 2026, the owner asked): ?demo=group opens the hotel group demo as its regional
+    // manager and ?demo=lisbon the single hotel as its F&B director, whatever role this browser had. The visitor asked
+    // for it in the link, so it is not a switch behind their back.
+    const entry = ({ group: "u-sol-rm", lisbon: "u-fnb" } as Record<string, string>)[req.nextUrl.searchParams.get("demo") ?? ""];
+    if (entry) {
+      const started = startDemoSession(entry, req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local", req.cookies.get(SESSION_COOKIE)?.value);
+      const clean = new URL(req.url);
+      clean.searchParams.delete("demo");
+      const res = NextResponse.redirect(clean);
+      if (started?.ok) res.cookies.set(sessionCookie(started.token));
+      return res;
+    }
     const mod = moduleOfPath(pathname);
     // A live module needs a role that can do its main job: reconcile invoices, or plan what to buy.
     const fits = (u: Parameters<typeof canOpen>[0]) => demoRoleFits(u, mod) && canOpenPath(u, pathname);

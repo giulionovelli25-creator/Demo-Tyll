@@ -2,6 +2,8 @@
 
 For a meeting with an integrations lead (security, data separation, suppliers, currencies, ERP) and a franchise lead (adoption, money and time saved, rollout). Four parts. The order opens on what the group gains, then shows how it works, and ends on security, so the first minute is about value, not settings. Local links assume the preview on port 3290; on the hosted demo, use the same paths.
 
+**Open the demo with http://localhost:3290/?demo=group** (or add `?demo=group` to any page). It always opens as the Regional Manager of Solenne Hotels, whatever role the browser was on before; `?demo=lisbon` opens the single Lisbon hotel. A plain link keeps the last role, which may be a Lisbon one.
+
 Change role with **View the demo as** at the top right. It lists the roles of the company you are in; the other demo company is one entry under **Other demo**. To open the group demo from Lisbon, choose **Open Solenne Hotels** there.
 
 **Easiest way to present:** as the Regional Manager, click **Hotel group** in the tour line at the top of Overview (or **Hotel group tour** in the menu under Settings and help). It resets the demo and walks through the eight steps below in order, switching role by itself; press **Next** at each step. The demo opens straight into the app: there is no sign-in page. Before the meeting, open Settings › Demo data and tours and reset your workspace, so the price alert and orders are as below. Run one local demo at a time in a browser: two demos on different ports of localhost share their cookies and sign each other out.
