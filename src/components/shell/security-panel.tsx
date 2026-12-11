@@ -39,13 +39,13 @@ export function SecurityPanel() {
     }
   };
 
-  if (data === undefined) return <Panel title="Security"><Note>Loading.</Note></Panel>;
-  if (!data) return <Panel title="Security"><Note>Security could not be loaded.</Note></Panel>;
+  if (data === undefined) return <Panel id="security" title="Security"><Note>Loading.</Note></Panel>;
+  if (!data) return <Panel id="security" title="Security"><Note>Security could not be loaded.</Note></Panel>;
   const using = data.people.filter((p) => p.mfa).length;
   const entries = data.entries.filter((e) => filter === "all" || e.kind === filter);
 
   return (
-    <Panel title="Security" description="Sign-in, where your group's records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown." flush>
+    <Panel id="security" className="scroll-mt-24" title="Security" description="Sign-in, where your group's records are kept and how they are protected, and who did what. Only your own hotel group's people and records are shown." flush>
       <dl className="grid grid-cols-1 gap-x-8 gap-y-4 px-6 pb-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <dt className="text-[13px] text-steel">Two-step sign-in</dt>

@@ -338,7 +338,7 @@ export function Home() {
 
   return (
     <div className="space-y-4">
-      <PageHeader compact title={`${greeting}, ${user.name.split(" ")[0]}`} lead={`${place}. Simulated data.`}>
+      <PageHeader compact title={`${greeting}, ${user.name.split(" ")[0]}`} purpose={many ? "The group today: money lost and saved, what needs you, and each area in one card." : undefined} lead={`${place}. Simulated data.`}>
         <button type="button" onClick={() => setBrief(true)} className={cn(linkButton("secondary"), "max-sm:hidden")}><Sunrise size={16} aria-hidden /> Morning brief</button>
       </PageHeader>
 

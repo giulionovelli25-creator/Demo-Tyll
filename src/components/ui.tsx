@@ -78,9 +78,9 @@ export function Delta({ value, kind = "pct", goodWhen = "up", className, versus 
 }
 
 // ---- Layout -----------------------------------------------------------------
-export function Panel({ title, description, action, children, className, flush }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
+export function Panel({ title, description, action, children, className, flush, id }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean; id?: string }) {
   return (
-    <section className={cn("min-w-0 rounded-panel border border-line bg-paper shadow-panel transition-shadow duration-200 ease-tyll", flush && "overflow-hidden", className)}>
+    <section id={id} className={cn("min-w-0 rounded-panel border border-line bg-paper shadow-panel transition-shadow duration-200 ease-tyll", flush && "overflow-hidden", className)}>
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 sm:px-6">
           <div className="min-w-0">
@@ -107,8 +107,10 @@ function usePageItem() {
   return { icon: (own ?? activeItem(pathname, tab))?.icon ?? MODULE_ICON[moduleOfPath(pathname)], does: own?.does, section: sectionOf(pathname, tab)?.title };
 }
 
-export function PageHeader({ title, lead, children, crumbs, compact }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode; compact?: boolean }) {
-  const { icon, does, section } = usePageItem();
+export function PageHeader({ title, lead, children, crumbs, compact, purpose }: { title: ReactNode; question?: ReactNode; lead?: ReactNode; children?: ReactNode; crumbs?: ReactNode; compact?: boolean; purpose?: ReactNode }) {
+  // `purpose` replaces the menu's one line where the page serves a wider view, such as the Overview of a whole group.
+  const { icon, does: menuDoes, section } = usePageItem();
+  const does = purpose ?? menuDoes;
   return (
     // The header sits on a soft wash of the section's colour, fading to white, so each area is known at a glance
     // (Stock and waste teal, Purchasing blue, Revenue violet; Overview and Settings their own quiet shade).

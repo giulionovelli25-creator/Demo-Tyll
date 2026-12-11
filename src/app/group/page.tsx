@@ -136,7 +136,12 @@ export default function GroupPage() {
   const { user } = useView();
   const router = useRouter();
   const setScope = useDemo((s) => s.setScope);
+  const scoped = useDemo((s) => s.scope.propertyId !== "all" || s.scope.outletId !== "all");
   const allowed = can(user, "group.view");
+  // Hotels is always the whole group: coming back from one hotel's page, the top bar returns to All hotels so it never disagrees with this page.
+  useEffect(() => {
+    if (allowed && scoped) setScope({ propertyId: "all", outletId: "all", dept: "all" });
+  }, [allowed, scoped, setScope]);
   const res = useApi<{ hotels: HotelRollout[] }>(allowed ? "/api/group" : null);
   const hotels = res.data?.hotels;
   const [parts, setParts] = useState<Record<string, HotelLedger>>({});

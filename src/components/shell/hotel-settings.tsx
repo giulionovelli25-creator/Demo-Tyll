@@ -29,7 +29,7 @@ export function HotelSettings() {
   const [saving, setSaving] = useState(false);
 
   if (!propertyId) return null;
-  if (!data) return <Panel title="Hotel"><Skeleton className="h-32 w-full" /></Panel>;
+  if (!data) return <Panel id="hotel" title="Hotel"><Skeleton className="h-32 w-full" /></Panel>;
   const own = draft?.for === propertyId ? draft : null;
   const local = own?.local ?? data.local;
   const vat = own?.vat ?? Object.fromEntries(Object.entries(data.local.vat).map(([k, v]) => [k, asPct(v)]));
@@ -62,7 +62,7 @@ export function HotelSettings() {
   };
 
   return (
-    <Panel title="Hotel" description={`${data.hotel}. Every amount, figure and date in this hotel follows these settings.`}>
+    <Panel id="hotel" className="scroll-mt-24" title="Hotel" description={`${data.hotel}. Every amount, figure and date in this hotel follows these settings.`}>
       <div className="grid gap-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
         {hotels.length > 1 && (
           <Select label="Hotel" value={propertyId} onChange={(e) => { setPicked(e.target.value); setDraft(null); }}>

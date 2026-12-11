@@ -1,31 +1,46 @@
-# Demo script: hotel groups, 10 minutes
+# Demo script: hotel groups, 11 minutes
 
-For a meeting with an integrations lead (security, data separation, suppliers, currencies, ERP) and a franchise lead (adoption, money and time saved, rollout). Four parts, in this order. Local links assume the preview on port 3290; on the hosted demo, use the same paths.
+For a meeting with an integrations lead (security, data separation, suppliers, currencies, ERP) and a franchise lead (adoption, money and time saved, rollout). Four parts. The order opens on what the group gains, then shows how it works, and ends on security, so the first minute is about value, not settings. Local links assume the preview on port 3290; on the hosted demo, use the same paths.
 
 Change role with **View the demo as** at the top right. The demo opens straight into the app: there is no sign-in page. Before the meeting, open Settings › Demo data and tours and reset your workspace, so the price alert and orders are as below. Run one local demo at a time in a browser: two demos on different ports of localhost share their cookies and sign each other out.
 
-## 1. Security (2 minutes)
+## Before you start (1 minute)
 
-**Role:** Regional Manager (Katarina Vogel, Solenne Hotels)
-**Page:** Settings, http://localhost:3290/settings
+**Who is in the room and what each wants to see**
 
-1. Under **Your access**, show the three hotels she sees: Berlin, Muscat and Dubai, and nothing from the Lisbon group.
-2. Scroll to **Security**. Show:
-   - two-step sign-in and how many people use it;
-   - data region and encryption at rest, which show "Not stated" until the host states them, because nothing is assumed;
-   - encryption in transit;
-   - the line on separate files per hotel group;
-   - the log of who did what.
-3. Switch to **F&B Director** (Lisbon) and back. The Solenne records, suppliers and audit entries are not there.
+- **Franchise lead:** can every hotel roll this out, do teams use it, and what is it worth. Parts 1 and 3.
+- **Integrations lead:** data kept apart, currencies, suppliers, what connects and what does not. Parts 2 and 4.
 
-**Say:** "Each hotel group's records live in their own files, and every page and every data request is checked on the server for the person's role and hotel. Hiding a button is never the control."
+**Open with one sentence:** "Tyll builds the supplier order from stock, sales and expiry, checks the delivery and the invoice, and shows a group what each hotel loses and saves, in its own currency."
 
-If asked about uploads: a supplier's Excel price list is read in the browser and is never uploaded. Only the rows go to the server, which checks every one again.
+**Then one question:** "How do your hotels build tomorrow's order today, and who checks the invoice against what arrived?"
+
+Roles change twice: Regional Manager for part 1 and the start of part 2, Purchasing, Muscat until the end of part 3, then Regional Manager again for part 4.
+
+## 1. The group view across Berlin, Muscat and Dubai (3 minutes)
+
+**Role:** Regional Manager
+**Page:** Overview, http://localhost:3290/
+
+1. With **All hotels** chosen at the top, show money lost and saved for the last 30 days, in euros, labelled "All hotels, in EUR at the group's exchange rates". Each hotel is worked out on its own and added up, so the total is the three hotels' figures together.
+2. Click **All hotels** at the top left and choose **Solenne Dubai Creek** under Hotel. Amounts change to dirhams for that hotel alone. Set it back to **All hotels** (the choice is remembered).
+
+**Page:** Hotels, http://localhost:3290/group (in the sidebar under Alerts; only the regional manager has it)
+
+3. The strip shows rollout complete in 2 of 3 hotels, the share of people using Tyll this week against four weeks ago, money saved in 30 days and Tyll's value this year, both in euros.
+4. Each row is one hotel: rollout steps done, people using Tyll this week, saved and value in the hotel's own currency, and a status. Dubai shows "2 steps to do".
+5. Open **Solenne Dubai Creek**. Show:
+   - the seven rollout steps, each checked against the hotel's records with its date where one is recorded;
+   - automatic ordering still off, with **Open the page** to go straight to it for Dubai (the top bar switches to Dubai; coming back to Hotels returns it to All hotels);
+   - use by team: the kitchen is below 60%, by team and never by name;
+   - Tyll value this year in dirhams, worked out as on the hotel's Overview.
+
+**Say:** "Every hotel side by side: how far its rollout is, whether its teams are using Tyll, and what it is worth. Nothing here is ticked by hand; the steps come from the hotel's own records, so you see where to send help, never who to blame."
 
 ## 2. The Oman hotel: three decimals and a supplier billing in dirhams (3 minutes)
 
 **Role:** Regional Manager
-**Page:** Settings, http://localhost:3290/settings
+**Page:** Settings, straight to Hotel: http://localhost:3290/settings#hotel
 
 1. In **Hotel**, choose **Solenne Muscat Bay**. Show:
    - country Oman;
@@ -63,25 +78,35 @@ If asked about uploads: a supplier's Excel price list is read in the browser and
 
 **Say:** "The price on today's order is the contract in force today. A rise above the limit the group set is caught before it applies, not when the invoice arrives."
 
-## 4. The group view across Berlin, Muscat and Dubai (3 minutes)
+## 4. Security (2 minutes)
 
-**Role:** Regional Manager
-**Page:** Overview, http://localhost:3290/
+**Role:** Regional Manager (Katarina Vogel, Solenne Hotels)
+**Page:** Settings, straight to Security: http://localhost:3290/settings#security
 
-1. With **All hotels** chosen at the top, show money lost and saved for the last 30 days, in euros, labelled "All hotels, in EUR at the group's exchange rates". Each hotel is worked out on its own and added up, so the total is the three hotels' figures together.
-2. Click **All hotels** at the top left and choose **Solenne Dubai Creek** under Hotel. Amounts change to dirhams for that hotel alone. Set it back to **All hotels** (the choice is remembered).
+1. Scroll up to **Your access** (top of Settings) and, show the three hotels she sees: Berlin, Muscat and Dubai, and nothing from the Lisbon group.
+2. Back at **Security**, show:
+   - two-step sign-in and how many people use it;
+   - data region and encryption at rest, which show "Not stated" until the host states them, because nothing is assumed;
+   - encryption in transit;
+   - the line on separate files per hotel group;
+   - the log of who did what.
+3. Switch to **F&B Director** (Lisbon) and back. The Solenne records, suppliers and audit entries are not there.
 
-**Page:** Hotels, http://localhost:3290/group (in the sidebar under Alerts; only the regional manager has it)
+**Say:** "Each hotel group's records live in their own files, and every page and every data request is checked on the server for the person's role and hotel. Hiding a button is never the control."
 
-3. The strip shows rollout complete in 2 of 3 hotels, the share of people using Tyll this week against four weeks ago, money saved in 30 days and Tyll's value this year, both in euros.
-4. Each row is one hotel: rollout steps done, people using Tyll this week, saved and value in the hotel's own currency, and a status. Dubai shows "2 steps to do".
-5. Open **Solenne Dubai Creek**. Show:
-   - the seven rollout steps, each checked against the hotel's records with its date where one is recorded;
-   - automatic ordering still off, with **Open the page** to go straight to it for Dubai (the top bar switches to Dubai; set it back to All hotels afterwards);
-   - use by team: the kitchen is below 60%, by team and never by name;
-   - Tyll value this year in dirhams, worked out as on the hotel's Overview.
+If asked about uploads: a supplier's Excel price list is read in the browser and is never uploaded. Only the rows go to the server, which checks every one again.
 
-**Say:** "Every hotel side by side: how far its rollout is, whether its teams are using Tyll, and what it is worth. Nothing here is ticked by hand; the steps come from the hotel's own records, so you see where to send help, never who to blame."
+## If there are only 3 minutes
+
+1. Hotels, http://localhost:3290/group: the strip, then open Dubai (1 minute).
+2. Catalogue and prices as Purchasing, Muscat: the price rise alert on salmon (1 minute).
+3. Security, http://localhost:3290/settings#security: separate files per group, the log of who did what (1 minute).
+
+## The close and the ask
+
+Go back to Hotels in the sidebar and open Dubai again: its two steps to do are the pilot plan. Ask: "Which hotel would you want to start with, and what would make the first eight weeks a success for you?"
+
+Then ask for the next step directly: a Simphony sandbox account for one hotel, and a date for a short pilot. Agree the date before the call ends. Never promise a live connection, a date or a figure that is not on screen.
 
 ## Questions to expect
 

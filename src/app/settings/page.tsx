@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { moduleShown, roleShown } from "@/lib/features";
 import { PurchasingSettings } from "@/components/purchasing/purchasing-settings";
 import { Check, Minus } from "lucide-react";
@@ -58,6 +59,18 @@ export default function SettingsPage() {
   const { propertyId: inView } = useView();
   const maySample = can(user, "adapters.view");
   const sample = (role: Role) => USERS.find((u) => u.role === role)!;
+  // A link such as /settings#security opens at that panel. Panels load after the page, so wait for it briefly.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!/^[a-z-]+$/.test(id)) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(id);
+      if (el || ++tries > 40) window.clearInterval(timer);
+      el?.scrollIntoView({ block: "start" });
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div className="space-y-5">
