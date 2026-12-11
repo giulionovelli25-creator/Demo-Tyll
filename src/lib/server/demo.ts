@@ -9,7 +9,9 @@ import { emptyNotify } from "./notify";
 import { seedOps } from "./ops-seed";
 import { seedRequests } from "./orders-seed";
 import { seedGuest } from "./guest-seed";
-import { emptyRecordsShape, mutateStore, type RecordsShape } from "./purchasing-store";
+import { emptyRecordsShape, freshStore, mutateStore, type RecordsShape } from "./purchasing-store";
+import { currentOrg } from "./tenant";
+import { DEFAULT_ORG } from "../domain/orgs";
 import { getDataset } from "../data/generate";
 import { inWorkspace, sweepWorkspaces, workspaceId } from "./workspace";
 import { seedStage6 } from "./stage6-seed";
@@ -44,6 +46,26 @@ export function resetDemo(user: User, raw: unknown): { ok: true; scope: ResetSco
   const scope = SCOPES.find((x) => x === raw);
   if (!scope) return { ok: false, status: 400, error: "Choose what to reset." };
   const has = (s: ResetScope) => scope === "all" || scope === s;
+  // Another hotel group (the Solenne demo) starts from its own seed, not the Lisbon hotel's: its suppliers, contract
+  // prices, orders and audit entries come back, and the areas it has no seed for come back empty.
+  if (currentOrg() !== DEFAULT_ORG) {
+    mutateStore((x) => {
+      const fresh = freshStore();
+      const parts: Record<Exclude<ResetScope, "all">, (keyof typeof fresh)[]> = {
+        stock: ["stockLog", "stockTakes", "cashUps", "boughtUsedChecks", "waiterCoaching", "emptyScans", "menuSync", "stockTakeStoryDay", "expiryDecisions"],
+        purchasing: ["requests", "plans", "finance", "seq", "autoOrder", "procurement", "lateDelivery"],
+        events: ["events", "support", "assignments"],
+        guest: ["guest"],
+        sales: ["sales"],
+      };
+      const keys = scope === "all" ? (Object.keys(fresh) as (keyof typeof fresh)[]).filter((k) => k !== "orgId") : parts[scope];
+      for (const k of keys) (x as unknown as Record<string, unknown>)[k] = (fresh as unknown as Record<string, unknown>)[k];
+      const entry = { at: new Date().toISOString(), userId: user.id, role: user.role, action: "Demo data reset", detail: `Scope: ${scope}` };
+      if (x.records) x.records.audit = [entry, ...x.records.audit].slice(0, 400);
+    });
+    audit(user.id, "Demo data reset", `Scope: ${scope}`, "");
+    return { ok: true, scope };
+  }
   mutateStore((x) => {
     const six = seedStage6();
     if (has("stock")) { x.stockLog = six.stockLog; x.stockTakes = []; x.cashUps = []; x.boughtUsedChecks = []; x.waiterCoaching = []; x.emptyScans = []; x.menuSync = undefined; x.stockTakeStoryDay = undefined; x.expiryDecisions = undefined; }

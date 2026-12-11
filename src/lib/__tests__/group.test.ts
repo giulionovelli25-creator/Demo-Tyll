@@ -17,6 +17,8 @@ const { HOURLY_RATE, tyllValue } = await import("../domain/trends");
 const { mutateStore } = await import("../server/purchasing-store");
 const { inOrg } = await import("../server/tenant");
 const { groupRollout, rolloutOf } = await import("../server/group");
+const { resetDemo } = await import("../server/demo");
+const { loadStore } = await import("../server/purchasing-store");
 
 describe("Hotels", () => {
   it("is the regional manager's alone: no Lisbon role, and no other Solenne role, may open it", () => {
@@ -66,5 +68,20 @@ describe("Hotels", () => {
     expect(one.hours).toBe(one.hoursWeek * 52 * HOURLY_RATE);
     const three = tyllValue(3000, 150000, { hotels: 3 });
     expect(three.hours).toBe(one.hours * 3);
+  });
+
+  it("a demo reset in the hotel group brings back the group's own records, never Lisbon's", () => {
+    const before = inOrg("solenne", () => { const r = groupRollout(userById["u-sol-rm"]); return r.ok ? r.hotels.map((h) => h.steps.filter((x) => x.done).length) : null; });
+    const r = inOrg("solenne", () => resetDemo(userById["u-sol-owner"], "all"));
+    expect(r.ok).toBe(true);
+    inOrg("solenne", () => {
+      const s = loadStore();
+      expect(s.requests.some((q) => q.id === "PR-MCT-0001")).toBe(true);
+      expect(s.requests.some((q) => q.propertyId === "lis")).toBe(false);
+      expect(s.procurement?.suppliers?.length ?? 0).toBeGreaterThan(0);
+      const after = groupRollout(userById["u-sol-rm"]);
+      if (!after.ok) throw new Error(after.error);
+      expect(after.hotels.map((h) => h.steps.filter((x) => x.done).length)).toEqual(before);
+    });
   });
 });

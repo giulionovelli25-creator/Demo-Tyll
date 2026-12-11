@@ -142,6 +142,7 @@ function blankOf<T>(x: T): T {
 }
 
 /** A new store for the request's group: the seeded demo records for the demo's own group, empty records for any other. */
+export const freshStore = (): Shape => empty();
 const empty = (): Shape => {
   const org = currentOrg();
   if (org === DEFAULT_ORG) return { ...seeded(), orgId: org };
