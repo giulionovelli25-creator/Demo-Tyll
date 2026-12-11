@@ -77,9 +77,25 @@ export const STORY_TOUR = [
   { href: "/?open=value", userId: "u-fnb", title: "Tyll's value", text: "The value this year at the rate of the last 30 days, every assumption listed. Under For your hotel, type your own monthly purchases to see the estimate for your hotel." },
 ] as const;
 
-type Path = "guided" | "purchasing" | "photo" | "story";
-const STEPS: Record<Path, readonly { href: string; userId: string; title: string; text: string }[]> = { guided: GUIDED_PATH, purchasing: PURCHASING_TOUR, photo: PHOTO_TOUR, story: STORY_TOUR };
-const NAME: Record<Path, string> = { guided: "Guided path", purchasing: "Purchasing tour", photo: "Photo tour", story: "Full story" };
+/**
+ * The hotel group demo (11 December 2026), in the order of DEMO-SCRIPT.md: the group first, then the Oman hotel, approved
+ * suppliers and contract prices, and security last. Each step switches to the role that does that job, so the presenter
+ * changes no role by hand. Starts on a fresh copy of the demo.
+ */
+export const GROUP_TOUR = [
+  { href: "/", userId: "u-sol-rm", title: "The group today", text: "All three hotels together, in euros at the group's exchange rates: money lost and saved in 30 days, what needs the regional manager, and the hours of work given back to the teams this week." },
+  { href: "/group", userId: "u-sol-rm", title: "Every hotel side by side", text: "Rollout, use by team and value for Berlin, Muscat and Dubai. Open Solenne Dubai Creek: two rollout steps to do, automatic ordering still off, and the kitchen below 60% use. Every step comes from the hotel's own records." },
+  { href: "/settings?tab=hotel", userId: "u-sol-rm", title: "Muscat: rials to the baisa", text: "Choose Solenne Muscat Bay in Hotel: Oman, OMR with three decimals, Asia/Muscat, VAT 5%. Under Exchange rates, 1 AED in OMR, set by the group's financial controller with its date, never a live feed." },
+  { href: "/forecast?tab=approvals&request=PR-MCT-0001", userId: "u-sol-buy", title: "A supplier billing in dirhams", text: "Harbourline Seafood's order for Muscat: line prices to the baisa, and under the totals the amount billed in AED with the rate and its date. An approved amount never moves afterwards." },
+  { href: "/forecast?tab=suppliers", userId: "u-sol-buy", title: "Approved suppliers", text: "Approved for the group and approved for this hotel, approved suppliers first. An order from a supplier not on the list says so before anyone approves it." },
+  { href: "/forecast?tab=catalogue", userId: "u-sol-buy", title: "Today's contract price", text: "Salmon from Harbourline goes up 7.2% from tomorrow, above the 5% alert. The line shows today's contract price in AED and OMR, the contract end and the next price. Price checked closes the alert, with a name in the log." },
+  { href: "/settings?tab=security", userId: "u-sol-rm", title: "Security", text: "Each hotel group's records in their own files, every page and request checked on the server for role and hotel, and the log of who did what. People and access shows the three hotels the regional manager sees, and nothing else." },
+  { href: "/group?step=close", userId: "u-sol-rm", title: "The pilot", text: "Back on Hotels with Dubai's two steps to do: that is the pilot plan. Ask which hotel to start with, and what would make the first eight weeks a success." },
+] as const;
+
+type Path = "guided" | "purchasing" | "photo" | "story" | "group";
+const STEPS: Record<Path, readonly { href: string; userId: string; title: string; text: string }[]> = { guided: GUIDED_PATH, purchasing: PURCHASING_TOUR, photo: PHOTO_TOUR, story: STORY_TOUR, group: GROUP_TOUR };
+const NAME: Record<Path, string> = { guided: "Guided path", purchasing: "Purchasing tour", photo: "Photo tour", story: "Full story", group: "Hotel group tour" };
 
 const KEY = "tyll-guided-path";
 type PathState = { step: number; path?: Path } | "off" | null;
@@ -100,6 +116,12 @@ export async function startGuidedPath(fresh = false) {
 export async function startStoryTour() {
   await api("/api/demo/reset", { method: "POST", body: { scope: "all", confirm: true } }).catch(() => undefined);
   return openStep(0, "story");
+}
+
+/** Starts the hotel group tour on a fresh copy of the whole demo. */
+export async function startGroupTour() {
+  await api("/api/demo/reset", { method: "POST", body: { scope: "all", confirm: true } }).catch(() => undefined);
+  return openStep(0, "group");
 }
 
 /** Starts the Purchasing tour on a fresh copy of its story only: nothing else in the demo is reset. */
@@ -128,7 +150,7 @@ async function openStep(step: number, path: Path = "guided") {
  * An optional guided path, shown as a strip in the page flow (never on top of content). Before it starts it is a
  * one-line offer; while running it shows the step, Back, Next and Close. Closing remembers the choice in this browser.
  */
-export function GuidedPath({ offer = false }: { offer?: boolean }) {
+export function GuidedPath({ offer = false, group = false }: { offer?: boolean; group?: boolean }) {
   const raw = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, () => "off");
   const [, force] = useState(0);
   const state = parse(raw);
@@ -144,6 +166,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
         <Compass size={18} strokeWidth={1.6} className="shrink-0 text-graphite" aria-hidden />
         <p className="min-w-[160px] flex-1 text-sm text-ink">New here? Take a short tour.</p>
         <span className="flex items-center gap-1">
+          {group && <button type="button" onClick={() => void startGroupTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Hotel group</button>}
           <button type="button" onClick={() => void startStoryTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Full story</button>
           <button type="button" onClick={() => void startPurchasingTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Purchasing</button>
           <button type="button" onClick={() => void startPhotoTour()} className="me-2 text-[13px] font-medium text-accent-ink underline-offset-4 hover:underline">Photos</button>
@@ -153,7 +176,7 @@ export function GuidedPath({ offer = false }: { offer?: boolean }) {
       </div>
     );
   }
-  const path: Path = state.path === "purchasing" || state.path === "photo" || state.path === "story" ? state.path : "guided";
+  const path: Path = state.path && state.path in STEPS ? state.path : "guided";
   const steps = STEPS[path];
   const at = Math.min(Math.max(state.step, 0), steps.length - 1);
   const step = steps[at];

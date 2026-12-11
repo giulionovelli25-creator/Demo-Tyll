@@ -10,7 +10,7 @@ import { BrandLoader, TyllLogo, TyllMark } from "@/components/brand";
 import { Badge, Button, Drawer, EmptyState, Field, Segmented, Select, Toaster, cn, report, toast } from "@/components/ui";
 import { useRemembered } from "@/components/disclosure";
 import { ALL_ITEMS, FOOT, PINNED, SECTIONS, activeItem, moduleOfItem, sectionOf, type NavItem } from "@/lib/nav";
-import { GROUP_NAME, ROLE_LABEL, orgNow, outletById, propertyById, userById } from "@/lib/data/catalog";
+import { ROLE_LABEL, orgNow, outletById, propertyById, userById } from "@/lib/data/catalog";
 
 // In the browser, names that differ by hotel group (a group's own suppliers) follow the signed-in person's group.
 if (typeof window !== "undefined") orgNow.current = () => { const id = useDemo.getState().userId; return (id && userById[id]?.orgId) || null; };
@@ -38,7 +38,9 @@ import { ScanButton } from "./scan-action";
 import { CountRoute } from "@/components/stock/take-count";
 import { Login } from "./login";
 import { Welcome } from "./welcome";
-import { GuidedPath, WhatsNew, startGuidedPath, startStoryTour } from "./early-access";
+import { GuidedPath, WhatsNew, startGroupTour, startGuidedPath, startStoryTour } from "./early-access";
+import { orgOfUser } from "@/lib/domain/orgs";
+import { DEMO_GROUP } from "@/lib/data/demo-group";
 import { NotificationBell } from "./notifications";
 import { DemoGuide, DemoPicker } from "./demo-guide";
 import { TakeTourButton, TourOffer, Walkthrough } from "./walkthrough";
@@ -188,6 +190,8 @@ function FootGroup({ user, compact, onPick }: { user: User; compact?: boolean; o
                 <button type="button" onClick={() => { onPick?.(); startGuidedPath(); }} className={row}><CircleHelp size={17} aria-hidden /><span>Help and tour</span></button>
                 {/* The whole story in meeting order, on a fresh copy of the demo (early-access.tsx, STORY_TOUR). */}
                 <button type="button" onClick={() => { onPick?.(); void startStoryTour(); }} className={row}><PlayCircle size={17} aria-hidden /><span>Full story tour</span></button>
+                {/* The hotel group demo in script order, for the group's own roles (GROUP_TOUR). */}
+                {orgOfUser(user) === DEMO_GROUP && <button type="button" onClick={() => { onPick?.(); void startGroupTour(); }} className={row}><PlayCircle size={17} aria-hidden /><span>Hotel group tour</span></button>}
               </>
             ) : <TakeTourButton user={user} className={cn(row, "!rounded-[var(--radius-control)] !border-0 !text-nav-quiet")} label="Help and tour" />}
           </li>
@@ -239,14 +243,21 @@ function RoleSwitcher({ user }: { user: User }) {
       setBusy(false);
     }
   };
-  const current = roles.some((r) => r.userId === user.id) ? user.id : "";
-  // Roles of the demo's own hotel first, then those of the separate demo group under its own heading.
+  const me = roles.find((r) => r.userId === user.id);
+  const current = me ? user.id : "";
+  // One demo company at a time (11 December 2026, the owner asked): the roles of the company you are in, then one
+  // entry per other company that opens its first role. A single hotel and a hotel group never share one list.
   const groups = [...new Set(roles.map((r) => r.group ?? ""))];
+  const mine = me ? (me.group ?? "") : null;
   const option = (r: { userId: string; label: string }) => <option key={r.userId} value={r.userId}>{r.label}</option>;
+  const others = groups.filter((g) => g !== mine).map((g) => roles.find((r) => (r.group ?? "") === g)!);
   return (
     <Select label="View the demo as" hideLabel className="w-[170px] sm:w-[196px]" value={current} disabled={busy} onChange={(e) => switchTo(e.target.value)}>
       {!current && <option value="">{ROLE_LABEL[user.role]}</option>}
-      {groups.length === 1 ? roles.map(option) : groups.map((g) => <optgroup key={g} label={g || GROUP_NAME}>{roles.filter((r) => (r.group ?? "") === g).map(option)}</optgroup>)}
+      {groups.length === 1 || mine === null ? roles.map(option) : (<>
+        {roles.filter((r) => (r.group ?? "") === mine).map(option)}
+        <optgroup label="Other demo">{others.map((r) => <option key={r.userId} value={r.userId}>{`Open ${r.group || `${propertyById.lis.name}, ${propertyById.lis.city}`}`}</option>)}</optgroup>
+      </>)}
     </Select>
   );
 }
@@ -463,7 +474,7 @@ function Signed({ user, children }: { user: User; children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} />
         <main id="main" data-mod={sectionOf(pathname, tab)?.tone ?? MODULE_TONE[current]} tabIndex={-1} className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-6 outline-none sm:px-6 md:pb-10 lg:px-8">
-          {allowed && (publicDemo ? <GuidedPath offer={pathname === "/"} /> : pathname === (featureOn("otherTools") ? "/more" : "/") && <TourOffer user={user} />)}
+          {allowed && (publicDemo ? <GuidedPath offer={pathname === "/"} group={orgOfUser(user) === DEMO_GROUP} /> : pathname === (featureOn("otherTools") ? "/more" : "/") && <TourOffer user={user} />)}
           {allowed && preview && (
             <p className="mb-4 flex items-start gap-2 rounded-[var(--radius-control)] bg-accent-soft px-4 py-3 text-sm text-accent-ink">
               <Eye size={18} className="mt-px shrink-0" aria-hidden /><span><span className="font-medium">Preview.</span> This module is in development and not yet part of our pilots.</span>
@@ -642,7 +653,8 @@ function Topbar({ user }: { user: User }) {
   const [theme, toggleTheme] = useTheme();
   const pathname = usePathname();
   // Main pages show fixed periods, and the sections that follow a date choice carry their own switch.
-  const dated = !["/", "/group", "/waste", "/stock", "/forecast", "/alerts", "/money", "/reports", "/drinks", "/finance", "/money?tab=flags", "/deliveries"].includes(pathname);
+  // Settings and Connections hold no dated figures, so the date choice would change nothing there.
+  const dated = !["/", "/group", "/waste", "/stock", "/forecast", "/alerts", "/money", "/reports", "/drinks", "/finance", "/money?tab=flags", "/deliveries"].includes(pathname) && !pathname.startsWith("/settings");
   const toggle = (p: typeof panel) => setPanel((cur) => (cur === p ? null : p));
   // Ctrl+K or Cmd+K opens search from anywhere.
   useEffect(() => {

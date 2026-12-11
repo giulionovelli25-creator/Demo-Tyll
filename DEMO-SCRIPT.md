@@ -2,7 +2,9 @@
 
 For a meeting with an integrations lead (security, data separation, suppliers, currencies, ERP) and a franchise lead (adoption, money and time saved, rollout). Four parts. The order opens on what the group gains, then shows how it works, and ends on security, so the first minute is about value, not settings. Local links assume the preview on port 3290; on the hosted demo, use the same paths.
 
-Change role with **View the demo as** at the top right. The demo opens straight into the app: there is no sign-in page. Before the meeting, open Settings › Demo data and tours and reset your workspace, so the price alert and orders are as below. Run one local demo at a time in a browser: two demos on different ports of localhost share their cookies and sign each other out.
+Change role with **View the demo as** at the top right. It lists the roles of the company you are in; the other demo company is one entry under **Other demo**. To open the group demo from Lisbon, choose **Open Solenne Hotels** there.
+
+**Easiest way to present:** as the Regional Manager, click **Hotel group** in the tour line at the top of Overview (or **Hotel group tour** in the menu under Settings and help). It resets the demo and walks through the eight steps below in order, switching role by itself; press **Next** at each step. The demo opens straight into the app: there is no sign-in page. Before the meeting, open Settings › Demo data and tours and reset your workspace, so the price alert and orders are as below. Run one local demo at a time in a browser: two demos on different ports of localhost share their cookies and sign each other out.
 
 ## Before you start (1 minute)
 
@@ -40,7 +42,7 @@ Roles change twice: Regional Manager for part 1 and the start of part 2, Purchas
 ## 2. The Oman hotel: three decimals and a supplier billing in dirhams (3 minutes)
 
 **Role:** Regional Manager
-**Page:** Settings, straight to Hotel: http://localhost:3290/settings#hotel
+**Page:** Settings, Hotel tab: http://localhost:3290/settings?tab=hotel
 
 1. In **Hotel**, choose **Solenne Muscat Bay**. Show:
    - country Oman;
@@ -81,16 +83,16 @@ Roles change twice: Regional Manager for part 1 and the start of part 2, Purchas
 ## 4. Security (2 minutes)
 
 **Role:** Regional Manager (Katarina Vogel, Solenne Hotels)
-**Page:** Settings, straight to Security: http://localhost:3290/settings#security
+**Page:** Settings, Security tab: http://localhost:3290/settings?tab=security
 
-1. Scroll up to **Your access** (top of Settings) and, show the three hotels she sees: Berlin, Muscat and Dubai, and nothing from the Lisbon group.
-2. Back at **Security**, show:
+1. Open the **People and access** tab: **Your access** shows the three hotels she sees, Berlin, Muscat and Dubai, and nothing from the Lisbon group. Then go back to the **Security** tab.
+2. On **Security**, show:
    - two-step sign-in and how many people use it;
-   - data region and encryption at rest, which show "Not stated" until the host states them, because nothing is assumed;
+   - data region ("Chosen with each customer") and encryption at rest ("Set by the host"): both are agreed with each customer before go-live, and the panel says they are not confirmed for this demo server, because nothing is assumed;
    - encryption in transit;
    - the line on separate files per hotel group;
    - the log of who did what.
-3. Switch to **F&B Director** (Lisbon) and back. The Solenne records, suppliers and audit entries are not there.
+3. In **View the demo as**, under **Other demo**, choose **Open Grand Hotel Lumière, Lisbon**, then come back the same way to **Open Solenne Hotels**. The Solenne records, suppliers and audit entries are not there.
 
 **Say:** "Each hotel group's records live in their own files, and every page and every data request is checked on the server for the person's role and hotel. Hiding a button is never the control."
 
@@ -100,7 +102,7 @@ If asked about uploads: a supplier's Excel price list is read in the browser and
 
 1. Hotels, http://localhost:3290/group: the strip, then open Dubai (1 minute).
 2. Catalogue and prices as Purchasing, Muscat: the price rise alert on salmon (1 minute).
-3. Security, http://localhost:3290/settings#security: separate files per group, the log of who did what (1 minute).
+3. Security, http://localhost:3290/settings?tab=security: separate files per group, the log of who did what (1 minute).
 
 ## The close and the ask
 

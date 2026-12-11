@@ -1,9 +1,9 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { moduleShown, roleShown } from "@/lib/features";
 import { PurchasingSettings } from "@/components/purchasing/purchasing-settings";
 import { Check, Minus } from "lucide-react";
-import { Badge, Note, PageHeader, Panel, TableWrap, Td, Th, cn, rowClass, textLink } from "@/components/ui";
+import { Badge, Note, PageHeader, Panel, TableWrap, Tabs, Td, Th, cn, rowClass, textLink } from "@/components/ui";
 import { DemoDataPanel, SavedChanges } from "@/components/shell/saved-changes";
 import { Section } from "@/components/disclosure";
 import Link from "next/link";
@@ -53,14 +53,34 @@ const STATE: Record<ConnectionState, { label: string; tone: "neutral" | "warn" |
 
 const Mark = ({ on }: { on: boolean }) => (on ? <Check size={16} className="mx-auto text-pos" aria-label="Yes" /> : <Minus size={16} className="mx-auto text-fog" aria-label="No" />);
 
+type SettingsTab = "hotel" | "access" | "security" | "data" | "demo";
+const TABS: SettingsTab[] = ["hotel", "access", "security", "data", "demo"];
+/** Older links into Settings keep working: each names the tab that now holds what they pointed at. */
+const TAB_ALIAS: Record<string, SettingsTab> = { purchasing: "hotel", notifications: "hotel", people: "access", roles: "access", sources: "data", cookies: "data" };
+
 export default function SettingsPage() {
   const user = useUser()!;
   const mayAudit = can(user, "settings.audit");
   const { propertyId: inView } = useView();
   const maySample = can(user, "adapters.view");
   const sample = (role: Role) => USERS.find((u) => u.role === role)!;
-  // A link such as /settings#security opens at that panel. Panels load after the page, so wait for it briefly.
+  // Five tabs in place of one long page (11 December 2026, the owner asked): each tab is a short page of its own.
+  // ?tab= picks one, and so do the old anchors /settings#security and /settings#hotel; the address follows the tab.
+  const tabs: { value: SettingsTab; label: string }[] = [
+    { value: "hotel", label: "Hotel" },
+    { value: "access", label: "People and access" },
+    ...(mayAudit ? [{ value: "security" as const, label: "Security" }] : []),
+    { value: "data", label: "Data and rules" },
+    { value: "demo", label: "Demo" },
+  ];
+  // The app shell draws pages only in the browser, so the address can be read when the page first renders.
+  const [tab, setTab] = useState<SettingsTab>(() => {
+    const asked = new URLSearchParams(window.location.search).get("tab") ?? window.location.hash.slice(1);
+    const pick = TAB_ALIAS[asked] ?? (TABS.includes(asked as SettingsTab) ? (asked as SettingsTab) : null);
+    return pick && (pick !== "security" || mayAudit) ? pick : "hotel";
+  });
   useEffect(() => {
+    // A link such as /settings#security opens at that panel. Panels load after the page, so wait for it briefly.
     const id = window.location.hash.slice(1);
     if (!/^[a-z-]+$/.test(id)) return;
     let tries = 0;
@@ -71,11 +91,28 @@ export default function SettingsPage() {
     }, 100);
     return () => window.clearInterval(timer);
   }, []);
+  const choose = (t: SettingsTab) => {
+    setTab(t);
+    window.history.replaceState(null, "", t === "hotel" ? "/settings" : `/settings?tab=${t}`);
+  };
 
   return (
     <div className="space-y-5">
       <PageHeader title="Settings" question="Who changed what, and is it saved?" lead="Simulated data." />
+      <Tabs value={tab} onChange={choose} tabs={tabs} />
 
+      {tab === "hotel" && (<>
+      {/* Purchasing rules come straight after who you are (6 December 2026): approval limits, valuation and VAT are what a
+          buyer or a controller looks for first. Demo data, story resets and tours wait in one closed section at the foot. */}
+      {/* Settings > Hotel (Step 3): country, currency, VAT, time zone and formats, for the hotel's admins only. */}
+      {can(user, "hotel.settings") && <HotelSettings />}
+
+      {canOpen(user, "forecast") && <PurchasingSettings propertyId={inView ?? homeHotel(user)} />}
+
+      <NotificationSettings />
+      </>)}
+
+      {tab === "access" && (<>
       <Panel title="Your access">
           <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
             <div><dt className="text-[13px] text-steel">Signed in as</dt><dd>{user.name}, {user.title}</dd></div>
@@ -88,19 +125,44 @@ export default function SettingsPage() {
           <Note className="mt-4">The server checks your session, role and PIN before every page and every data request, and sends only the records your role may see. Every change you make is saved on the demo server with your name and role.</Note>
         </Panel>
 
-      {/* Purchasing rules come straight after who you are (6 December 2026): approval limits, valuation and VAT are what a
-          buyer or a controller looks for first. Demo data, story resets and tours wait in one closed section at the foot. */}
-      {/* Settings > Hotel (Step 3): country, currency, VAT, time zone and formats, for the hotel's admins only. */}
-      {can(user, "hotel.settings") && <HotelSettings />}
-
-      {canOpen(user, "forecast") && <PurchasingSettings propertyId={inView ?? homeHotel(user)} />}
-
-      <NotificationSettings />
-
-      <Panel title="Cookies" description="Whether cookies may record which pages you open in this demo, for the Tyll team. No name, email or IP address is recorded; records are kept for 90 days.">
-        <VisitConsentSetting />
+      <Panel title="Roles and permissions" description="The six demo accounts and what each role can open and do." flush>
+        <TableWrap>
+          <table className="w-full min-w-[900px] text-sm">
+            <thead>
+              <tr><Th> </Th>{ROLES.map((r) => <Th key={r} className={cn("text-center", r === user.role && "text-ink")}>{ROLE_LABEL[r]}{r === user.role && <span className="block text-xs font-normal">you</span>}</Th>)}</tr>
+            </thead>
+            <tbody>
+              <tr className={rowClass}><Td className="text-steel">Sees</Td>{ROLES.map((r) => <Td key={r} className="text-center text-xs text-graphite">{sample(r).propertyIds === "all" ? "All hotels" : sample(r).outletIds === "all" ? "Lisbon, all outlets" : "Mercado"}</Td>)}</tr>
+              {MODULE_ROWS.map(([m, label]) => <tr key={m} className={rowClass}><Td className="min-w-[210px]">Open {label}</Td>{ROLES.map((r) => <Td key={r}><Mark on={canOpen(sample(r), m)} /></Td>)}</tr>)}
+              {PERMISSION_ROWS.map(([p, label]) => <tr key={p} className={rowClass}><Td className="min-w-[210px]">{label}</Td>{ROLES.map((r) => <Td key={r}><Mark on={can(sample(r), p)} /></Td>)}</tr>)}
+            </tbody>
+          </table>
+        </TableWrap>
       </Panel>
 
+      <SavedChanges user={user} />
+      </>)}
+
+      {tab === "security" && mayAudit && (<>
+      {/* Settings > Security (admins): two-step sign-in, data region, encryption, and the audit log of sign-ins,
+          approvals, orders and price changes. It took the place of the sign-in and access log, which it includes. */}
+      {mayAudit && <SecurityPanel />}
+
+      <Panel title="Before real customer use" description="This is a demonstration. These are the main pieces of work between it and a production system.">
+        <ul className="grid gap-x-10 gap-y-2.5 text-sm text-graphite md:grid-cols-2">
+          <li>Single sign-on and multi-factor sign-in through the hotel&rsquo;s identity provider.</li>
+          <li>A managed database with backups in place of the local file store and browser storage.</li>
+          <li>Tested adapters for each customer&rsquo;s POS, PMS, stock and accounting systems.</li>
+          <li>Reconciliation of Tyll&rsquo;s totals against the systems of record, per property.</li>
+          <li>An independent security review and penetration test.</li>
+          <li>Monitoring, alerting and an incident process.</li>
+          <li>Data-protection agreements, hosting location and retention rules for each country.</li>
+          <li>Legal review of staff-related monitoring and of tip rules in each jurisdiction.</li>
+        </ul>
+      </Panel>
+      </>)}
+
+      {tab === "data" && (<>
       <Panel title="Data sources" description="Tyll reads from the hotel's existing systems and changes nothing in them. This is what stands behind each figure in the demo." flush>
         <TableWrap>
           <table className="w-full min-w-[860px] text-sm">
@@ -124,21 +186,6 @@ export default function SettingsPage() {
         <Note className="px-6 py-4">Each source sits behind a typed adapter interface in <span translate="no" className="font-mono">src/lib/adapters.ts</span>. Connecting a real system means writing one adapter. Screens and calculations stay as they are.</Note>
       </Panel>
 
-      <Panel title="Roles and permissions" description="The six demo accounts and what each role can open and do." flush>
-        <TableWrap>
-          <table className="w-full min-w-[900px] text-sm">
-            <thead>
-              <tr><Th> </Th>{ROLES.map((r) => <Th key={r} className={cn("text-center", r === user.role && "text-ink")}>{ROLE_LABEL[r]}{r === user.role && <span className="block text-xs font-normal">you</span>}</Th>)}</tr>
-            </thead>
-            <tbody>
-              <tr className={rowClass}><Td className="text-steel">Sees</Td>{ROLES.map((r) => <Td key={r} className="text-center text-xs text-graphite">{sample(r).propertyIds === "all" ? "All hotels" : sample(r).outletIds === "all" ? "Lisbon, all outlets" : "Mercado"}</Td>)}</tr>
-              {MODULE_ROWS.map(([m, label]) => <tr key={m} className={rowClass}><Td className="min-w-[210px]">Open {label}</Td>{ROLES.map((r) => <Td key={r}><Mark on={canOpen(sample(r), m)} /></Td>)}</tr>)}
-              {PERMISSION_ROWS.map(([p, label]) => <tr key={p} className={rowClass}><Td className="min-w-[210px]">{label}</Td>{ROLES.map((r) => <Td key={r}><Mark on={can(sample(r), p)} /></Td>)}</tr>)}
-            </tbody>
-          </table>
-        </TableWrap>
-      </Panel>
-
       <Panel title="Detection thresholds" description="The rules behind Finance's flags. A hotel agrees these during onboarding. They are fixed in this demo.">
         <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm md:grid-cols-4">
           <div><dt className="text-[13px] text-steel">Discount limit</dt><dd className="num text-lg">{POLICY.discountMaxPct}%</dd></div>
@@ -160,12 +207,11 @@ export default function SettingsPage() {
         </dl>
       </Panel>
 
-      <SavedChanges user={user} />
+      <Panel title="Cookies" description="Whether cookies may record which pages you open in this demo, for the Tyll team. No name, email or IP address is recorded; records are kept for 90 days.">
+        <VisitConsentSetting />
+      </Panel>
 
-      {/* Settings > Security (admins): two-step sign-in, data region, encryption, and the audit log of sign-ins,
-          approvals, orders and price changes. It took the place of the sign-in and access log, which it includes. */}
-      {mayAudit && <SecurityPanel />}
-
+      {!mayAudit && (<>
       <Panel title="Before real customer use" description="This is a demonstration. These are the main pieces of work between it and a production system.">
         <ul className="grid gap-x-10 gap-y-2.5 text-sm text-graphite md:grid-cols-2">
           <li>Single sign-on and multi-factor sign-in through the hotel&rsquo;s identity provider.</li>
@@ -178,8 +224,12 @@ export default function SettingsPage() {
           <li>Legal review of staff-related monitoring and of tip rules in each jurisdiction.</li>
         </ul>
       </Panel>
+      </>)}
+      </>)}
 
+      {tab === "demo" && (<>
       <Section id="settings.demo" title="Demo data and tours" summary="Reset your demo workspace or one story, and start the guided tours."><DemoDataPanel user={user} /></Section>
+      </>)}
     </div>
   );
 }

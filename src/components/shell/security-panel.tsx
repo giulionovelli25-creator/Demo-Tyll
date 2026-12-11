@@ -42,6 +42,8 @@ export function SecurityPanel() {
   if (data === undefined) return <Panel id="security" title="Security"><Note>Loading.</Note></Panel>;
   if (!data) return <Panel id="security" title="Security"><Note>Security could not be loaded.</Note></Panel>;
   const using = data.people.filter((p) => p.mfa).length;
+  // A copy on the presenter's own computer is plain HTTP by nature; only a hosted link without HTTPS is a warning.
+  const local = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const entries = data.entries.filter((e) => filter === "all" || e.kind === filter);
 
   return (
@@ -50,17 +52,17 @@ export function SecurityPanel() {
         <div>
           <dt className="text-[13px] text-steel">Two-step sign-in</dt>
           <dd className="mt-0.5 text-ink">{`${using} of ${data.people.length} people use it`}</dd>
-          <dd className="text-[13px] text-steel">{data.requireMfa ? "Required for everyone" : "Not required"}</dd>
+          <dd className="text-[13px] text-steel">{data.requireMfa ? "Required for everyone" : "Not required in this demo. A group can require it for everyone."}</dd>
         </div>
         <div>
           <dt className="text-[13px] text-steel">Data region</dt>
-          <dd className="mt-0.5 text-ink">{data.region ?? "Not stated"}</dd>
-          <dd className="text-[13px] text-steel">{data.region ? "Where the host keeps the records" : "This demo server has not been given a region"}</dd>
+          <dd className="mt-0.5 text-ink">{data.region ?? "Chosen with each customer"}</dd>
+          <dd className="text-[13px] text-steel">{data.region ? "Where the host keeps the records" : "Agreed before go-live. This demo server has none set."}</dd>
         </div>
         <div>
           <dt className="text-[13px] text-steel">Encryption in transit</dt>
-          <dd className="mt-0.5"><Badge tone={data.https ? "pos" : "warn"}>{data.https ? "On, HTTPS" : "Off on this link"}</Badge></dd>
-          <dd className="mt-1 text-[13px] text-steel">{data.https ? "This page reached the server encrypted" : "This local link uses plain HTTP. A hosted install runs behind HTTPS only."}</dd>
+          <dd className="mt-0.5"><Badge tone={data.https ? "pos" : local ? "ink" : "warn"}>{data.https ? "On, HTTPS" : local ? "Local copy" : "Off on this link"}</Badge></dd>
+          <dd className="mt-1 text-[13px] text-steel">{data.https ? "This page reached the server encrypted" : local ? "This copy runs on your own computer over plain HTTP. A hosted install runs behind HTTPS only." : "This link uses plain HTTP. A hosted install runs behind HTTPS only."}</dd>
         </div>
         <div>
           <dt className="text-[13px] text-steel">Encryption at rest</dt>
@@ -71,8 +73,8 @@ export function SecurityPanel() {
             </>
           ) : (
             <>
-              <dd className="mt-0.5"><Badge tone="warn">Not stated</Badge></dd>
-              <dd className="mt-1 text-[13px] text-steel">Tyll does not encrypt its files itself. They are encrypted at rest only if the host encrypts its disk.</dd>
+              <dd className="mt-0.5"><Badge tone="ink">Set by the host</Badge></dd>
+              <dd className="mt-1 text-[13px] text-steel">Agreed with each customer: Tyll&rsquo;s files are encrypted at rest when the host encrypts its disk. Not confirmed for this demo server.</dd>
             </>
           )}
         </div>

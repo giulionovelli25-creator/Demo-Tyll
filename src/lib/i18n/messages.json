@@ -934,6 +934,11 @@
 "Rispetto alla spesa abituale degli ospiti in casa, una stima.",
 "مقابل الإنفاق المعتاد للنزلاء المقيمين، وهذا تقدير."
 ],
+"Agreed before go-live. This demo server has none set.": [
+"Vor dem Start vereinbart. Für diesen Demo-Server ist keine festgelegt.",
+"Concordata prima dell'avvio. Questo server demo non ne ha una impostata.",
+"يُتفق عليها قبل التشغيل. لم تُحدَّد لخادم العرض هذا."
+],
 "Agreed price": [
 "Vereinbarter Preis",
 "Prezzo concordato",
@@ -958,6 +963,11 @@
 "Vereinbarte Preise, ohne MwSt. Nichts wird gesendet, bevor ein Entwurf freigegeben ist.",
 "Prezzi concordati, IVA esclusa. Nulla viene inviato finché una bozza non è approvata.",
 "الأسعار المتفق عليها، قبل الضريبة. لا يُرسل شيء قبل الموافقة على المسودة."
+],
+"Agreed with each customer: Tyll’s files are encrypted at rest when the host encrypts its disk. Not confirmed for this demo server.": [
+"Mit jedem Kunden vereinbart: Die Dateien von Tyll sind im Ruhezustand verschlüsselt, wenn das Hosting seine Festplatte verschlüsselt. Für diesen Demo-Server nicht bestätigt.",
+"Concordata con ogni cliente: i file di Tyll sono cifrati a riposo quando l'hosting cifra il proprio disco. Non confermato per questo server demo.",
+"يُتفق عليه مع كل عميل: تكون ملفات Tyll مشفرة أثناء التخزين عندما يشفّر المستضيف قرصه. غير مؤكد لخادم العرض هذا."
 ],
 "Air-conditioning filter replacement (simulated history)": [
 "Austausch Klimaanlagenfilter (simulierter Verlauf)",
@@ -3894,6 +3904,11 @@
 "Scegli {0} nel selettore dei punti vendita per vedere la lista della colazione rispetto alle tariffe delle camere. Le vendite rispetto agli ospiti in casa sono qui sotto.",
 "اختر {0} من محدد المنافذ لرؤية قائمة الإفطار مقابل أسعار الغرف. مبيعات المنافذ مقابل النزلاء المقيمين أدناه."
 ],
+"Chosen with each customer": [
+"Mit jedem Kunden festgelegt",
+"Scelta con ogni cliente",
+"يُحدَّد مع كل عميل"
+],
 "City break package, breakfast included": [
 "Städtereise-Paket, Frühstück inklusive",
 "Pacchetto city break, colazione inclusa",
@@ -4964,6 +4979,11 @@
 "Modalità scura",
 "الوضع الداكن"
 ],
+"Data and rules": [
+"Daten und Regeln",
+"Dati e regole",
+"البيانات والقواعد"
+],
 "Data loaded": [
 "Daten geladen",
 "Dati caricati",
@@ -5288,6 +5308,11 @@
 "Lieferung {0}, Bestellschluss {1}, Mindestbestellwert {2}",
 "Consegna {0}, termine ordini {1}, minimo {2}",
 "التسليم {0}، آخر موعد للطلب {1}، الحد الأدنى {2}"
+],
+"Demo": [
+"Demo",
+"Demo",
+"العرض التجريبي"
 ],
 "Demo PIN: {0}": [
 "Demo-PIN: {0}",
@@ -8109,10 +8134,20 @@
 "Hotel",
 "الفندق"
 ],
+"Hotel group": [
+"Hotelgruppe",
+"Gruppo alberghiero",
+"مجموعة الفنادق"
+],
 "Hotel group owner": [
 "Eigentümer der Hotelgruppe",
 "Proprietario del gruppo",
 "مالك مجموعة الفنادق"
+],
+"Hotel group tour": [
+"Tour Hotelgruppe",
+"Tour del gruppo alberghiero",
+"جولة مجموعة الفنادق"
 ],
 "Hotel guests against outlet charges": [
 "Hotelgäste und Outlet-Belastungen",
@@ -10479,6 +10514,11 @@
 "La coda di aragosta è passata da {0} a {1} al chilo. Le linguine all'aragosta perdono {2} punti di margine, circa {3} al mese. Scegli: alzare il prezzo, cambiare fornitore, adattare la porzione o accettare.",
 "ارتفع ذيل الكركند من {0} إلى {1} للكيلو. يخسر لينغويني الكركند {2} نقاط من الهامش، نحو {3} شهريًا. اختر: رفع السعر أو تغيير المورد أو تعديل الحصة أو القبول."
 ],
+"Local copy": [
+"Lokale Kopie",
+"Copia locale",
+"نسخة محلية"
+],
 "Location": [
 "Ort",
 "Sede",
@@ -12609,6 +12649,11 @@
 "Non richiesto",
 "غير مطلوب"
 ],
+"Not required in this demo. A group can require it for everyone.": [
+"In dieser Demo nicht verpflichtend. Eine Gruppe kann sie für alle vorschreiben.",
+"Non obbligatoria in questa demo. Un gruppo può renderla obbligatoria per tutti.",
+"غير مطلوبة في هذا العرض. يمكن للمجموعة أن تفرضها على الجميع."
+],
 "Not saved": [
 "Nicht gespeichert",
 "Non salvato",
@@ -14209,6 +14254,11 @@
 "Altri ordini Tyll approvati",
 "طلبات Tyll أخرى موافق عليها"
 ],
+"Other demo": [
+"Andere Demo",
+"Altra demo",
+"عرض تجريبي آخر"
+],
 "Other hotels": [
 "Weitere Hotels",
 "Altri hotel",
@@ -14633,6 +14683,11 @@
 "Peixaria Atlântico hat per WhatsApp geantwortet: nur {0} Lachs, zu {1} pro Kilo. Tyll hat zwei vorgeschlagene Änderungen gelesen. Übernehmen Sie jede in die Bestellung oder lassen Sie sie unverändert.",
 "Peixaria Atlântico ha risposto su WhatsApp: solo {0} di salmone, a {1} al chilo. Tyll ha letto due modifiche proposte. Applicale all'ordine o mantienilo così.",
 "ردّت Peixaria Atlântico عبر واتساب: {0} فقط من السلمون بسعر {1} للكيلو. قرأ Tyll تغييرين مقترحين من الرد. طبّق كلًا منهما على الطلب أو أبقِ الطلب كما هو."
+],
+"People and access": [
+"Personen und Zugriff",
+"Persone e accessi",
+"الأشخاص والصلاحيات"
 ],
 "People and two-step sign-in": [
 "Personen und zweistufige Anmeldung",
@@ -18394,6 +18449,11 @@
 "Impostato a mano",
 "محدد يدويًا"
 ],
+"Set by the host": [
+"Vom Hosting festgelegt",
+"Stabilito dall'hosting",
+"يحدده المستضيف"
+],
 "Set by {0} on {1} at {2}.": [
 "Festgelegt von {0} am {1} um {2}.",
 "Impostato da {0} il {1} alle {2}.",
@@ -21279,6 +21339,11 @@
 "Questo controllo non attende un responsabile.",
 "هذا الفحص لا ينتظر مديرًا."
 ],
+"This copy runs on your own computer over plain HTTP. A hosted install runs behind HTTPS only.": [
+"Diese Kopie läuft auf Ihrem eigenen Computer über einfaches HTTP. Eine gehostete Installation läuft nur über HTTPS.",
+"Questa copia gira sul tuo computer in HTTP semplice. Un'installazione ospitata funziona solo in HTTPS.",
+"تعمل هذه النسخة على جهازك عبر HTTP عادي. أما التثبيت المستضاف فيعمل عبر HTTPS فقط."
+],
 "This could not load.": [
 "Das konnte nicht geladen werden.",
 "Non è stato possibile caricare.",
@@ -21343,6 +21408,11 @@
 "Diese Position:",
 "Questa riga:",
 "هذا البند:"
+],
+"This link uses plain HTTP. A hosted install runs behind HTTPS only.": [
+"Dieser Link verwendet einfaches HTTP. Eine gehostete Installation läuft nur über HTTPS.",
+"Questo link usa HTTP semplice. Un'installazione ospitata funziona solo in HTTPS.",
+"يستخدم هذا الرابط HTTP عاديًا. أما التثبيت المستضاف فيعمل عبر HTTPS فقط."
 ],
 "This local link uses plain HTTP. A hosted install runs behind HTTPS only.": [
 "Dieser lokale Link nutzt einfaches HTTP. Eine gehostete Installation läuft nur über HTTPS.",
